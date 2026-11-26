@@ -181,6 +181,28 @@ def test_axis_replacement_is_not_sector_fixed(n, layers):
         assert np.ptp(vals) > 1e-3
 
 
+# ---------------------------------------------------------------- sector energy bound
+@pytest.mark.parametrize("n,layers", CASES)
+def test_sector_energy_bound(n, layers):
+    """A state with parity s has energy at least
+    (1+s)/2 * E_plus + (1-s)/2 * E_minus. Checked for the source and for
+    mutants with parity +1, -1, 0 and with parity that varies with the point."""
+    H, P, A, E = setup(n, layers)
+    rots = faults.rotation_indices(A)
+    mutants = [A, faults.x_insert(A, 0), faults.wrong_reference(A, 1)]
+    mutants += [faults.replace_with_hadamard(A, i) for i in some(rots, 3)]
+    mutants += [faults.replace_rotation(A, i) for i in some(rots, 6)]
+    parities = []
+    for m in mutants:
+        for th in points(A, 11):
+            s = expectation(m, P, th, A.parameters)
+            bound = (1 + s) / 2 * E["E_plus"] + (1 - s) / 2 * E["E_minus"]
+            assert expectation(m, H, th, A.parameters) >= bound - TOL
+            parities.append(s)
+    assert min(parities) < -0.99 and max(parities) > 0.99
+    assert any(0.05 < abs(s) < 0.95 for s in parities), "guard: intermediate parities are covered"
+
+
 # ---------------------------------------------------------------- energy bound at zero parity
 def test_zero_parity_energy_bound():
     """A state with zero parity has energy at least the mean of the two sector
