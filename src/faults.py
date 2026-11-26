@@ -5,6 +5,7 @@ and returns a new circuit. Choosing positions is the caller's job, so that an
 instance is fully described by (operator, positions). The labels used in the
 docstrings (A1, A2, ...) are defined in CATALOGUE at the end of this file."""
 from __future__ import annotations
+
 import math
 
 from qiskit import QuantumCircuit
@@ -102,9 +103,39 @@ def wrong_reference(circ: QuantumCircuit, qubit: int) -> QuantumCircuit:
         raise ValueError(f"no Hadamard on qubit {qubit}")
     return _rebuild(circ, lambda i, inst: [] if i == first_h else None)
 
+
+def zero_entanglers(circ: QuantumCircuit, idxs: list[int]) -> QuantumCircuit:
+    """C1 (control for A6): each chosen two-qubit gate is replaced by a gate
+    of the same kind with angle zero. The circuit computes the same function
+    as after `remove_entanglers`, but keeps the source's number of gates."""
+    for idx in idxs:
+        _check(circ, idx, entangler_indices(circ), "two-qubit gate")
+        if len(circ.data[idx].operation.params) != 1:
+            raise ValueError(f"gate at {idx} has no angle to set to zero")
+    return _rebuild(circ, lambda i, inst: None if i not in idxs else
+                    [(type(inst.operation)(0.0), inst.qubits)])
+
+
+def rewire_entanglers(circ: QuantumCircuit, idxs: list[int], pairs: list[tuple[int, int]]) -> QuantumCircuit:
+    """C2 (control): each chosen two-qubit gate acts on another pair of
+    qubits, `pairs[k]` for `idxs[k]`. Gate count and parameters are unchanged."""
+    if len(idxs) != len(pairs):
+        raise ValueError("one qubit pair is needed per position")
+    target = {}
+    for idx, (a, b) in zip(idxs, pairs):
+        _check(circ, idx, entangler_indices(circ), "two-qubit gate")
+        if not (0 <= a < circ.num_qubits and 0 <= b < circ.num_qubits):
+            raise ValueError(f"invalid qubit pair {(a, b)}")
+        old = {circ.find_bit(q).index for q in circ.data[idx].qubits}
+        if a == b or {a, b} == old:
+            raise ValueError(f"pair {(a, b)} does not rewire the gate at {idx}")
+        target[idx] = [circ.qubits[a], circ.qubits[b]]
+    return _rebuild(circ, lambda i, inst: None if i not in target else
+                    [(inst.operation, target[i])])
+
+
 # Catalogue of fault operators.
 # location: A = ansatz, I = initial state
-
 CATALOGUE = {
     "A1": dict(function=x_insert,              location="A", name="Pauli-X insertion"),
     "A2": dict(function=replace_rotation,      location="A", name="rotation axis replaced"),
@@ -114,4 +145,6 @@ CATALOGUE = {
     "A6": dict(function=remove_entanglers,     location="A", name="entangling gates removed"),
     "A7": dict(function=tie_parameters,        location="A", name="two gates share a parameter"),
     "I1": dict(function=wrong_reference,       location="I", name="reference state wrong on one qubit"),
+    "C1": dict(function=zero_entanglers,       location="A", name="control: entangling gates set to angle zero"),
+    "C2": dict(function=rewire_entanglers,     location="A", name="control: entangling gates rewired"),
 }
