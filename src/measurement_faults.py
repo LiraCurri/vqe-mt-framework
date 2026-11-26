@@ -1,0 +1,124 @@
+"""Fault operators on the Hamiltonian and the measurement path (location M).
+
+Three kinds, by where the fault sits:
+
+  Hamiltonian handling      the operator handed to the estimator is wrong
+                            (M1, M2, M3); these are functions on the operator
+  measurement construction  the circuit that is measured is wrong (M4)
+  post-processing           the outcomes are turned into a value wrongly
+                            (M5, M6, M7)
+
+M4 to M7 are faults of the estimator itself. `faulty_expectations` runs the
+measurement path of `sampling.estimate` with one of its steps replaced, so
+there is one implementation of the path and, with `fault=None`, the values
+are those of the correct estimator. A fault of the estimator affects every
+operator it is asked to estimate, the symmetry operator included."""
+from __future__ import annotations
+
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import SparsePauliOp
+
+from .sampling import estimate, measurement_bases
+
+ESTIMATOR_FAULTS = ("missing_basis_change", "reversed_qubits", "normalized_groups", "group_counted_twice")
+
+
+def _check_term(op: SparsePauliOp, term: int) -> None:
+    if not 0 <= term < len(op.paulis):
+        raise ValueError(f"operator has no term {term}")
+
+
+def flip_sign(op: SparsePauliOp, term: int) -> SparsePauliOp:
+    """M1: the coefficient of one term has the wrong sign."""
+    _check_term(op, term)
+    coeffs = op.coeffs.copy()
+    coeffs[term] = -coeffs[term]
+    return SparsePauliOp(op.paulis, coeffs)
+
+
+def drop_term(op: SparsePauliOp, term: int) -> SparsePauliOp:
+    """M2: one term is missing."""
+    _check_term(op, term)
+    keep = [i for i in range(len(op.paulis)) if i != term]
+    return SparsePauliOp(op.paulis[keep], op.coeffs[keep])
+
+
+def absolute_coefficients(op: SparsePauliOp) -> SparsePauliOp:
+    """M3: every coefficient is replaced by its absolute value."""
+    return SparsePauliOp(op.paulis, np.abs(op.coeffs))
+
+
+def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
+                        fault=None, params=None, group: int = 0, qubits=None,
+                        letter: str = "X") -> list[float]:
+    """Estimates of <op> for each operator, from an estimator with one fault.
+
+    fault                    what is wrong
+    "missing_basis_change"   M4: the basis-change gates for measuring Pauli
+                             `letter` ("X" or "Y") are not applied (on `qubits`
+                             only, if given)
+    "reversed_qubits"        M5: outcomes are read with the qubit order reversed
+    "normalized_groups"      M6: the sum over the terms of each basis is divided
+                             by the number of terms
+    "group_counted_twice"    M7: the contribution of basis `group` is added twice
+    None                     no fault
+
+    `shots=None` gives the value in the limit of infinitely many shots (the
+    exact value the faulty estimator converges to); `seed` is then unused.
+    Otherwise as `sampling.sampled_expectations`."""
+    if fault is not None and fault not in ESTIMATOR_FAULTS:
+        raise ValueError(f"unknown fault {fault!r}")
+    steps = {}
+
+    if fault == "missing_basis_change":
+        if letter not in ("X", "Y"):
+            raise ValueError("only X and Y measurements have basis-change gates")
+        chosen = list(range(circ.num_qubits)) if qubits is None else list(qubits)
+        for q in chosen:
+            if not 0 <= q < circ.num_qubits:
+                raise ValueError(f"invalid qubit index {q}")
+
+        def measured(index, basis):
+            return "".join("I" if q in chosen and found == letter else found
+                           for q, found in enumerate(basis))
+        steps["measured"] = measured
+
+    elif fault == "reversed_qubits":
+        steps["read"] = lambda term: term[::-1]
+
+    elif fault == "normalized_groups":
+        steps["combine"] = lambda sums, counts: sum(s / c for s, c in zip(sums, counts) if c > 0)
+
+    elif fault == "group_counted_twice":
+        if not 0 <= group < len(measurement_bases(ops)):
+            raise ValueError(f"there is no measurement basis {group}")
+        steps["combine"] = lambda sums, counts: sum(sums) + sums[group]
+
+    return estimate(circ, ops, theta, shots, seed, params, **steps)
+
+
+def faulty_evaluator(circ, ops, params=None, shots=None, shot_seed=None, fault=None,
+                     group=0, qubits=None, letter="X"):
+    """As `vqe.evaluator`, for an estimator with one fault."""
+    if shots is not None and shot_seed is None:
+        raise ValueError("sampled evaluation needs shot_seed")
+
+    def evaluate(theta, index):
+        seed = None if shots is None else shot_seed(index)
+        return faulty_expectations(circ, ops, theta, shots, seed, fault, params, group, qubits, letter)
+    return evaluate
+
+
+# Catalogue of measurement-path fault operators.
+# location: M = Hamiltonian and measurement path
+# part: H = Hamiltonian handling, C = measurement construction, P = post-processing
+CATALOGUE = {
+    "M1": dict(function=flip_sign,             location="M", part="H", name="sign of one coefficient flipped"),
+    "M2": dict(function=drop_term,             location="M", part="H", name="one term dropped"),
+    "M3": dict(function=absolute_coefficients, location="M", part="H", name="coefficients replaced by absolute values"),
+    "M4": dict(fault="missing_basis_change",   location="M", part="C", name="basis-change gates missing for one Pauli letter"),
+    "M5": dict(fault="reversed_qubits",        location="M", part="P", name="qubit order reversed when reading outcomes"),
+    "M6": dict(fault="normalized_groups",      location="M", part="P", name="sums per basis divided by the number of terms"),
+    "M7": dict(fault="group_counted_twice",    location="M", part="P", name="one basis counted twice"),
+}

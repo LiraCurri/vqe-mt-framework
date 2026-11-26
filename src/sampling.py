@@ -3,7 +3,12 @@ measurement shots, without gate noise.
 
 Pauli terms are grouped into measurement bases. Two terms share a basis when,
 on every qubit, they hold the same Pauli or at least one of them holds the
-identity. Each basis is measured with its own set of shots."""
+identity. Each basis is measured with its own set of shots.
+
+`estimate` is the single implementation of the measurement path. Its steps
+are: group the terms into bases; build the measured circuit of each basis;
+obtain outcome frequencies; turn outcomes into a value per term; combine the
+terms. `sampled_expectations` is that path with every step correct."""
 from __future__ import annotations
 
 import numpy as np
@@ -71,6 +76,58 @@ def _signs(basis: str, term: str) -> np.ndarray:
     return 1 - 2 * (ones % 2)
 
 
+def _keep_basis(index: int, basis: str) -> str:
+    """The basis whose basis-change gates are applied: the basis itself."""
+    return basis
+
+
+def _keep_term(term: str) -> str:
+    """The letters used to read a term from the outcomes: the term itself."""
+    return term
+
+
+def _add_groups(sums: list[float], counts: list[int]) -> float:
+    """The value of an operator: the sum of the contributions of all bases."""
+    return sum(sums)
+
+
+def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
+             measured=_keep_basis, read=_keep_term, combine=_add_groups) -> list[float]:
+    """The measurement path. Returns one value per operator in `ops`.
+
+    `shots=None` uses the exact outcome probabilities (the limit of infinitely
+    many shots) and ignores `seed`. The last three arguments are the steps a
+    fault can replace (see `measurement_faults`); their defaults are correct:
+
+      measured(index, basis)  basis whose basis-change gates are applied
+      read(term)              letters used to read a term from the outcomes
+      combine(sums, counts)   value of an operator from, per basis, the sum of
+                              its term contributions and the number of terms"""
+    if shots is not None and shots < 1:
+        raise ValueError("shots must be positive")
+    bound = bind(circ, theta, params)
+    rng = None if shots is None else np.random.default_rng(seed)
+    bases = measurement_bases(ops)
+    freqs = []
+    for index, basis in enumerate(bases):
+        probs = Statevector(_rotated(bound, measured(index, basis))).probabilities()
+        probs = np.clip(probs, 0.0, None)
+        probs = probs / probs.sum()
+        freqs.append(probs if shots is None else rng.multinomial(shots, probs) / shots)
+    estimates = []
+    for op in ops:
+        if np.abs(op.coeffs.imag).max() > 1e-12:
+            raise ValueError("operator has complex coefficients")
+        sums, counts = [0.0] * len(bases), [0] * len(bases)
+        for pauli, coeff in zip(op.paulis, op.coeffs.real):
+            term = _term_basis(pauli)
+            i = next(i for i, basis in enumerate(bases) if _merge(basis, term) == basis)
+            sums[i] += coeff * float(freqs[i] @ _signs(bases[i], read(term)))
+            counts[i] += 1
+        estimates.append(float(combine(sums, counts)))
+    return estimates
+
+
 def sampled_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta,
                          shots: int, seed, params=None) -> list[float]:
     """Estimates of <op> for each operator in `ops`, from `shots` shots per
@@ -80,24 +137,6 @@ def sampled_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta,
     operators that share a basis are measured together. `seed` (an integer or
     a numpy SeedSequence) fixes the outcomes: the same seed, circuit, point
     and shots give the same estimates. See `exact.bind` for `params`."""
-    if shots < 1:
+    if shots is None:
         raise ValueError("shots must be positive")
-    bound = bind(circ, theta, params)
-    rng = np.random.default_rng(seed)
-    bases = measurement_bases(ops)
-    freqs = []
-    for basis in bases:
-        probs = Statevector(_rotated(bound, basis)).probabilities()
-        probs = np.clip(probs, 0.0, None)
-        freqs.append(rng.multinomial(shots, probs / probs.sum()) / shots)
-    estimates = []
-    for op in ops:
-        if np.abs(op.coeffs.imag).max() > 1e-12:
-            raise ValueError("operator has complex coefficients")
-        total = 0.0
-        for pauli, coeff in zip(op.paulis, op.coeffs.real):
-            term = _term_basis(pauli)
-            i = next(i for i, basis in enumerate(bases) if _merge(basis, term) == basis)
-            total += coeff * float(freqs[i] @ _signs(bases[i], term))
-        estimates.append(total)
-    return estimates
+    return estimate(circ, ops, theta, shots, seed, params)
