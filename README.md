@@ -1,14 +1,25 @@
-# vqe-fault-check-study
+# vqe-mt-framework
 
 Code for a study of which checks expose which faults in
-Variational Quantum Eigensolver programs.
+Variational Quantum Eigensolver (VQE) programs.
 
-- `src/`    subjects, fault operators, valid relations, exact evaluation
-- `tests/`  verification that the stated properties of subjects, faults
-            and relations hold in exact simulation
+## Contents
 
-Run the checks:
+- `src/subjects.py`   Hamiltonian, symmetry operator, ansatz, exact reference energies
+- `src/faults.py`     fault operators
+- `src/relations.py`  valid relations (transformations that leave the energy unchanged)
+- `src/exact.py`      exact expectation values
+- `tests/`            checks, in exact simulation, that the stated properties
+                      of the subject, faults and relations hold
+
+## Setup
+
+Python 3.11. To run the tests:
+
+    pip install qiskit==2.5.2 numpy scipy pytest
+
+`requirements.txt` lists the full environment used on Windows.
+
+## Running the tests
 
     python -m pytest
-
-Tested with Python 3.11 and Qiskit 2.5.2.
