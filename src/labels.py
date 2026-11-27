@@ -1,0 +1,223 @@
+"""Labels of a fault instance, computed in exact simulation before any test.
+
+  function   whether the instance's energy function differs from the source's
+             (observed at random points)
+  parity     observed behaviour of the symmetry value: "+1", "-1", "0", "varies"
+  minimum    whether the ground energy E0 can be attained
+             "restricted"  a proven lower bound lies above E0
+             "reachable"   a point within `tol` of E0 has been exhibited
+             "unresolved"  neither
+  region     whether a result inside the correctness region E0 + tolerance
+             can be attained
+             "outside"     a proven lower bound lies above E0 + tolerance
+             "inside"      a point within the tolerance has been exhibited
+             "unresolved"  neither
+
+Proof and observation are kept apart. "restricted" and "outside" are given
+only from bounds that the caller supplies as proven (a parity fixed by an
+algebraic argument, through the sector bound; or a direct lower bound).
+"reachable" and "inside" are given only from an exhibited point, which is
+stored with the labels (`best_point`, in the source's parameter order), so
+that it can be checked again without repeating the optimization. Everything
+else is "unresolved": optimizations that did not get there prove nothing.
+The observed values are compared with the proven ones: the parity at random
+points, and the energy at random points and after at least one optimization.
+A disagreement raises an error, since it means a mistake in the code or in
+the argument.
+
+Functions of the parameters here are trigonometric polynomials; two that
+differ, differ at a random point with probability 1. This supports reading
+equality at random points as strong evidence, not as proof."""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from scipy.optimize import minimize
+
+from .exact import expectation
+
+POINTS, STARTS, TOL = 20, 20, 1e-6
+
+
+def _random_points(seed, k: int, n_params: int) -> np.ndarray:
+    return np.random.default_rng(seed).uniform(-math.pi, math.pi, size=(k, n_params))
+
+
+def function_changed(source, mutant, hamiltonian, params, seed, points: int = POINTS) -> tuple[bool, float]:
+    """Whether the mutant's exact energy differs from the source's, and the
+    largest difference found at `points` random points."""
+    largest = max(abs(expectation(mutant, hamiltonian, th, params) - expectation(source, hamiltonian, th, params))
+                  for th in _random_points(seed, points, len(params)))
+    return largest > 1e-9, float(largest)
+
+
+def parity_behaviour(mutant, symmetry, params, seed, points: int = POINTS) -> tuple[str, float, float]:
+    """"+1", "-1", "0" or "varies", with the smallest and largest value found."""
+    values = [expectation(mutant, symmetry, th, params) for th in _random_points(seed, points, len(params))]
+    low, high = float(min(values)), float(max(values))
+    if high - low > 1e-9:
+        return "varies", low, high
+    for name, value in (("+1", 1.0), ("-1", -1.0), ("0", 0.0)):
+        if abs(low - value) < 1e-9:
+            return name, low, high
+    return "varies", low, high
+
+
+def best_energy(circ, hamiltonian, params, seed, target: float, starts: int = STARTS,
+                tol: float = TOL, width: float = math.pi) -> tuple[float, int, np.ndarray]:
+    """Lowest exact energy found by quasi-Newton optimization (exact
+    statevector energies, numerical gradients) from up to `starts` random
+    starts in [-width, width]; the number of starts used; and the point at
+    which that energy is attained. Stops at the first start that comes
+    within `tol` of `target`."""
+    rng = np.random.default_rng(seed)
+    best, point = math.inf, None
+    for used in range(1, starts + 1):
+        x0 = rng.uniform(-width, width, len(params))
+        result = minimize(lambda th: expectation(circ, hamiltonian, th, params), x0, method="L-BFGS-B")
+        if result.fun < best:
+            best, point = float(result.fun), np.array(result.x, dtype=float)
+        if best - target <= tol:
+            break
+    return best, used, point
+
+
+def reach_share(circ, hamiltonian, target: float, seed, starts: int = STARTS, tol: float = TOL,
+                width: float = 0.1) -> float:
+    """Share of `starts` optimizations, started uniformly in [-width, width],
+    that end within `tol` of `target`. Used for the depth rule."""
+    rng = np.random.default_rng(seed)
+    params = list(circ.parameters)
+    hits = 0
+    for _ in range(starts):
+        x0 = rng.uniform(-width, width, len(params))
+        result = minimize(lambda th: expectation(circ, hamiltonian, th), x0, method="L-BFGS-B")
+        hits += result.fun - target <= tol
+    return hits / starts
+
+
+def label(source, mutant, hamiltonian, symmetry, sector_energies: dict, seed, tolerance: float,
+          proven_parity=None, proven_bound=None, starts: int = STARTS, tol: float = TOL) -> dict:
+    """All labels of one instance.
+
+    `sector_energies` holds E0, E_plus, E_minus of the subject; `tolerance`
+    is the width of the correctness region; `seed` (an integer) fixes the
+    random points and starts. `proven_parity` is the parity of every state
+    the instance prepares, if an argument fixes it; `proven_bound` is a lower
+    bound on its energy from another argument. Either may be None."""
+    params = list(source.parameters)
+    e0 = sector_energies["E0"]
+    changed, largest = function_changed(source, mutant, hamiltonian, params, [seed, 1])
+    parity, low, high = parity_behaviour(mutant, symmetry, params, [seed, 2])
+
+    bounds = []
+    if proven_parity is not None:
+        if high - low > 1e-9 or abs(low - proven_parity) > 1e-9:
+            raise ValueError(f"observed parity [{low}, {high}] contradicts the proven value {proven_parity}")
+        bounds.append((1 + proven_parity) / 2 * sector_energies["E_plus"]
+                      + (1 - proven_parity) / 2 * sector_energies["E_minus"])
+    if proven_bound is not None:
+        bounds.append(proven_bound)
+    bound = max(bounds) if bounds else None
+    if bound is not None:
+        lowest_seen = min(expectation(mutant, hamiltonian, th, params)
+                          for th in _random_points([seed, 4], POINTS, len(params)))
+        if lowest_seen < bound - 1e-9:
+            raise ValueError(f"an energy of {lowest_seen} lies below the proven bound {bound}")
+
+    out = dict(function_changed=changed, largest_difference=largest, parity=parity, parity_min=low,
+               parity_max=high, proven_parity=proven_parity, bound=bound)
+    restricted = bound is not None and bound - e0 > tol
+    outside = bound is not None and bound - e0 > tolerance
+    # When the bound already decides both labels, one optimization is still
+    # run as an attempt to contradict it.
+    best, used, point = best_energy(mutant, hamiltonian, params, [seed, 3], bound if outside else e0,
+                                    1 if outside else starts, tol)
+    if bound is not None and best < bound - 1e-9:
+        raise ValueError(f"an optimized energy of {best} lies below the proven bound {bound}")
+    out.update(best_energy=best, starts_used=used, best_point=[float(v) for v in point])
+    if outside:
+        out.update(minimum="restricted", region="outside")
+        return out
+    out["minimum"] = "restricted" if restricted else ("reachable" if best - e0 <= tol else "unresolved")
+    out["region"] = "inside" if best - e0 <= tolerance else "unresolved"
+    return out
+
+
+def sector_compression_minimum(operator, symmetry, value: float) -> float:
+    """Lowest eigenvalue of `operator` compressed to the eigenspace of
+    `symmetry` with eigenvalue `value` (+1 or -1). It bounds from below the
+    expectation of `operator` in every state of that eigenspace, whether or
+    not the operator commutes with the symmetry."""
+    sym = symmetry.to_matrix()
+    values, vectors = np.linalg.eigh(sym)
+    basis = vectors[:, np.abs(values - value) < 1e-9]
+    if basis.shape[1] == 0:
+        raise ValueError(f"the symmetry has no eigenvalue {value}")
+    compressed = basis.conj().T @ operator.to_matrix() @ basis
+    return float(np.linalg.eigvalsh(compressed)[0])
+
+
+def label_measurement(circ, hamiltonian, effective, symmetry, sector_energies: dict, seed,
+                      tolerance: float, proven_parity=None, starts: int = STARTS, tol: float = TOL) -> dict:
+    """Labels of a fault on the measurement path.
+
+    `hamiltonian` is the intended operator and `effective` the operator whose
+    expectation the faulty program reports (a wrong Hamiltonian, or
+    `measurement_faults.effective_operator` for an estimator fault). The
+    optimizer of the faulty program minimizes the reported value; whether the
+    result is right is judged by the true energy.
+
+      objective          changed or not (reported against true energy at
+                         random points)
+      reported_minimum   lowest value the program can report, against E0:
+                         "restricted"  a proven bound lies above E0
+                         "preserved"   a proven bound at E0 (within `tol`)
+                                       and an exhibited point that attains it
+                         "lower"       an exhibited point reports less than E0
+                         "unresolved"  none of these
+      true_energy        true energy at the exhibited point with the lowest
+                         reported value: a witness about that point, not a
+                         statement about every minimizer
+      witness_physical_region
+                         "inside" or "outside" the correctness region at that
+                         exhibited point. Unlike `region` in `label`, "outside"
+                         here is not a proof about every reachable state
+
+    The proven bound on the reported value is the lowest eigenvalue of
+    `effective`, or, when `proven_parity` is given (the parity of every state
+    the circuit prepares), of its compression to that sector."""
+    params = list(circ.parameters)
+    e0 = sector_energies["E0"]
+    points = _random_points([seed, 1], POINTS, len(params))
+    largest = max(abs(expectation(circ, effective, th) - expectation(circ, hamiltonian, th)) for th in points)
+
+    if proven_parity is not None:
+        observed = [expectation(circ, symmetry, th) for th in points]
+        if max(abs(v - proven_parity) for v in observed) > 1e-9:
+            raise ValueError(f"observed parity contradicts the proven value {proven_parity}")
+        bound = sector_compression_minimum(effective, symmetry, proven_parity)
+    else:
+        bound = float(np.linalg.eigvalsh(effective.to_matrix())[0])
+    if min(expectation(circ, effective, th) for th in points) < bound - 1e-9:
+        raise ValueError("a reported value lies below the proven bound")
+
+    best, used, point = best_energy(circ, effective, params, [seed, 3], bound, starts, tol)
+    if best < bound - 1e-9:
+        raise ValueError(f"an optimized reported value of {best} lies below the proven bound {bound}")
+    if bound - e0 > tol:
+        reported = "restricted"
+    elif best - e0 < -tol:
+        reported = "lower"
+    elif abs(bound - e0) <= tol and best - e0 <= tol:
+        reported = "preserved"
+    else:
+        reported = "unresolved"
+    true_energy = expectation(circ, hamiltonian, point)
+    return dict(objective_changed=bool(largest > 1e-9), largest_difference=float(largest),
+                proven_parity=proven_parity, reported_bound=bound, reported_minimum=reported,
+                best_reported=best, starts_used=used, best_point=[float(v) for v in point],
+                true_energy=float(true_energy),
+                witness_physical_region="inside" if true_energy - e0 <= tolerance else "outside")
+
