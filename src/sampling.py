@@ -8,7 +8,8 @@ identity. Each basis is measured with its own set of shots.
 `estimate` is the single implementation of the measurement path. Its steps
 are: group the terms into bases; build the measured circuit of each basis;
 obtain outcome frequencies; turn outcomes into a value per term; combine the
-terms. `sampled_expectations` is that path with every step correct."""
+terms. `sampled_expectations` is that path with every step correct;
+`frequencies` returns the outcome frequencies the path works from."""
 from __future__ import annotations
 
 import numpy as np
@@ -91,6 +92,28 @@ def _add_groups(sums: list[float], counts: list[int]) -> float:
     return sum(sums)
 
 
+def frequencies(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
+                measured=_keep_basis) -> tuple[list[str], list[np.ndarray]]:
+    """Measurement bases of `ops` and, for each, the frequency of every
+    outcome (index = integer whose bit q is the outcome of qubit q).
+
+    These are the frequencies `estimate` computes its values from: the same
+    arguments give the same outcomes. `shots=None` gives the exact outcome
+    probabilities and ignores `seed`."""
+    if shots is not None and shots < 1:
+        raise ValueError("shots must be positive")
+    bound = bind(circ, theta, params)
+    rng = None if shots is None else np.random.default_rng(seed)
+    bases = measurement_bases(ops)
+    freqs = []
+    for index, basis in enumerate(bases):
+        probs = Statevector(_rotated(bound, measured(index, basis))).probabilities()
+        probs = np.clip(probs, 0.0, None)
+        probs = probs / probs.sum()
+        freqs.append(probs if shots is None else rng.multinomial(shots, probs) / shots)
+    return bases, freqs
+
+
 def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
              measured=_keep_basis, read=_keep_term, combine=_add_groups) -> list[float]:
     """The measurement path. Returns one value per operator in `ops`.
@@ -103,17 +126,7 @@ def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
       read(term)              letters used to read a term from the outcomes
       combine(sums, counts)   value of an operator from, per basis, the sum of
                               its term contributions and the number of terms"""
-    if shots is not None and shots < 1:
-        raise ValueError("shots must be positive")
-    bound = bind(circ, theta, params)
-    rng = None if shots is None else np.random.default_rng(seed)
-    bases = measurement_bases(ops)
-    freqs = []
-    for index, basis in enumerate(bases):
-        probs = Statevector(_rotated(bound, measured(index, basis))).probabilities()
-        probs = np.clip(probs, 0.0, None)
-        probs = probs / probs.sum()
-        freqs.append(probs if shots is None else rng.multinomial(shots, probs) / shots)
+    bases, freqs = frequencies(circ, ops, theta, shots, seed, params, measured)
     estimates = []
     for op in ops:
         if np.abs(op.coeffs.imag).max() > 1e-12:
