@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 protocol.md
+state_of_art.md
+provenance.md
+protocol_v0.1_with_addenda.md
