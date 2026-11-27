@@ -19,7 +19,7 @@ import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import SparsePauliOp
 
-from .sampling import estimate, measurement_bases
+from .sampling import _merge, _term_basis, estimate, frequencies, measurement_bases
 
 ESTIMATOR_FAULTS = ("missing_basis_change", "reversed_qubits", "normalized_groups", "group_counted_twice")
 
@@ -49,6 +49,39 @@ def absolute_coefficients(op: SparsePauliOp) -> SparsePauliOp:
     return SparsePauliOp(op.paulis, np.abs(op.coeffs))
 
 
+def _steps(n_qubits: int, n_bases: int, fault, group, qubits, letter) -> dict:
+    """The steps of `sampling.estimate` that `fault` replaces."""
+    if fault is not None and fault not in ESTIMATOR_FAULTS:
+        raise ValueError(f"unknown fault {fault!r}")
+    steps = {}
+
+    if fault == "missing_basis_change":
+        if letter not in ("X", "Y"):
+            raise ValueError("only X and Y measurements have basis-change gates")
+        chosen = list(range(n_qubits)) if qubits is None else list(qubits)
+        for q in chosen:
+            if not 0 <= q < n_qubits:
+                raise ValueError(f"invalid qubit index {q}")
+
+        def measured(index, basis):
+            return "".join("I" if q in chosen and found == letter else found
+                           for q, found in enumerate(basis))
+        steps["measured"] = measured
+
+    elif fault == "reversed_qubits":
+        steps["read"] = lambda term: term[::-1]
+
+    elif fault == "normalized_groups":
+        steps["combine"] = lambda sums, counts: sum(s / c for s, c in zip(sums, counts) if c > 0)
+
+    elif fault == "group_counted_twice":
+        if not 0 <= group < n_bases:
+            raise ValueError(f"there is no measurement basis {group}")
+        steps["combine"] = lambda sums, counts: sum(sums) + sums[group]
+
+    return steps
+
+
 def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
                         fault=None, params=None, group: int = 0, qubits=None,
                         letter: str = "X") -> list[float]:
@@ -67,35 +100,61 @@ def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, s
     `shots=None` gives the value in the limit of infinitely many shots (the
     exact value the faulty estimator converges to); `seed` is then unused.
     Otherwise as `sampling.sampled_expectations`."""
+    steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, group, qubits, letter)
+    return estimate(circ, ops, theta, shots, seed, params, **steps)
+
+
+def faulty_frequencies(circ, ops, theta, shots, seed, fault=None, params=None,
+                       qubits=None, letter="X"):
+    """Bases and outcome frequencies that the estimator with `fault` works
+    from (as `sampling.frequencies`). Only a fault of the measurement
+    construction (M4) changes them; the post-processing faults do not."""
+    steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, 0, qubits, letter)
+    return frequencies(circ, ops, theta, shots, seed, params,
+                       **{k: v for k, v in steps.items() if k == "measured"})
+
+
+def effective_operator(ops: list[SparsePauliOp], fault=None, which: int = 0, group: int = 0,
+                       qubits=None, letter: str = "X") -> SparsePauliOp:
+    """The operator whose expectation value the faulty estimator converges to
+    when it is asked for `ops[which]` together with the other operators in
+    `ops` (the grouping into bases depends on all of them).
+
+    Every estimator fault here turns Pauli expectations into a value by a
+    linear rule, so the value reported for a state is the expectation of a
+    fixed operator in that state. That operator is what the optimizer of a
+    faulty program actually minimizes."""
     if fault is not None and fault not in ESTIMATOR_FAULTS:
         raise ValueError(f"unknown fault {fault!r}")
-    steps = {}
+    op = ops[which]
+    n = op.num_qubits
+    bases = measurement_bases(ops)
+    terms = [_term_basis(pauli) for pauli in op.paulis]            # position q is qubit q
+    member = [next(i for i, basis in enumerate(bases) if _merge(basis, term) == basis) for term in terms]
+    coeffs = np.array(op.coeffs.real, dtype=float)
 
     if fault == "missing_basis_change":
         if letter not in ("X", "Y"):
             raise ValueError("only X and Y measurements have basis-change gates")
-        chosen = list(range(circ.num_qubits)) if qubits is None else list(qubits)
-        for q in chosen:
-            if not 0 <= q < circ.num_qubits:
-                raise ValueError(f"invalid qubit index {q}")
-
-        def measured(index, basis):
-            return "".join("I" if q in chosen and found == letter else found
-                           for q, found in enumerate(basis))
-        steps["measured"] = measured
-
+        chosen = range(n) if qubits is None else qubits
+        terms = ["".join("Z" if q in chosen and found == letter else found for q, found in enumerate(term))
+                 for term in terms]
     elif fault == "reversed_qubits":
-        steps["read"] = lambda term: term[::-1]
-
+        # The outcomes of the mirrored qubits are read, in the basis that was
+        # actually measured there (Z where the basis holds no letter).
+        terms = ["".join("I" if t == "I" else ("Z" if b == "I" else b)
+                         for t, b in zip(term[::-1], bases[i]))
+                 for term, i in zip(terms, member)]
     elif fault == "normalized_groups":
-        steps["combine"] = lambda sums, counts: sum(s / c for s, c in zip(sums, counts) if c > 0)
-
+        counts = [member.count(i) for i in range(len(bases))]
+        coeffs = np.array([c / counts[i] for c, i in zip(coeffs, member)])
     elif fault == "group_counted_twice":
-        if not 0 <= group < len(measurement_bases(ops)):
+        if not 0 <= group < len(bases):
             raise ValueError(f"there is no measurement basis {group}")
-        steps["combine"] = lambda sums, counts: sum(sums) + sums[group]
+        coeffs = np.array([2 * c if i == group else c for c, i in zip(coeffs, member)])
 
-    return estimate(circ, ops, theta, shots, seed, params, **steps)
+    labels = [term[::-1] for term in terms]                        # Qiskit labels list qubit n-1 first
+    return SparsePauliOp.from_list(list(zip(labels, coeffs))).simplify()
 
 
 def faulty_evaluator(circ, ops, params=None, shots=None, shot_seed=None, fault=None,

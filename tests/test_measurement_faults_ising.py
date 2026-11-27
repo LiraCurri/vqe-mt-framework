@@ -62,6 +62,41 @@ def test_flipped_sign_changes_energy_by_twice_the_term():
             assert expectation(A, flip_sign(H, t), th) == pytest.approx(expected, abs=TOL)
 
 
+def test_ansatz_family_is_mapped_to_itself_with_the_energy_negated():
+    """Negating every angle and adding pi to the first-layer coupling angles
+    on the disjoint bonds (0,1), (2,3) sends the energy to its negative. So
+    the lowest value of -E over the ansatz equals minus the highest value of
+    E, not only in the full spectrum but within what the ansatz can prepare."""
+    def mapped(theta):
+        out = -np.array(theta, dtype=float)
+        for bond in range(0, N - 1, 2):          # the first N-1 parameters are the first-layer couplings
+            out[bond] += math.pi
+        return out
+
+    for th in points(13):
+        assert expectation(A, H, mapped(th)) == pytest.approx(-expectation(A, H, th), abs=TOL)
+
+
+def test_flipped_coefficient_keeps_the_spectrum():
+    """Flipping the sign of any single Ising coefficient gives a Hamiltonian
+    with the same spectrum: X on the qubits to one side of a bond flips that
+    coupling only, and Z on a qubit flips that field term only."""
+    spectrum = np.linalg.eigvalsh(H.to_matrix())
+    for t in range(len(H.paulis)):
+        assert np.allclose(np.linalg.eigvalsh(flip_sign(H, t).to_matrix()), spectrum, atol=TOL)
+
+
+def test_flipped_coupling_is_the_hamiltonian_seen_through_x_gates():
+    """For the coupling between qubits k and k+1, the faulty Hamiltonian is
+    W H W with W = X on qubits k+1 and above."""
+    for t, label in enumerate(H.paulis.to_labels()):
+        if "Z" not in label:
+            continue
+        k = min(q for q in range(N) if label[N - 1 - q] == "Z")
+        w = SparsePauliOp.from_list([("".join("X" if q > k else "I" for q in reversed(range(N))), 1.0)]).to_matrix()
+        assert np.allclose(w @ H.to_matrix() @ w, flip_sign(H, t).to_matrix(), atol=TOL)
+
+
 def test_dropped_term_changes_energy_by_the_term():
     for th in points(3):
         for t in (0, len(H.paulis) - 1):
