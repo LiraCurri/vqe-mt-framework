@@ -1,5 +1,5 @@
-"""Valid relations on the ansatz (R1 to R4). Each returns the follow-up
-program; the expected output relation is stated in the docstring."""
+"""Valid relations on the ansatz. Each returns the follow-up program or the
+follow-up point; the expected output relation is stated in the docstring."""
 from __future__ import annotations
 
 import numpy as np
@@ -62,3 +62,47 @@ def relabel(circ: QuantumCircuit, ops: list[SparsePauliOp], perm: list[int]):
             labels.append("".join(chars))
         new_ops.append(SparsePauliOp(labels, op.coeffs))
     return new_circ, new_ops
+
+
+DIAGONAL = frozenset({"rz", "rzz", "cz", "cp", "p", "z", "s", "sdg", "t", "tdg"})
+
+
+def _commute(a, b, circ: QuantumCircuit) -> bool:
+    """Sufficient condition for two gates to commute: they share no qubit, or
+    both are diagonal in the computational basis."""
+    qubits = lambda inst: {circ.find_bit(q).index for q in inst.qubits}
+    return not (qubits(a) & qubits(b)) or {a.operation.name, b.operation.name} <= DIAGONAL
+
+
+def reorder_commuting(circ: QuantumCircuit) -> QuantumCircuit:
+    """Gates that commute are applied in the opposite order. The gate list is
+    cut, from the start, into the longest runs in which every two gates
+    commute (by the condition in `_commute`), and each run is reversed.
+    The circuit implements the same unitary, so energy and symmetry
+    expectation are unchanged at every parameter point, for every circuit."""
+    runs, current = [], []
+    for inst in circ.data:
+        if all(_commute(inst, other, circ) for other in current):
+            current.append(inst)
+        else:
+            runs.append(current)
+            current = [inst]
+    runs.append(current)
+    out = circ.copy_empty_like()
+    for run in runs:
+        for inst in reversed(run):
+            out.append(inst.operation, inst.qubits, inst.clbits)
+    return out
+
+
+def negated_point(theta):
+    """Energy symmetry: the follow-up point is -theta, on the same circuit.
+    The energy is unchanged when the circuit at -theta prepares the complex
+    conjugate of the state at theta, up to an operator that leaves the
+    reference state and the measured operator unchanged, and the measured
+    operator is real. This holds for the Ising ansatz (rotations about ZZ
+    and X, real reference state) and for the hydrogen ansatz (RZ is
+    reversed by complex conjugation, RY by Z on every qubit, which commutes
+    with CZ and with the Hamiltonian). It is a property of those circuits,
+    not of every circuit."""
+    return -np.asarray(theta, dtype=float)
