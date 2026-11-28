@@ -1,6 +1,5 @@
-"""Subjects of the study: for each, the Hamiltonian, its symmetry operator,
-the ansatz, and exact reference energies. Currently the transverse-field
-Ising chain with a symmetry-preserving (Hamiltonian variational) ansatz."""
+"""The transverse-field Ising chain with a symmetry-preserving (Hamiltonian
+variational) ansatz."""
 from __future__ import annotations
 
 import numpy as np
@@ -15,8 +14,7 @@ def _label(n: int, ops: dict[int, str]) -> str:
 
 
 def ising_hamiltonian(n: int, J: float = 1.0, h: float = 1.0) -> SparsePauliOp:
-    """H = -J sum_i Z_i Z_{i+1} - h sum_i X_i, open boundary.
-    Defaults J = h = 1 (the critical point of the model)."""    
+    """H = -J sum_i Z_i Z_{i+1} - h sum_i X_i, open boundary."""
     terms = [(_label(n, {i: "Z", i + 1: "Z"}), -J) for i in range(n - 1)]
     terms += [(_label(n, {i: "X"}), -h) for i in range(n)]
     return SparsePauliOp.from_list(terms)
@@ -46,8 +44,7 @@ def ising_ansatz(n: int, layers: int) -> QuantumCircuit:
 
 
 def sector_ground_energies(H: SparsePauliOp, P: SparsePauliOp) -> dict:
-    """Exact ground energy overall and within the P = +1 and P = -1 sectors.
-    Uses dense matrices; intended for small systems (up to about 10 qubits)."""
+    """Exact ground energy overall and within the P = +1 and P = -1 sectors."""
     Hm, Pm = H.to_matrix(), P.to_matrix()
     dim = Hm.shape[0]
     out = {"E0": float(np.linalg.eigvalsh(Hm)[0])}

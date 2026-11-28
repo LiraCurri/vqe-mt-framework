@@ -155,7 +155,7 @@ def test_gate_noise_agrees_with_aer_on_the_measured_ising_circuits(model):
 
 
 def test_gate_noise_agrees_with_aer_on_a_mixed_circuit():
-    """Gates of the other subjects: X, RY, RZ, CZ, CX, controlled phase, RXX,
+    """Gates the Ising ansatz does not use: X, RY, RZ, CZ, CX, controlled phase, RXX,
     RYY, S-dagger, on adjacent and non-adjacent qubits in both orders."""
     qc = QuantumCircuit(4)
     qc.x(0)

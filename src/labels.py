@@ -126,14 +126,22 @@ def reach_share(circ, hamiltonian, target: float, seed, starts: int = STARTS, to
 
 
 def label(source, mutant, hamiltonian, symmetry, sector_energies: dict, seed, tolerance: float,
-          proven_parity=None, proven_bound=None, starts: int = STARTS, tol: float = TOL) -> dict:
+          proven_parity=None, proven_bound=None, starts: int = STARTS, tol: float = TOL,
+          witness=None) -> dict:
     """All labels of one instance.
 
-    `sector_energies` holds E0, E_plus, E_minus of the subject; `tolerance`
-    is the width of the correctness region; `seed` (an integer) fixes the
-    random points and starts. `proven_parity` is the parity of every state
+    `sector_energies` holds E0 of the subject, and E_plus and E_minus (the
+    lowest energies in the two symmetry sectors) when `proven_parity` is
+    given; `tolerance` is the width of the correctness region; `seed` (an
+    integer) fixes the random points and starts. `proven_parity` is the parity of every state
     the instance prepares, if an argument fixes it; `proven_bound` is a lower
-    bound on its energy from another argument. Either may be None."""
+    bound on its energy from another argument. Either may be None. `witness`
+    is a point (in the source's parameter order) at which the instance is
+    expected to attain E0; its energy is computed here, and if it is within
+    `tol` of E0 it is the exhibited point and no optimization is run.
+    Otherwise the optimization is run and the lower of the two energies is
+    kept, so a witness inside the correctness region is not lost. A witness
+    below a proven bound raises an error."""
     params = list(source.parameters)
     e0 = sector_energies["E0"]
     changed, largest = function_changed(source, mutant, hamiltonian, params, [seed, 1])
@@ -160,10 +168,19 @@ def label(source, mutant, hamiltonian, symmetry, sector_energies: dict, seed, to
     outside = bound is not None and bound - e0 > tolerance
     # When the bound already decides both labels, one optimization is still
     # run as an attempt to contradict it.
-    best, used, point = best_energy(mutant, hamiltonian, params, [seed, 3], bound if outside else e0,
-                                    1 if outside else starts, tol)
-    if bound is not None and best < bound - 1e-9:
-        raise ValueError(f"an optimized energy of {best} lies below the proven bound {bound}")
+    best = math.inf
+    if witness is not None:
+        point = np.array(witness, dtype=float)
+        best, used = expectation(mutant, hamiltonian, point, params), 0
+        if bound is not None and best < bound - 1e-9:
+            raise ValueError(f"the energy {best} at the witness lies below the proven bound {bound}")
+    if best - e0 > tol:
+        found, used, found_point = best_energy(mutant, hamiltonian, params, [seed, 3],
+                                               bound if outside else e0, 1 if outside else starts, tol)
+        if bound is not None and found < bound - 1e-9:
+            raise ValueError(f"an optimized energy of {found} lies below the proven bound {bound}")
+        if found < best:                         # keep the better of the witness and the optimized point
+            best, point = found, found_point
     out.update(best_energy=best, starts_used=used, best_point=[float(v) for v in point])
     if outside:
         out.update(minimum="restricted", region="outside")

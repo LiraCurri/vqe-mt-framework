@@ -147,10 +147,10 @@ def test_missing_basis_change_only_for_x_and_y():
 
 
 # ---------------------------------------------------------------- post-processing
-def test_reversed_qubits_is_equivalent_on_the_ising_chain():
+def test_reversed_qubits_changes_nothing_on_the_ising_chain():
     """The open chain with uniform couplings is its own mirror image, so
     reading the qubits in reverse order gives the same energy and parity:
-    on this subject M5 is an equivalent mutant."""
+    on this subject M5 changes neither value at any point."""
     for seed, th in enumerate(points(6)):
         assert limit("reversed_qubits", th) == pytest.approx(limit(None, th), abs=TOL)
         sampled = faulty_expectations(A, [H, P], th, SHOTS, seed, "reversed_qubits")

@@ -55,6 +55,8 @@ class NoiseModel:
         raise ValueError(f"no error is defined for the {n_qubits}-qubit gate {name!r}")
 
 
+# Two models with the same rates. In N1 the RZ gate carries no error; in N2
+# every gate does.
 N1 = NoiseModel(one_qubit=0.001, two_qubit=0.01, readout=0.02)
 N2 = NoiseModel(one_qubit=0.001, two_qubit=0.01, readout=0.02, exempt=())
 
