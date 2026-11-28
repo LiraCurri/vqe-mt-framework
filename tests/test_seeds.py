@@ -62,8 +62,10 @@ def test_start_seed_depends_only_on_subject_and_point():
     assert state(start_seed(ROOT, "ising-4", 3)) != state(start_seed(ROOT, "ising-6", 3))
 
 
-def test_draw_seed_separate_per_operator():
-    assert state(draw_seed(ROOT, "ising-4", "A2")) != state(draw_seed(ROOT, "ising-4", "A3"))
+def test_draw_seed_separate_per_operator_and_point():
+    assert state(draw_seed(ROOT, "ising-4", "A2", 0)) != state(draw_seed(ROOT, "ising-4", "A3", 0))
+    assert state(draw_seed(ROOT, "ising-4", "A2", 0)) != state(draw_seed(ROOT, "ising-4", "A2", 1))
+    assert state(draw_seed(ROOT, "ising-4", "A2", 0)) == state(draw_seed(ROOT, "ising-4", "A2", 0))
 
 
 # ---------------------------------------------------------------- source and follow-up

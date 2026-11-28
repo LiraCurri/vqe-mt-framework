@@ -25,6 +25,13 @@ def entangler_indices(circ: QuantumCircuit) -> list[int]:
     return [i for i, inst in enumerate(circ.data) if len(inst.qubits) == 2]
 
 
+def bonds(circ: QuantumCircuit) -> list[tuple[int, int]]:
+    """The distinct pairs of qubits joined by a two-qubit gate, each as (low, high)."""
+    found = {tuple(sorted(circ.find_bit(q).index for q in circ.data[i].qubits))
+             for i in entangler_indices(circ)}
+    return sorted(found)
+
+
 def _rebuild(circ: QuantumCircuit, edit) -> QuantumCircuit:
     """Copy circ gate by gate; edit(i, inst) returns None (keep) or a list of
     (operation, qubits) that replaces instruction i (empty list = drop)."""
@@ -95,6 +102,17 @@ def tie_parameters(circ: QuantumCircuit, keep: int, overwrite: int) -> QuantumCi
                     [(type(inst.operation)(angle), inst.qubits)])
 
 
+def skip_bond(circ: QuantumCircuit, pair: tuple[int, int]) -> QuantumCircuit:
+    """A8: every two-qubit gate on one pair of qubits is missing, in all layers
+    (what a wrong loop bound in the construction of a layer produces)."""
+    pair = tuple(sorted(int(q) for q in pair))
+    if pair not in bonds(circ):
+        raise ValueError(f"no two-qubit gate acts on the pair {pair}")
+    drop = [i for i in entangler_indices(circ)
+            if tuple(sorted(circ.find_bit(q).index for q in circ.data[i].qubits)) == pair]
+    return _rebuild(circ, lambda i, inst: [] if i in drop else None)
+
+
 def wrong_reference(circ: QuantumCircuit, qubit: int) -> QuantumCircuit:
     """I1: the reference-state Hadamard on one qubit is missing."""
     first_h = next((i for i, inst in enumerate(circ.data)
@@ -144,6 +162,7 @@ CATALOGUE = {
     "A5": dict(function=shift_parameters,      location="A", name="two parameters shifted", positions=2, delta=math.pi / 2),
     "A6": dict(function=remove_entanglers,     location="A", name="entangling gates removed"),
     "A7": dict(function=tie_parameters,        location="A", name="two gates share a parameter"),
+    "A8": dict(function=skip_bond,             location="A", name="one bond skipped in every layer"),
     "I1": dict(function=wrong_reference,       location="I", name="reference state wrong on one qubit"),
     "C1": dict(function=zero_entanglers,       location="A", name="control: entangling gates set to angle zero"),
     "C2": dict(function=rewire_entanglers,     location="A", name="control: entangling gates rewired"),

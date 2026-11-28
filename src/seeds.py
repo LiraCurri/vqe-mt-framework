@@ -59,9 +59,10 @@ def start_seed(root: int, subject: str, point: int) -> np.random.SeedSequence:
     return derive(root, "start", subject, point)
 
 
-def draw_seed(root: int, subject: str, operator: str) -> np.random.SeedSequence:
-    """Seed for choosing the instances (positions) of a fault operator."""
-    return derive(root, "draw", subject, operator)
+def draw_seed(root: int, subject: str, operator: str, point: int) -> np.random.SeedSequence:
+    """Seed for choosing the instance (positions) of a fault operator at one
+    initial point. Each operator and each point has its own stream."""
+    return derive(root, "draw", subject, operator, point)
 
 
 def optimizer_seed(root: int, subject: str, mode: str, point: int,
