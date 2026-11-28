@@ -224,6 +224,27 @@ def test_one_layer_never_reaches_the_ground_energy_and_three_do():
     assert labels.reach_share(A, H, E["E0"], seed=1, starts=3) == 1.0
 
 
+def test_reference_optimizer_settings_are_explicit():
+    assert labels.REFERENCE["method"] == "L-BFGS-B" and labels.REFERENCE["jac"] == "3-point"
+    options = labels.REFERENCE["options"]
+    assert options == dict(ftol=1e-14, gtol=1e-9, maxiter=10000, maxfun=100000, maxls=50)
+    assert options["gtol"] < labels.TOL and options["ftol"] < labels.TOL
+
+
+def test_two_layers_reach_the_ground_energy_with_the_reference_optimizer():
+    records = labels.reach_details(ising_ansatz(N, 2), H, E["E0"], seed=1, starts=4)
+    assert len(records) == 4 and all(r["reached"] for r in records)
+    assert max(r["gap"] for r in records) < 1e-9
+    assert all(set(r) == {"gap", "reached", "gradient", "iterations", "message"} for r in records)
+
+
+def test_a_normal_termination_is_not_a_success():
+    """One layer: the optimizer converges, and the target is not reached."""
+    records = labels.reach_details(ising_ansatz(N, 1), H, E["E0"], seed=1, starts=2)
+    assert all("CONVERGENCE" in r["message"] and not r["reached"] and r["gap"] > 0.1 for r in records)
+    assert all(r["gradient"] < 1e-5 for r in records)
+
+
 def test_best_energy_stops_at_the_first_success():
     best, used, point = labels.best_energy(A, H, list(A.parameters), 2, E["E0"], starts=5)
     assert best - E["E0"] <= labels.TOL and used < 5 and math.isfinite(best)

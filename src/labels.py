@@ -64,18 +64,32 @@ def parity_behaviour(mutant, symmetry, params, seed, points: int = POINTS) -> tu
     return "varies", low, high
 
 
+# The reference optimizer used to establish what a circuit can reach. Its
+# stopping tolerances are set far below TOL, which reduces early stops.
+# Failure to reach a target remains inconclusive. Gradients are central
+# finite differences.
+REFERENCE = dict(method="L-BFGS-B", jac="3-point",
+                 options=dict(ftol=1e-14, gtol=1e-9, maxiter=10000, maxfun=100000, maxls=50))
+
+
+def reference_minimize(function, x0):
+    """Minimize `function` from `x0` with the reference optimizer. Returns
+    the SciPy result (`fun`, `x`, `jac`, `message`, `nit`, `success`)."""
+    return minimize(function, np.asarray(x0, dtype=float), **REFERENCE)
+
+
 def best_energy(circ, hamiltonian, params, seed, target: float, starts: int = STARTS,
                 tol: float = TOL, width: float = math.pi) -> tuple[float, int, np.ndarray]:
-    """Lowest exact energy found by quasi-Newton optimization (exact
-    statevector energies, numerical gradients) from up to `starts` random
-    starts in [-width, width]; the number of starts used; and the point at
-    which that energy is attained. Stops at the first start that comes
-    within `tol` of `target`."""
+    """Lowest exact energy found by the reference optimizer (exact
+    statevector energies) from up to `starts` random starts in
+    [-width, width]; the number of starts used; and the point at which that
+    energy is attained. Stops at the first start that comes within `tol` of
+    `target`."""
     rng = np.random.default_rng(seed)
     best, point = math.inf, None
     for used in range(1, starts + 1):
         x0 = rng.uniform(-width, width, len(params))
-        result = minimize(lambda th: expectation(circ, hamiltonian, th, params), x0, method="L-BFGS-B")
+        result = reference_minimize(lambda th: expectation(circ, hamiltonian, th, params), x0)
         if result.fun < best:
             best, point = float(result.fun), np.array(result.x, dtype=float)
         if best - target <= tol:
@@ -83,18 +97,32 @@ def best_energy(circ, hamiltonian, params, seed, target: float, starts: int = ST
     return best, used, point
 
 
+def reach_details(circ, hamiltonian, target: float, seed, starts: int = STARTS, tol: float = TOL,
+                  width: float = 0.1) -> list[dict]:
+    """One record per optimization started uniformly in [-width, width]: the
+    gap to `target` of the energy reached, whether it is within `tol`, the
+    largest component of the final gradient, the number of iterations and the
+    optimizer's own termination message. A normal termination is not by
+    itself a success: only `reached` says that the target was attained."""
+    rng = np.random.default_rng(seed)
+    params = list(circ.parameters)
+    records = []
+    for _ in range(starts):
+        x0 = rng.uniform(-width, width, len(params))
+        result = reference_minimize(lambda th: expectation(circ, hamiltonian, th), x0)
+        gap = float(result.fun - target)
+        records.append(dict(gap=gap, reached=bool(gap <= tol), gradient=float(np.max(np.abs(result.jac))),
+                            iterations=int(result.nit), message=str(result.message)))
+    return records
+
+
 def reach_share(circ, hamiltonian, target: float, seed, starts: int = STARTS, tol: float = TOL,
                 width: float = 0.1) -> float:
     """Share of `starts` optimizations, started uniformly in [-width, width],
-    that end within `tol` of `target`. Used for the depth rule."""
-    rng = np.random.default_rng(seed)
-    params = list(circ.parameters)
-    hits = 0
-    for _ in range(starts):
-        x0 = rng.uniform(-width, width, len(params))
-        result = minimize(lambda th: expectation(circ, hamiltonian, th), x0, method="L-BFGS-B")
-        hits += result.fun - target <= tol
-    return hits / starts
+    that end within `tol` of `target`. Used for the depth rule. Reaching the
+    target exhibits a solution; failing to reach it proves nothing."""
+    records = reach_details(circ, hamiltonian, target, seed, starts, tol, width)
+    return sum(r["reached"] for r in records) / starts
 
 
 def label(source, mutant, hamiltonian, symmetry, sector_energies: dict, seed, tolerance: float,
