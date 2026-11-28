@@ -2,6 +2,8 @@
 seeds, and alignment of a source run with its follow-ups."""
 import numpy as np
 import pytest
+from qiskit_algorithms.optimizers import SPSA
+from qiskit_algorithms.utils import algorithm_globals
 
 from src import faults
 from src.exact import expectation
@@ -10,7 +12,7 @@ from src.seeds import SOURCE, optimizer_seed, shot_seed, start_seed
 from src.subjects import (ising_ansatz, ising_hamiltonian, ising_parity,
                           sector_ground_energies)
 from src.vqe import (EVALUATIONS_PER_ITERATION, LAST_AVG, SETUP_EVALUATIONS,
-                     evaluator, run_spsa, start_point)
+                     _library_seed, evaluator, run_spsa, start_point)
 
 ROOT, SUBJECT, POINT, SHOTS, MAXITER = 11, "ising-4", 0, 2048, 30
 H, P, A = ising_hamiltonian(4), ising_parity(4), ising_ansatz(4, 5)
@@ -105,6 +107,36 @@ def test_each_evaluation_uses_the_seed_of_its_index(source):
 def test_noise_repeats_differ(source):
     """The 25 repeats at the initial point use different shots."""
     assert len(set(source.energy[51:76])) > 20
+
+
+# ---------------------------------------------------------------- the optimizer is the library's
+@pytest.mark.parametrize("shots", [None, SHOTS])
+def test_run_equals_a_plain_call_of_the_library_optimizer(shots):
+    """Calibrating first and recording every evaluation does not change what
+    the optimizer does: a direct call of the library SPSA with the same
+    settings, seed and evaluations returns the same point. The library's own
+    count of evaluations leaves out the calibration, the noise repeats and
+    the final evaluation, so costs are counted from the trace."""
+    mode = "exact" if shots is None else "shots"
+
+    def seed_of(index):
+        return shot_seed(ROOT, SUBJECT, mode, POINT, "independent", SOURCE, index)
+
+    seed = optimizer_seed(ROOT, SUBJECT, mode, POINT, "independent", SOURCE)
+    ours = run_spsa(evaluator(A, [H, P], A.parameters, shots, seed_of), X0, MAXITER, seed)
+
+    evaluate, calls = evaluator(A, [H, P], A.parameters, shots, seed_of), []
+
+    def loss(theta):
+        calls.append(1)
+        return evaluate(np.asarray(theta, dtype=float), len(calls) - 1)[0]
+
+    algorithm_globals.random_seed = _library_seed(seed)
+    plain = SPSA(maxiter=MAXITER, blocking=True, trust_region=True, last_avg=LAST_AVG,
+                 resamplings=1).minimize(loss, X0)
+    assert np.array_equal(plain.x, ours.x_final)
+    assert len(calls) == len(ours.theta)
+    assert plain.nfev == 1 + EVALUATIONS_PER_ITERATION * MAXITER < len(ours.theta)
 
 
 # ---------------------------------------------------------------- source and follow-up

@@ -38,13 +38,16 @@ def start_point(seed, n_params: int, width: float = 0.1) -> np.ndarray:
     return np.random.default_rng(seed).uniform(-width, width, n_params)
 
 
-def evaluator(circ, ops, params=None, shots=None, shot_seed=None):
+def evaluator(circ, ops, params=None, shots=None, shot_seed=None, noise=None):
     """A function evaluate(theta, index) returning one value per operator in
     `ops`; the first operator is the one the optimizer minimizes.
 
     With `shots=None` the values are exact. Otherwise they are estimated from
     `shots` shots per measurement basis, with the seed `shot_seed(index)`,
-    where `index` is the position of the evaluation in the run."""
+    where `index` is the position of the evaluation in the run. `noise` (a
+    `noise.NoiseModel`) requires shots."""
+    if noise is not None and shots is None:
+        raise ValueError("noisy evaluation needs shots")
     if shots is None:
         def evaluate(theta, index):
             return [expectation(circ, op, theta, params) for op in ops]
@@ -53,7 +56,7 @@ def evaluator(circ, ops, params=None, shots=None, shot_seed=None):
             raise ValueError("sampled evaluation needs shot_seed")
 
         def evaluate(theta, index):
-            return sampled_expectations(circ, ops, theta, shots, shot_seed(index), params)
+            return sampled_expectations(circ, ops, theta, shots, shot_seed(index), params, noise)
     return evaluate
 
 
@@ -69,7 +72,7 @@ class Run:
     theta: np.ndarray          # (evaluations, parameters) point of each evaluation
     values: np.ndarray         # (evaluations, operators) value of each operator
     segment: np.ndarray        # (evaluations,) segment name
-    accepted: np.ndarray       # (iterations,) whether the candidate was accepted
+    accepted: np.ndarray       # (iterations performed,) whether the candidate was accepted
     learning_rate: float       # calibrated first step size
     perturbation: float        # perturbation size of the gradient estimate
     tolerance: float           # increase in energy that blocking still accepts
@@ -86,12 +89,21 @@ def _library_seed(seed) -> int:
     return int(seed)
 
 
-def run_spsa(evaluate, x0, maxiter: int, seed) -> Run:
+def _unchanged(optimizer, settings):
+    return optimizer, settings
+
+
+def run_spsa(evaluate, x0, maxiter: int, seed, adjust=_unchanged) -> Run:
     """Minimize the first value of `evaluate` from `x0` with SPSA (calibrated
     step size, blocking, trust region, average of the last five points).
 
     `seed` (an integer or a numpy SeedSequence) fixes the optimizer's random
-    perturbation directions. It does not affect the evaluations."""
+    perturbation directions. It does not affect the evaluations.
+
+    `adjust(optimizer, settings)` receives the optimizer class and its
+    settings after calibration and returns the pair that is actually used.
+    The default leaves them unchanged; `optimizer_faults` uses it to run an
+    optimizer with one fault."""
     x0 = np.asarray(x0, dtype=float)
     thetas, values, accepted = [], [], []
 
@@ -106,15 +118,19 @@ def run_spsa(evaluate, x0, maxiter: int, seed) -> Run:
 
     algorithm_globals.random_seed = _library_seed(seed)
     learning_rate, perturbation = SPSA.calibrate(loss, x0)
-    spsa = SPSA(maxiter=maxiter, blocking=True, trust_region=True, last_avg=LAST_AVG,
-                resamplings=1, learning_rate=learning_rate, perturbation=perturbation,
-                callback=callback)
+    settings = dict(maxiter=maxiter, blocking=True, trust_region=True, last_avg=LAST_AVG,
+                    resamplings=1, learning_rate=learning_rate, perturbation=perturbation)
+    optimizer, settings = adjust(SPSA, settings)
+    spsa = optimizer(callback=callback, **settings)
     result = spsa.minimize(loss, x0)
 
-    expected = SETUP_EVALUATIONS + EVALUATIONS_PER_ITERATION * maxiter + 1
-    if len(thetas) != expected or len(accepted) != maxiter:
+    performed = settings["maxiter"]
+    expected = SETUP_EVALUATIONS + EVALUATIONS_PER_ITERATION * performed + 1
+    if len(thetas) != expected or len(accepted) != performed:
         raise RuntimeError("unexpected number of evaluations; the trace layout does not hold")
-    return Run(theta=np.array(thetas), values=np.array(values), segment=segments(maxiter),
-               accepted=np.array(accepted), learning_rate=float(next(learning_rate())),
-               perturbation=float(next(perturbation())), tolerance=float(spsa.allowed_increase),
+    return Run(theta=np.array(thetas), values=np.array(values), segment=segments(performed),
+               accepted=np.array(accepted, dtype=bool),
+               learning_rate=float(next(settings["learning_rate"]())),
+               perturbation=float(next(settings["perturbation"]())),
+               tolerance=float(spsa.allowed_increase),
                x_final=np.asarray(result.x, dtype=float))
