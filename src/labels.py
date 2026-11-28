@@ -204,8 +204,21 @@ def sector_compression_minimum(operator, symmetry, value: float) -> float:
     return float(np.linalg.eigvalsh(compressed)[0])
 
 
+def same_minimizer(hamiltonian, effective) -> bool:
+    """Whether the ground state of `hamiltonian` is also the state in which
+    `effective` takes its lowest value, both being non-degenerate. Decided by
+    diagonalization. When it holds, a point at which a circuit prepares the
+    ground state is also a point at which the reported value is lowest."""
+    values, vectors = np.linalg.eigh(hamiltonian.to_matrix())
+    reported, states = np.linalg.eigh(effective.to_matrix())
+    if values[1] - values[0] < 1e-9 or reported[1] - reported[0] < 1e-9:
+        return False
+    return bool(abs(abs(np.vdot(vectors[:, 0], states[:, 0])) - 1.0) < 1e-9)
+
+
 def label_measurement(circ, hamiltonian, effective, symmetry, sector_energies: dict, seed,
-                      tolerance: float, proven_parity=None, starts: int = STARTS, tol: float = TOL) -> dict:
+                      tolerance: float, proven_parity=None, starts: int = STARTS, tol: float = TOL,
+                      witness=None) -> dict:
     """Labels of a fault on the measurement path.
 
     `hamiltonian` is the intended operator and `effective` the operator whose
@@ -232,7 +245,12 @@ def label_measurement(circ, hamiltonian, effective, symmetry, sector_energies: d
 
     The proven bound on the reported value is the lowest eigenvalue of
     `effective`, or, when `proven_parity` is given (the parity of every state
-    the circuit prepares), of its compression to that sector."""
+    the circuit prepares), of its compression to that sector.
+
+    `witness` is a point at which the reported value is expected to attain
+    the bound. Its value is computed here; if it is within `tol` of the bound
+    no optimization is run, otherwise the lower of the witness and the
+    optimized value is kept."""
     params = list(circ.parameters)
     e0 = sector_energies["E0"]
     points = _random_points([seed, 1], POINTS, len(params))
@@ -248,9 +266,16 @@ def label_measurement(circ, hamiltonian, effective, symmetry, sector_energies: d
     if min(expectation(circ, effective, th) for th in points) < bound - 1e-9:
         raise ValueError("a reported value lies below the proven bound")
 
-    best, used, point = best_energy(circ, effective, params, [seed, 3], bound, starts, tol)
+    best = math.inf
+    if witness is not None:
+        point = np.array(witness, dtype=float)
+        best, used = expectation(circ, effective, point), 0
+    if best - bound > tol:
+        found, used, found_point = best_energy(circ, effective, params, [seed, 3], bound, starts, tol)
+        if found < best:
+            best, point = found, found_point
     if best < bound - 1e-9:
-        raise ValueError(f"an optimized reported value of {best} lies below the proven bound {bound}")
+        raise ValueError(f"a reported value of {best} lies below the proven bound {bound}")
     if bound - e0 > tol:
         reported = "restricted"
     elif best - e0 < -tol:

@@ -13,6 +13,8 @@ from src.h2 import (OCCUPIED, REFERENCE_GATE, VIRTUAL, h2_ansatz, h2_energies,
                     h2_hamiltonian, h2_number, h2_spin_parities)
 from src.h2_properties import equivalent_point, product_state_bound, proven_bound
 
+from h2_points import GROUND_POINT
+
 ROOT, SUBJECT, LAYERS = 9, "h2", 2
 H, NUMBER, A = h2_hamiltonian(), h2_number(), h2_ansatz(LAYERS)
 E = h2_energies()
@@ -21,13 +23,6 @@ OPERATORS = sorted(faults.CATALOGUE)
 PLACEMENT = dict(insert_on=VIRTUAL, reference_on=OCCUPIED, reference_gate=REFERENCE_GATE)
 SAME_STATES = ("A1", "A4", "A5", "I1")
 CUT_GAP = 0.0076187747                       # (1 - s)(E1 - E0), see h2_properties
-
-# A point at which the source attains the ground energy, found with the
-# reference optimizer and recorded here; checked in the first test below.
-GROUND_POINT = np.array([
-    -5.2e-07, 0.14065384, -1.57079628, -2e-08, -0.22612217, -0.16278964, 1.57079644, 7e-08,
-    -1.57079623, -2e-08, -1.57079627, -0.14429771, -0.36453037, -1e-08, -1.57079661, 0.11049471,
-    -1.57079622, 0.02861, -5.1e-07, 0.08266642, -0.36453041, -0.07247092, 8e-08, 0.09174451])
 
 
 def instance(operator, point=0):

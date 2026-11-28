@@ -23,10 +23,30 @@ angles moved back. These instances change the energy function but not the
 set of states the circuit can prepare.
 
 Cut chain. If every CZ on a bond is missing, the state is a product of the
-two sides of that bond. The largest overlap of a product state with a given
-state is that state's largest Schmidt coefficient squared, s. A state with
-overlap at most s with a non-degenerate ground state has energy at least
-E0 + (1 - s)(E1 - E0), where E1 is the next eigenvalue."""
+two sides of that bond. The largest squared overlap of a product state with a
+given state is that state's largest Schmidt coefficient squared, s. A state
+with squared overlap at most s with a non-degenerate ground state has
+energy at least E0 + (1 - s)(E1 - E0), where E1 is the next eigenvalue.
+
+Wrong coefficient on the pair term. The product P of Z on the two occupied
+qubits (PAIR_TERM) has the value +1 in the ground state, and no state has
+a larger value. For a > 0 every state therefore has <H - a P> >= E0 - a,
+with equality only in the ground state, which is not degenerate. A sign
+flip (a = 2c) or a missing term (a = c) on that term, with coefficient
+c > 0, lowers the reported minimum by a and keeps the ground state as the
+only state that attains it.
+
+Mirror image. Reading the outcomes in reverse qubit order reports the
+Hamiltonian with qubit q renamed 3 - q. The CZ gates join neighbouring
+qubits, so the circuit with the angles of qubit q moved to qubit 3 - q is
+the mirror image of the circuit, started from the mirrored reference
+state; adding pi to the first RY angle of every qubit turns the reference
+state into its mirror image. `mirror_point` gives that point: the circuit
+prepares there the mirror image of the state it prepares at the given
+point. If the ground state can be prepared, so can its mirror image.
+
+What holds for the other faults of the measurement path is decided by
+diagonalization (`labels.label_measurement`)."""
 from __future__ import annotations
 
 import math
@@ -37,6 +57,14 @@ from qiskit.quantum_info import SparsePauliOp
 
 from .h2 import h2_hamiltonian
 from .ising_properties import cut_bonds
+
+SINGLE_TERM = "IIIZ"          # Z on qubit 0
+PAIR_TERM = "IIZZ"            # Z on qubits 0 and 1, the two occupied qubits
+
+
+def term_position(hamiltonian: SparsePauliOp, label: str) -> int:
+    """Position of the term with Pauli string `label` in the list of terms."""
+    return hamiltonian.paulis.to_labels().index(label)
 
 
 def product_state_bound(hamiltonian: SparsePauliOp, left: list[int]) -> float:
@@ -87,4 +115,26 @@ def equivalent_point(operator: str, arguments: dict, circ: QuantumCircuit, theta
             point[_parameter_index(circ, position)] -= arguments["delta"]
     else:
         return None
+    return point
+
+
+def mirror_point(circ: QuantumCircuit, theta):
+    """The point at which `circ` prepares the mirror image (qubit q renamed
+    n - 1 - q) of the state it prepares at `theta`. Requires a circuit of
+    the layout of `h2.h2_ansatz`: the same sequence of rotations on every
+    qubit."""
+    n, params = circ.num_qubits, list(circ.parameters)
+    rotations = {q: [] for q in range(n)}
+    for inst in circ.data:
+        if inst.operation.params and len(inst.qubits) == 1:
+            rotations[circ.find_bit(inst.qubits[0]).index].append(inst.operation)
+    names = [[op.name for op in rotations[q]] for q in range(n)]
+    if any(names[q] != names[0] for q in range(n)) or not names[0] or names[0][0] != "ry":
+        raise ValueError("the circuit does not have the same rotations, starting with RY, on every qubit")
+    source = np.asarray(theta, dtype=float)
+    point = source.copy()
+    for q in range(n):
+        for mine, other in zip(rotations[q], rotations[n - 1 - q]):
+            point[params.index(mine.params[0])] = source[params.index(other.params[0])]
+        point[params.index(rotations[q][0].params[0])] += math.pi
     return point
