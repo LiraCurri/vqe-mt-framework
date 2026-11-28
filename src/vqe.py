@@ -109,6 +109,8 @@ def run_spsa(evaluate, x0, maxiter: int, seed, adjust=_unchanged) -> Run:
 
     def loss(theta):
         out = evaluate(np.asarray(theta, dtype=float), len(thetas))
+        if not (np.all(np.isfinite(theta)) and np.all(np.isfinite(out))):
+            raise ValueError(f"evaluation {len(thetas)} has a point or a value that is not finite")
         thetas.append(np.array(theta, dtype=float))
         values.append([float(v) for v in out])
         return values[-1][0]

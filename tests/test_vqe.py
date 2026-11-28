@@ -196,6 +196,17 @@ def test_sampled_run_improves_the_exact_energy():
     assert expectation(A, H, r.x_final) < expectation(A, H, X0) - 0.5
 
 
+def test_a_value_that_is_not_finite_stops_the_run():
+    evaluate = evaluator(A, [H, P])
+
+    def broken(theta, index):
+        out = evaluate(theta, index)
+        return [float("nan"), out[1]] if index == 60 else out
+
+    with pytest.raises(ValueError):
+        run_spsa(broken, X0, 3, 1)
+
+
 def test_sampled_evaluator_needs_seeds():
     with pytest.raises(ValueError):
         evaluator(A, [H], A.parameters, SHOTS)

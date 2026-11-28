@@ -102,6 +102,19 @@ def test_relabelling_is_not_trivial():
     assert not np.allclose(H_rel.to_matrix(), H.to_matrix())
 
 
+def test_compensated_shift_refuses_a_shared_parameter():
+    """When two gates use one parameter, shifting the angle of one of them
+    cannot be undone by moving that parameter."""
+    H, P, A, _ = setup(4, 2)
+    rots = faults.rotation_indices(A)
+    tied = faults.tie_parameters(A, rots[0], rots[3])
+    with pytest.raises(ValueError):
+        relations.shift_compensated(tied, rots[0], math.pi / 4)
+    with pytest.raises(ValueError):
+        relations.shift_compensated(tied, rots[3], math.pi / 4)
+    relations.shift_compensated(tied, rots[1], math.pi / 4)
+
+
 # ---------------------------------------------------------------- reparametrization
 @pytest.mark.parametrize("n,layers", CASES)
 def test_parameter_shifts_are_reparametrizations(n, layers):

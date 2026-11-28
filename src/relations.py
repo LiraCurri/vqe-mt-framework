@@ -1,6 +1,5 @@
-"""Valid relations on the ansatz. Each returns the follow-up program; the
-expected output relation is stated in the docstring. The labels (R1 to R4)
-are defined in CATALOGUE at the end of this file."""
+"""Valid relations on the ansatz (R1 to R4). Each returns the follow-up
+program; the expected output relation is stated in the docstring."""
 from __future__ import annotations
 
 import numpy as np
@@ -18,9 +17,7 @@ def barrier(circ: QuantumCircuit) -> QuantumCircuit:
 
 
 def xx_insert(circ: QuantumCircuit, qubits: list[int]) -> QuantumCircuit:
-    """R2: X.X appended at the end on each listed qubit. Energy unchanged
-    without noise; under noise the inserted gates add errors, so the relation
-    holds only approximately."""
+    """R2: X.X appended on each listed qubit. Energy unchanged (exact, no noise)."""
     out = circ.copy()
     for q in qubits:
         out.x(q)
@@ -32,10 +29,13 @@ def shift_compensated(circ: QuantumCircuit, idx: int, delta: float):
     """R3: the angle at position idx is shifted by delta in the circuit, and the
     caller shifts the corresponding parameter by -delta. Returns the follow-up
     circuit and the function mapping a source point to the follow-up point.
-    E_follow(map(theta)) = E_source(theta) at every theta. 
-    Valid only when the shifted gate is the only gate using that parameter."""
+    E_follow(map(theta)) = E_source(theta) at every theta."""
     follow = shift_parameters(circ, [idx], delta)
     param = circ.data[idx].operation.params[0]
+    users = [i for i, inst in enumerate(circ.data)
+             if any(getattr(p, "parameters", None) and param in p.parameters for p in inst.operation.params)]
+    if users != [idx]:
+        raise ValueError("the parameter of this gate is used by other gates; the shift cannot be compensated")
     pos = list(circ.parameters).index(param)
 
     def map_point(theta):
@@ -62,12 +62,3 @@ def relabel(circ: QuantumCircuit, ops: list[SparsePauliOp], perm: list[int]):
             labels.append("".join(chars))
         new_ops.append(SparsePauliOp(labels, op.coeffs))
     return new_circ, new_ops
-
-
-# Catalogue of valid relations on the ansatz.
-CATALOGUE = {
-    "R1": dict(function=barrier,           name="barrier insertion"),
-    "R2": dict(function=xx_insert,         name="X.X insertion"),
-    "R3": dict(function=shift_compensated, name="parameter shift with compensated point"),
-    "R4": dict(function=relabel,           name="qubit relabelling"),
-}

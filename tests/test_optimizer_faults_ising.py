@@ -243,6 +243,29 @@ def test_trace_that_cannot_be_checked_is_rejected():
         trace_consistency(dataclasses.replace(source, values=broken), MAXITER)
 
 
+def test_run_relations_refuse_records_that_are_not_finite():
+    """Two records that agree except for one value that is not a number."""
+    source = run("shots")
+    for bad in (float("nan"), float("inf")):
+        values = source.values.copy()
+        values[100, 1] = bad
+        broken = dataclasses.replace(source, values=values)
+        energies = source.values.copy()
+        energies[100, 0] = bad
+        broken_energy = dataclasses.replace(source, values=energies)
+        with pytest.raises(ValueError):
+            replay_violation(source, broken)
+        with pytest.raises(ValueError):
+            replay_violation(broken, broken)
+        with pytest.raises(ValueError):
+            prefix_violation(broken, source)
+        with pytest.raises(ValueError):
+            shift_violation(source, broken_energy, 0.0)
+    moved = dataclasses.replace(source, x_final=source.x_final * float("nan"))
+    with pytest.raises(ValueError):
+        replay_violation(source, moved)
+
+
 def test_calibrated_learning_rate():
     """The value recomputed from the calibration energies: the ordinary case,
     the library's fallback for a tiny value, and the undefined case."""

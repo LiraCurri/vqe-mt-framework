@@ -1,7 +1,8 @@
 """Valid relations on complete runs (R7, R8, R9). Each function returns the
 size of the violation of one relation between two recorded runs: zero when
 the relation holds exactly, infinity when the runs cannot be compared or
-differ in an accept/reject decision.
+differ in an accept/reject decision. A run with values that are not finite
+is not a valid record, and comparing it raises an error.
 
 A run is compared in everything that is recorded: the point and the values
 of each evaluation, the accept/reject decision of each iteration, and the
@@ -17,6 +18,9 @@ from .vqe import Run
 
 
 def _largest(a: np.ndarray, b: np.ndarray) -> float:
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+        raise ValueError("a run contains values that are not finite")
     return float(np.max(np.abs(a - b))) if a.size else 0.0
 
 
