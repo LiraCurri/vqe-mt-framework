@@ -7,8 +7,11 @@ point always give the same instance.
 
 Placement rules:
 
-  A1, I1      the qubit is the point number modulo the number of qubits, so
-              qubits are used equally often
+  A1, I1      the qubit is taken in turn (point number modulo the number of
+              qubits allowed), so qubits are used equally often. All qubits
+              are allowed unless the subject restricts them: `insert_on` for
+              A1, `reference_on` for I1. `reference_gate` names the gate
+              that I1 removes.
   A2, A3, A4  one rotation, drawn at random from the early, middle or late
               third of the rotations; the third is the point number modulo 3
   A5, A7      two different rotations, drawn at random
@@ -41,15 +44,21 @@ def _entangler_positions(circ: QuantumCircuit, root: int, subject: str, point: i
     return sorted(int(i) for i in rng.choice(ents, size=count, replace=False))
 
 
-def draw(operator: str, circ: QuantumCircuit, root: int, subject: str, point: int) -> dict:
+def draw(operator: str, circ: QuantumCircuit, root: int, subject: str, point: int,
+         insert_on=None, reference_on=None, reference_gate: str = "h") -> dict:
     """The arguments of one instance of `operator` on `circ` at `point`."""
     if operator not in faults.CATALOGUE:
         raise ValueError(f"unknown operator {operator!r}")
     rng = np.random.default_rng(draw_seed(root, subject, operator, point))
     n = circ.num_qubits
     rots = faults.rotation_indices(circ)
-    if operator in ("A1", "I1"):
-        return dict(qubit=point % n)
+    if operator == "A1":
+        allowed = list(range(n)) if insert_on is None else list(insert_on)
+        return dict(qubit=allowed[point % len(allowed)])
+    if operator == "I1":
+        allowed = list(range(n)) if reference_on is None else list(reference_on)
+        qubit = allowed[point % len(allowed)]
+        return dict(qubit=qubit) if reference_gate == "h" else dict(qubit=qubit, gate=reference_gate)
     if operator == "A8":
         pairs = faults.bonds(circ)
         return dict(pair=pairs[point % len(pairs)])

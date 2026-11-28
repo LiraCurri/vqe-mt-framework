@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from qiskit import QuantumCircuit
-from qiskit.circuit.library import HGate, RXGate, RYGate, RZGate
+from qiskit.circuit.library import CPhaseGate, HGate, RXGate, RYGate, RZGate
 
 _NEXT_AXIS = {"rx": RYGate, "ry": RZGate, "rz": RXGate}
 
@@ -113,25 +113,34 @@ def skip_bond(circ: QuantumCircuit, pair: tuple[int, int]) -> QuantumCircuit:
     return _rebuild(circ, lambda i, inst: [] if i in drop else None)
 
 
-def wrong_reference(circ: QuantumCircuit, qubit: int) -> QuantumCircuit:
-    """I1: the reference-state Hadamard on one qubit is missing."""
-    first_h = next((i for i, inst in enumerate(circ.data)
-                    if inst.operation.name == "h" and circ.find_bit(inst.qubits[0]).index == qubit), None)
-    if first_h is None:
-        raise ValueError(f"no Hadamard on qubit {qubit}")
-    return _rebuild(circ, lambda i, inst: [] if i == first_h else None)
+def wrong_reference(circ: QuantumCircuit, qubit: int, gate: str = "h") -> QuantumCircuit:
+    """I1: the reference-state gate on one qubit is missing. `gate` is the
+    name of the gate that prepares the reference state of the subject."""
+    first = next((i for i, inst in enumerate(circ.data)
+                  if inst.operation.name == gate and circ.find_bit(inst.qubits[0]).index == qubit), None)
+    if first is None:
+        raise ValueError(f"no {gate} gate on qubit {qubit}")
+    return _rebuild(circ, lambda i, inst: [] if i == first else None)
+
+
+def _at_angle_zero(operation):
+    if operation.name == "cz":                   # CZ is the controlled phase at angle pi
+        return CPhaseGate(0.0)
+    if len(operation.params) != 1:
+        raise ValueError(f"a {operation.name} gate has no angle to set to zero")
+    return type(operation)(0.0)
 
 
 def zero_entanglers(circ: QuantumCircuit, idxs: list[int]) -> QuantumCircuit:
     """C1 (control for A6): each chosen two-qubit gate is replaced by a gate
-    of the same kind with angle zero. The circuit computes the same function
-    as after `remove_entanglers`, but keeps the source's number of gates."""
+    of the same kind with angle zero (a CZ by a controlled phase with angle
+    zero). The circuit computes the same function as after
+    `remove_entanglers`, but keeps the source's number of gates."""
     for idx in idxs:
         _check(circ, idx, entangler_indices(circ), "two-qubit gate")
-        if len(circ.data[idx].operation.params) != 1:
-            raise ValueError(f"gate at {idx} has no angle to set to zero")
-    return _rebuild(circ, lambda i, inst: None if i not in idxs else
-                    [(type(inst.operation)(0.0), inst.qubits)])
+    replacement = {idx: _at_angle_zero(circ.data[idx].operation) for idx in idxs}
+    return _rebuild(circ, lambda i, inst: None if i not in replacement else
+                    [(replacement[i], inst.qubits)])
 
 
 def rewire_entanglers(circ: QuantumCircuit, idxs: list[int], pairs: list[tuple[int, int]]) -> QuantumCircuit:
