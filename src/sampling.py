@@ -1,5 +1,5 @@
 """Sampled evaluation: expectation values estimated from a finite number of
-measurement shots, without gate noise.
+measurement shots, with or without gate and readout noise.
 
 Pauli terms are grouped into measurement bases. Two terms share a basis when,
 on every qubit, they hold the same Pauli or at least one of them holds the
@@ -17,6 +17,7 @@ from qiskit import QuantumCircuit
 from qiskit.quantum_info import SparsePauliOp, Statevector
 
 from .exact import bind
+from .noise import outcome_probabilities_after
 
 
 def _term_basis(pauli) -> str:
@@ -93,21 +94,28 @@ def _add_groups(sums: list[float], counts: list[int]) -> float:
 
 
 def frequencies(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
-                measured=_keep_basis) -> tuple[list[str], list[np.ndarray]]:
+                measured=_keep_basis, noise=None) -> tuple[list[str], list[np.ndarray]]:
     """Measurement bases of `ops` and, for each, the frequency of every
     outcome (index = integer whose bit q is the outcome of qubit q).
 
     These are the frequencies `estimate` computes its values from: the same
     arguments give the same outcomes. `shots=None` gives the exact outcome
-    probabilities and ignores `seed`."""
+    probabilities and ignores `seed`. With `noise` (a `noise.NoiseModel`) the
+    outcomes follow the distribution of the measured circuit under that
+    noise, basis-change gates included."""
     if shots is not None and shots < 1:
         raise ValueError("shots must be positive")
     bound = bind(circ, theta, params)
     rng = None if shots is None else np.random.default_rng(seed)
     bases = measurement_bases(ops)
+    used = [measured(index, basis) for index, basis in enumerate(bases)]
+    if noise is None:
+        every = [Statevector(_rotated(bound, basis)).probabilities() for basis in used]
+    else:
+        empty = QuantumCircuit(bound.num_qubits)
+        every = outcome_probabilities_after(bound, [_rotated(empty, basis) for basis in used], noise)
     freqs = []
-    for index, basis in enumerate(bases):
-        probs = Statevector(_rotated(bound, measured(index, basis))).probabilities()
+    for probs in every:
         probs = np.clip(probs, 0.0, None)
         probs = probs / probs.sum()
         freqs.append(probs if shots is None else rng.multinomial(shots, probs) / shots)
@@ -115,18 +123,19 @@ def frequencies(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, se
 
 
 def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
-             measured=_keep_basis, read=_keep_term, combine=_add_groups) -> list[float]:
+             measured=_keep_basis, read=_keep_term, combine=_add_groups, noise=None) -> list[float]:
     """The measurement path. Returns one value per operator in `ops`.
 
     `shots=None` uses the exact outcome probabilities (the limit of infinitely
-    many shots) and ignores `seed`. The last three arguments are the steps a
+    many shots) and ignores `seed`. `noise` is an optional `noise.NoiseModel`.
+    The arguments `measured`, `read` and `combine` are the steps a
     fault can replace (see `measurement_faults`); their defaults are correct:
 
       measured(index, basis)  basis whose basis-change gates are applied
       read(term)              letters used to read a term from the outcomes
       combine(sums, counts)   value of an operator from, per basis, the sum of
                               its term contributions and the number of terms"""
-    bases, freqs = frequencies(circ, ops, theta, shots, seed, params, measured)
+    bases, freqs = frequencies(circ, ops, theta, shots, seed, params, measured, noise)
     estimates = []
     for op in ops:
         if np.abs(op.coeffs.imag).max() > 1e-12:
@@ -142,14 +151,15 @@ def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
 
 
 def sampled_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta,
-                         shots: int, seed, params=None) -> list[float]:
+                         shots: int, seed, params=None, noise=None) -> list[float]:
     """Estimates of <op> for each operator in `ops`, from `shots` shots per
     measurement basis.
 
     All operators are estimated from the same shots, so terms of different
     operators that share a basis are measured together. `seed` (an integer or
     a numpy SeedSequence) fixes the outcomes: the same seed, circuit, point
-    and shots give the same estimates. See `exact.bind` for `params`."""
+    and shots give the same estimates. See `exact.bind` for `params` and
+    `noise.NoiseModel` for `noise`."""
     if shots is None:
         raise ValueError("shots must be positive")
-    return estimate(circ, ops, theta, shots, seed, params)
+    return estimate(circ, ops, theta, shots, seed, params, noise=noise)

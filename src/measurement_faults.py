@@ -84,7 +84,7 @@ def _steps(n_qubits: int, n_bases: int, fault, group, qubits, letter) -> dict:
 
 def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
                         fault=None, params=None, group: int = 0, qubits=None,
-                        letter: str = "X") -> list[float]:
+                        letter: str = "X", noise=None) -> list[float]:
     """Estimates of <op> for each operator, from an estimator with one fault.
 
     fault                    what is wrong
@@ -101,16 +101,16 @@ def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, s
     exact value the faulty estimator converges to); `seed` is then unused.
     Otherwise as `sampling.sampled_expectations`."""
     steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, group, qubits, letter)
-    return estimate(circ, ops, theta, shots, seed, params, **steps)
+    return estimate(circ, ops, theta, shots, seed, params, noise=noise, **steps)
 
 
 def faulty_frequencies(circ, ops, theta, shots, seed, fault=None, params=None,
-                       qubits=None, letter="X"):
+                       qubits=None, letter="X", noise=None):
     """Bases and outcome frequencies that the estimator with `fault` works
     from (as `sampling.frequencies`). Only a fault of the measurement
     construction (M4) changes them; the post-processing faults do not."""
     steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, 0, qubits, letter)
-    return frequencies(circ, ops, theta, shots, seed, params,
+    return frequencies(circ, ops, theta, shots, seed, params, noise=noise,
                        **{k: v for k, v in steps.items() if k == "measured"})
 
 
@@ -123,7 +123,12 @@ def effective_operator(ops: list[SparsePauliOp], fault=None, which: int = 0, gro
     Every estimator fault here turns Pauli expectations into a value by a
     linear rule, so the value reported for a state is the expectation of a
     fixed operator in that state. That operator is what the optimizer of a
-    faulty program actually minimizes."""
+    faulty program actually minimizes.
+
+    This describes the ideal estimator in the limit of infinitely many shots.
+    With gate noise, basis-change gates included, the reported value is not
+    in general the expectation of this operator in the ideally prepared
+    state."""
     if fault is not None and fault not in ESTIMATOR_FAULTS:
         raise ValueError(f"unknown fault {fault!r}")
     op = ops[which]
@@ -158,14 +163,16 @@ def effective_operator(ops: list[SparsePauliOp], fault=None, which: int = 0, gro
 
 
 def faulty_evaluator(circ, ops, params=None, shots=None, shot_seed=None, fault=None,
-                     group=0, qubits=None, letter="X"):
+                     group=0, qubits=None, letter="X", noise=None):
     """As `vqe.evaluator`, for an estimator with one fault."""
+    if noise is not None and shots is None:
+        raise ValueError("noisy evaluation needs shots")
     if shots is not None and shot_seed is None:
         raise ValueError("sampled evaluation needs shot_seed")
 
     def evaluate(theta, index):
         seed = None if shots is None else shot_seed(index)
-        return faulty_expectations(circ, ops, theta, shots, seed, fault, params, group, qubits, letter)
+        return faulty_expectations(circ, ops, theta, shots, seed, fault, params, group, qubits, letter, noise)
     return evaluate
 
 
