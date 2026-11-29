@@ -22,7 +22,7 @@ import functools
 import numpy as np
 from qiskit import QuantumCircuit
 
-from . import faults
+from .instances import cut_bonds
 from .subjects import ising_hamiltonian
 
 PROVEN_PARITY = {"A1": -1.0, "A3": 0.0, "I1": 0.0,
@@ -41,22 +41,6 @@ def chain_ground_energy(length: int, J: float = 1.0, h: float = 1.0) -> float:
     if length == 1:
         return -abs(h)
     return float(np.linalg.eigvalsh(ising_hamiltonian(length, J, h).to_matrix())[0])
-
-
-def cut_bonds(operator: str, arguments: dict, circ: QuantumCircuit) -> list[tuple[int, int]]:
-    """The bonds on which the instance leaves no coupling in any layer."""
-    if operator == "A8":
-        return [tuple(sorted(arguments["pair"]))]
-    if operator not in ("A6", "C1"):
-        return []
-    removed = set(arguments["idxs"])
-    cut = []
-    for pair in faults.bonds(circ):
-        gates = [i for i in faults.entangler_indices(circ)
-                 if tuple(sorted(circ.find_bit(q).index for q in circ.data[i].qubits)) == pair]
-        if set(gates) <= removed:
-            cut.append(pair)
-    return cut
 
 
 def proven_bound(operator: str, arguments: dict, circ: QuantumCircuit, J: float = 1.0, h: float = 1.0):

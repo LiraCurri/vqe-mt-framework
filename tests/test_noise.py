@@ -22,6 +22,8 @@ from src.sampling import _rotated, estimate, frequencies, sampled_expectations
 from src.seeds import SOURCE, optimizer_seed, shot_seed, start_seed
 from src.subjects import ising_ansatz, ising_hamiltonian, ising_parity
 from src.vqe import evaluator, run_spsa, start_point
+from src.xxz import N_PREPARATION, xxz_ansatz, xxz_spin_flip
+from src.xxz_properties import noisy_spin_flip
 
 N, LAYERS = 4, 3
 H, P, A = ising_hamiltonian(N), ising_parity(N), ising_ansatz(N, LAYERS)
@@ -315,3 +317,42 @@ def test_a_noisy_run_completes_and_needs_shots():
         faulty_evaluator(A, [H, P], A.parameters, None, None, "reversed_qubits", noise=N1)
     faulty = faulty_evaluator(A, [H, P], A.parameters, shots, seed_of, "reversed_qubits", noise=N1)
     assert faulty(x0, 0) == pytest.approx(evaluate(x0, 0), abs=1e-12), "reversed reading changes nothing here"
+
+
+# ---------------------------------------------------------------- spin flip of the XXZ circuit
+@pytest.mark.parametrize("layers", [0, 1, 2])
+@pytest.mark.parametrize("model", [N1, NoiseModel(one_qubit=0.001, two_qubit=0.01), NoiseModel(one_qubit=0.01),
+                                   NoiseModel(two_qubit=0.02), NoiseModel(readout=0.02)])
+def test_spin_flip_value_of_the_fault_free_xxz_circuit(layers, model):
+    """-(1 - lam1)^12 (1 - lam2)^(15 L + 3) (1 - 2r)^6 at every parameter
+    point: the X on the second qubit of each pair contributes no factor."""
+    circ = xxz_ansatz(layers)
+    rng = np.random.default_rng(layers)
+    for _ in range(2):
+        theta = rng.uniform(-math.pi, math.pi, circ.num_parameters)
+        value = estimate(circ, [xxz_spin_flip()], theta, None, None, noise=model)[0]
+        assert value == pytest.approx(noisy_spin_flip(layers, model), abs=1e-10)
+
+
+def test_spin_flip_value_in_numbers():
+    assert [noisy_spin_flip(layers, N1) for layers in (0, 1, 2)] == pytest.approx(
+        [-0.7504449523, -0.6454264509, -0.5551044114], abs=1e-10)
+    one_qubit_only = NoiseModel(one_qubit=0.01)
+    assert noisy_spin_flip(2, one_qubit_only) == pytest.approx(-0.99 ** 12)
+    assert noisy_spin_flip(2, one_qubit_only) != pytest.approx(-0.99 ** 15), "15 would count every one-qubit gate"
+
+
+def test_spin_flip_value_is_that_of_the_specified_circuit_only():
+    """With the rotations of one bond removed the circuit reports another
+    value: fewer gates attenuate."""
+    circ = xxz_ansatz(1)
+    mutant = faults.skip_bond(circ, (2, 3), start=N_PREPARATION)
+    theta = np.random.default_rng(4).uniform(-math.pi, math.pi, circ.num_parameters)
+    value = estimate(mutant, [xxz_spin_flip()], theta, None, None, circ.parameters, noise=N1)[0]
+    assert value == pytest.approx(noisy_spin_flip(1, N1) / (1 - N1.two_qubit) ** 3, abs=1e-10)
+    assert abs(value) > abs(noisy_spin_flip(1, N1))
+
+
+def test_spin_flip_value_refuses_a_model_with_exempt_gates_it_counts():
+    with pytest.raises(ValueError):
+        noisy_spin_flip(1, NoiseModel(one_qubit=0.001, exempt=("h",)))

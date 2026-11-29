@@ -9,27 +9,40 @@ from __future__ import annotations
 import math
 
 from qiskit import QuantumCircuit
-from qiskit.circuit.library import CPhaseGate, HGate, RXGate, RYGate, RZGate
+from qiskit.circuit.library import (CPhaseGate, HGate, RXGate, RXXGate, RYGate, RYYGate,
+                                    RZGate, RZZGate)
 
-_NEXT_AXIS = {"rx": RYGate, "ry": RZGate, "rz": RXGate}
+SINGLE_QUBIT_ROTATIONS = ("rx", "ry", "rz")
+_NEXT_AXIS = {"rx": RYGate, "ry": RZGate, "rz": RXGate,
+              "rxx": RYYGate, "ryy": RZZGate, "rzz": RXXGate}
+
+# Positions are counted in circ.data. `start` is the position of the first
+# variational gate: the gates before it prepare the reference state and are
+# left alone by the operators that act on rotations and two-qubit gates.
 
 
-def rotation_indices(circ: QuantumCircuit) -> list[int]:
-    """Positions (in circ.data) of parameterized single-qubit rotations."""
+def rotation_indices(circ: QuantumCircuit, names=SINGLE_QUBIT_ROTATIONS, start: int = 0) -> list[int]:
+    """Positions of the parameterized rotations of the kinds in `names`. A
+    subject whose variational gates are two-qubit rotations names them."""
     return [i for i, inst in enumerate(circ.data)
-            if inst.operation.name in _NEXT_AXIS and inst.operation.params]
+            if i >= start and inst.operation.name in names and inst.operation.params]
 
 
-def entangler_indices(circ: QuantumCircuit) -> list[int]:
+def entangler_indices(circ: QuantumCircuit, start: int = 0) -> list[int]:
     """Positions of two-qubit gates."""
-    return [i for i, inst in enumerate(circ.data) if len(inst.qubits) == 2]
+    return [i for i, inst in enumerate(circ.data) if i >= start and len(inst.qubits) == 2]
 
 
-def bonds(circ: QuantumCircuit) -> list[tuple[int, int]]:
+def bonds(circ: QuantumCircuit, start: int = 0) -> list[tuple[int, int]]:
     """The distinct pairs of qubits joined by a two-qubit gate, each as (low, high)."""
     found = {tuple(sorted(circ.find_bit(q).index for q in circ.data[i].qubits))
-             for i in entangler_indices(circ)}
+             for i in entangler_indices(circ, start)}
     return sorted(found)
+
+
+def _with_one_angle(circ: QuantumCircuit) -> list[int]:
+    """Positions of gates that carry exactly one angle."""
+    return [i for i, inst in enumerate(circ.data) if len(inst.operation.params) == 1]
 
 
 def _rebuild(circ: QuantumCircuit, edit) -> QuantumCircuit:
@@ -59,23 +72,25 @@ def x_insert(circ: QuantumCircuit, qubit: int) -> QuantumCircuit:
 
 
 def replace_rotation(circ: QuantumCircuit, idx: int) -> QuantumCircuit:
-    """A2: one rotation about another axis (rx->ry, ry->rz, rz->rx), same angle."""
-    _check(circ, idx, rotation_indices(circ), "rotation")
+    """A2: one rotation about another axis, same angle (rx->ry, ry->rz,
+    rz->rx; for two-qubit rotations rxx->ryy, ryy->rzz, rzz->rxx)."""
+    _check(circ, idx, rotation_indices(circ, tuple(_NEXT_AXIS)), "rotation")
     return _rebuild(circ, lambda i, inst: None if i != idx else
                     [(_NEXT_AXIS[inst.operation.name](inst.operation.params[0]), inst.qubits)])
 
 
 def replace_with_hadamard(circ: QuantumCircuit, idx: int) -> QuantumCircuit:
-    """A3: one rotation replaced by a Hadamard (its parameter disappears)."""
+    """A3: one single-qubit rotation replaced by a Hadamard (its parameter
+    disappears)."""
     _check(circ, idx, rotation_indices(circ), "rotation")
     return _rebuild(circ, lambda i, inst: None if i != idx else [(HGate(), inst.qubits)])
 
 
 def shift_parameters(circ: QuantumCircuit, idxs: list[int], delta: float) -> QuantumCircuit:
     """A4 (one position, delta = pi/4) and A5 (two positions, delta = pi/2):
-    the angle of each chosen rotation is shifted by a constant."""
+    the angle of each chosen gate is shifted by a constant."""
     for idx in idxs:
-        _check(circ, idx, rotation_indices(circ), "rotation")
+        _check(circ, idx, _with_one_angle(circ), "gate with one angle")
 
     def edit(i, inst):
         if i not in idxs:
@@ -93,22 +108,22 @@ def remove_entanglers(circ: QuantumCircuit, idxs: list[int]) -> QuantumCircuit:
 
 
 def tie_parameters(circ: QuantumCircuit, keep: int, overwrite: int) -> QuantumCircuit:
-    """A7: the rotation at `overwrite` is bound to the parameter of `keep`."""
-    rots = rotation_indices(circ)
-    _check(circ, keep, rots, "rotation")
-    _check(circ, overwrite, rots, "rotation")
+    """A7: the gate at `overwrite` is bound to the parameter of `keep`."""
+    rots = _with_one_angle(circ)
+    _check(circ, keep, rots, "gate with one angle")
+    _check(circ, overwrite, rots, "gate with one angle")
     angle = circ.data[keep].operation.params[0]
     return _rebuild(circ, lambda i, inst: None if i != overwrite else
                     [(type(inst.operation)(angle), inst.qubits)])
 
 
-def skip_bond(circ: QuantumCircuit, pair: tuple[int, int]) -> QuantumCircuit:
+def skip_bond(circ: QuantumCircuit, pair: tuple[int, int], start: int = 0) -> QuantumCircuit:
     """A8: every two-qubit gate on one pair of qubits is missing, in all layers
     (what a wrong loop bound in the construction of a layer produces)."""
     pair = tuple(sorted(int(q) for q in pair))
-    if pair not in bonds(circ):
+    if pair not in bonds(circ, start):
         raise ValueError(f"no two-qubit gate acts on the pair {pair}")
-    drop = [i for i in entangler_indices(circ)
+    drop = [i for i in entangler_indices(circ, start)
             if tuple(sorted(circ.find_bit(q).index for q in circ.data[i].qubits)) == pair]
     return _rebuild(circ, lambda i, inst: [] if i in drop else None)
 

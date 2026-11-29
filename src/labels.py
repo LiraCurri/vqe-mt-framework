@@ -133,9 +133,10 @@ def label(source, mutant, hamiltonian, symmetry, sector_energies: dict, seed, to
     `sector_energies` holds E0 of the subject, and E_plus and E_minus (the
     lowest energies in the two symmetry sectors) when `proven_parity` is
     given; `tolerance` is the width of the correctness region; `seed` (an
-    integer) fixes the random points and starts. `proven_parity` is the parity of every state
-    the instance prepares, if an argument fixes it; `proven_bound` is a lower
-    bound on its energy from another argument. Either may be None. `witness`
+    integer) fixes the random points and starts. `proven_parity` is the
+    parity of every state the instance prepares, if an argument fixes it;
+    `proven_bound` is a lower bound on its energy from another argument.
+    Either may be None. `witness`
     is a point (in the source's parameter order) at which the instance is
     expected to attain E0; its energy is computed here, and if it is within
     `tol` of E0 it is the exhibited point and no optimization is run.
@@ -202,6 +203,21 @@ def sector_compression_minimum(operator, symmetry, value: float) -> float:
         raise ValueError(f"the symmetry has no eigenvalue {value}")
     compressed = basis.conj().T @ operator.to_matrix() @ basis
     return float(np.linalg.eigvalsh(compressed)[0])
+
+
+def product_state_bound(hamiltonian, left: list[int]) -> float:
+    """Lower bound on the energy of every state that is a product of a state
+    of the qubits `left` and a state of the others. Requires a
+    non-degenerate ground state."""
+    n = hamiltonian.num_qubits
+    values, vectors = np.linalg.eigh(hamiltonian.to_matrix())
+    if values[1] - values[0] < 1e-9:
+        raise ValueError("the ground state is degenerate")
+    axes = [n - 1 - q for q in left]                         # qubit 0 is the last axis
+    others = [a for a in range(n) if a not in axes]
+    matrix = np.transpose(vectors[:, 0].reshape([2] * n), axes + others).reshape(2 ** len(axes), -1)
+    largest = float(np.linalg.svd(matrix, compute_uv=False)[0] ** 2)
+    return float(values[0] + (1 - largest) * (values[1] - values[0]))
 
 
 def same_minimizer(hamiltonian, effective) -> bool:

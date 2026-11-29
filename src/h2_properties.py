@@ -56,7 +56,8 @@ from qiskit import QuantumCircuit
 from qiskit.quantum_info import SparsePauliOp
 
 from .h2 import h2_hamiltonian
-from .ising_properties import cut_bonds
+from .instances import cut_bonds
+from .labels import product_state_bound
 
 SINGLE_TERM = "IIIZ"          # Z on qubit 0
 PAIR_TERM = "IIZZ"            # Z on qubits 0 and 1, the two occupied qubits
@@ -65,21 +66,6 @@ PAIR_TERM = "IIZZ"            # Z on qubits 0 and 1, the two occupied qubits
 def term_position(hamiltonian: SparsePauliOp, label: str) -> int:
     """Position of the term with Pauli string `label` in the list of terms."""
     return hamiltonian.paulis.to_labels().index(label)
-
-
-def product_state_bound(hamiltonian: SparsePauliOp, left: list[int]) -> float:
-    """Lower bound on the energy of every state that is a product of a state
-    of the qubits `left` and a state of the others. Requires a
-    non-degenerate ground state."""
-    n = hamiltonian.num_qubits
-    values, vectors = np.linalg.eigh(hamiltonian.to_matrix())
-    if values[1] - values[0] < 1e-9:
-        raise ValueError("the ground state is degenerate")
-    axes = [n - 1 - q for q in left]                         # qubit 0 is the last axis
-    others = [a for a in range(n) if a not in axes]
-    matrix = np.transpose(vectors[:, 0].reshape([2] * n), axes + others).reshape(2 ** len(axes), -1)
-    largest = float(np.linalg.svd(matrix, compute_uv=False)[0] ** 2)
-    return float(values[0] + (1 - largest) * (values[1] - values[0]))
 
 
 def proven_bound(operator: str, arguments: dict, circ: QuantumCircuit):
