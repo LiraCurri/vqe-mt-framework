@@ -7,6 +7,7 @@ Variational Quantum Eigensolver (VQE) programs.
 
 - `src/subjects.py`               Ising chain: Hamiltonian, symmetry operator, ansatz, exact reference energies
 - `src/h2.py`                     hydrogen molecule: Hamiltonian, symmetry operators, reference state, ansatz
+- `src/xxz.py`                    XXZ chain: Hamiltonian, symmetry operators, reference state, ansatz
 - `src/exact.py`                  exact expectation values
 - `src/sampling.py`               expectation values estimated from measurement shots
 - `src/noise.py`                  gate and readout noise for the measurement path
@@ -22,9 +23,13 @@ Variational Quantum Eigensolver (VQE) programs.
 - `src/instances.py`              placement of fault instances
 - `src/labels.py`                 properties of each fault instance, by bound or by exhibited point
 - `src/ising_properties.py`       properties of the fault operators on the Ising chain
+- `src/h2_properties.py`          properties of the fault operators on the hydrogen molecule
+- `src/xxz_properties.py`         properties of the fault operators on the XXZ chain
 - `src/signals.py`                signals of a two-run comparison, fixed-parameter statistics, decision threshold
+- `src/tolerance.py`              decision rules whose tolerance comes from the program under test
+- `src/baselines.py`              checks taken from the literature, used as baselines
 - `tests/`                        checks that the stated properties of the subjects, faults,
-                                  relations, sampling, noise, seeds, runs and signals hold
+                                  relations, sampling, noise, seeds, runs,signals, decision rules and baselines hold".
 
 ## Setup
 
