@@ -3,7 +3,7 @@ relation between a source run and its follow-ups in the two designs."""
 import numpy as np
 import pytest
 
-from src.seeds import (DESIGNS, SOURCE, derive, draw_seed, optimizer_seed,
+from src.seeds import (CONTROLLED, DESIGNS, SOURCE, derive, draw_seed, optimizer_seed,
                        shot_seed, start_seed)
 
 ROOT = 2026
@@ -90,6 +90,18 @@ def test_independent_design():
     assert state(optimizer_seed(ROOT, *CELL, d, FOLLOW)) != state(optimizer_seed(ROOT, *CELL, d, SOURCE))
     for k in range(200):
         assert state(shot_seed(ROOT, *CELL, d, FOLLOW, k)) != state(shot_seed(ROOT, *CELL, d, SOURCE, k))
+
+
+def test_controlled_pairing():
+    """Optimizer seed and shots of the source, whatever the follow-up is."""
+    for follow in (FOLLOW, "A1/0"):
+        assert state(optimizer_seed(ROOT, *CELL, CONTROLLED, follow)) == state(optimizer_seed(ROOT, *CELL, CONTROLLED, SOURCE))
+        for k in range(200):
+            assert state(shot_seed(ROOT, *CELL, CONTROLLED, follow, k)) == state(shot_seed(ROOT, *CELL, CONTROLLED, SOURCE, k))
+    assert state(shot_seed(ROOT, *CELL, CONTROLLED, SOURCE, 0)) == state(shot_seed(ROOT, *CELL, "independent", SOURCE, 0))
+    assert CONTROLLED not in DESIGNS and DESIGNS == ("independent", "optimizer-shared")
+    with pytest.raises(ValueError):
+        optimizer_seed(ROOT, *CELL, "fully shared", FOLLOW)
 
 
 def test_follow_ups_do_not_share_seeds():

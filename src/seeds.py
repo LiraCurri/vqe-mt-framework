@@ -18,7 +18,12 @@ source:
   optimizer-shared  same optimizer seed as the source, different shot seeds
 
 The initial point is the same for a source and all its follow-ups, and the
-source's seeds do not depend on the design, so one source run serves both."""
+source's seeds do not depend on the design, so one source run serves both.
+
+A third pairing, "controlled", gives a follow-up the optimizer seed and the
+shot seeds of its source. Whatever then differs between the two records is
+caused by the change in the program. It serves controlled comparisons, not
+decisions, and is therefore not among the designs."""
 from __future__ import annotations
 
 import hashlib
@@ -27,6 +32,7 @@ import numpy as np
 
 SOURCE = "source"
 DESIGNS = ("independent", "optimizer-shared")
+CONTROLLED = "controlled"
 _SEPARATOR = "\x1f"
 
 
@@ -47,7 +53,7 @@ def derive(root: int, *label) -> np.random.SeedSequence:
 
 
 def _check(design: str, run: str) -> None:
-    if design not in DESIGNS:
+    if design not in DESIGNS and design != CONTROLLED:
         raise ValueError(f"unknown design {design!r}")
     if not isinstance(run, str) or not run:
         raise ValueError("run must be 'source' or the name of a follow-up")
@@ -69,7 +75,7 @@ def optimizer_seed(root: int, subject: str, mode: str, point: int,
                    design: str, run: str) -> np.random.SeedSequence:
     """Seed of the optimizer's random choices in one run."""
     _check(design, run)
-    if run == SOURCE or design == "optimizer-shared":
+    if run == SOURCE or design in ("optimizer-shared", CONTROLLED):
         return derive(root, "optimizer", subject, mode, point, SOURCE)
     return derive(root, "optimizer", subject, mode, point, design, run)
 
@@ -82,6 +88,6 @@ def shot_seed(root: int, subject: str, mode: str, point: int, design: str,
     seed depends on the index and not on how many evaluations came before,
     runs of different length cannot shift each other's outcomes."""
     _check(design, run)
-    if run == SOURCE:
+    if run == SOURCE or design == CONTROLLED:
         return derive(root, "shots", subject, mode, point, SOURCE, segment, evaluation)
     return derive(root, "shots", subject, mode, point, design, run, segment, evaluation)

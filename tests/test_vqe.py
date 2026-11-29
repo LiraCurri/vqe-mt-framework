@@ -210,3 +210,38 @@ def test_a_value_that_is_not_finite_stops_the_run():
 def test_sampled_evaluator_needs_seeds():
     with pytest.raises(ValueError):
         evaluator(A, [H], A.parameters, SHOTS)
+
+
+# ---------------------------------------------------------------- controlled comparison
+def same_record(a, b):
+    return (a.theta.shape == b.theta.shape and np.array_equal(a.theta, b.theta)
+            and np.array_equal(a.values, b.values) and np.array_equal(a.accepted, b.accepted))
+
+
+def first_difference(a, b):
+    differs = np.any(a.values != b.values, axis=1) | np.any(a.theta != b.theta, axis=1)
+    return int(np.argmax(differs)) if differs.any() else None
+
+
+def test_controlled_pairing_reproduces_the_source_for_the_same_program():
+    source = run(A, maxiter=8)
+    again = run(A, "controlled", "R0/0", maxiter=8)
+    assert same_record(source, again)
+    assert not same_record(source, run(A, "optimizer-shared", "R0/0", maxiter=8))
+
+
+def test_controlled_pairing_gives_one_record_for_two_circuits_with_the_same_function():
+    """Removed gates and the same gates at angle zero: different circuits,
+    the same outcome probabilities, so the same outcomes from the same seeds."""
+    positions = faults.entangler_indices(A)[:3]
+    removed = run(faults.remove_entanglers(A, positions), "controlled", "A6/0", maxiter=8)
+    zeroed = run(faults.zero_entanglers(A, positions), "controlled", "C1/0", maxiter=8)
+    assert np.array_equal(removed.theta, zeroed.theta) and np.array_equal(removed.accepted, zeroed.accepted)
+    assert np.abs(removed.values - zeroed.values).max() < 1e-12
+
+
+def test_controlled_pairing_shows_a_fault_from_the_first_evaluation_it_changes():
+    source = run(A, maxiter=8)
+    shifted = run(faults.shift_parameters(A, [faults.rotation_indices(A)[0]], np.pi / 4), "controlled", "A4/0", maxiter=8)
+    assert first_difference(source, shifted) == 0, "the energy function differs at the first point evaluated"
+    assert np.array_equal(source.theta[:50], shifted.theta[:50]), "the calibration points do not depend on the values"
