@@ -19,7 +19,7 @@ import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import SparsePauliOp
 
-from .sampling import _merge, _term_basis, estimate, frequencies, measurement_bases
+from .sampling import _merge, _term_basis, estimate, estimate_batches, frequencies, measurement_bases
 
 ESTIMATOR_FAULTS = ("missing_basis_change", "reversed_qubits", "normalized_groups", "group_counted_twice")
 
@@ -102,6 +102,15 @@ def faulty_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, s
     Otherwise as `sampling.sampled_expectations`."""
     steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, group, qubits, letter)
     return estimate(circ, ops, theta, shots, seed, params, noise=noise, **steps)
+
+
+def faulty_batches(circ, ops, theta, shots, seeds, fault=None, params=None, group: int = 0, qubits=None,
+                   letter: str = "X", noise=None):
+    """As `sampling.estimate_batches`, for an estimator with one fault: the
+    values and the outcome frequencies of several evaluations at one point,
+    with the circuit simulated once."""
+    steps = _steps(circ.num_qubits, len(measurement_bases(ops)), fault, group, qubits, letter)
+    return estimate_batches(circ, ops, theta, shots, seeds, params, noise=noise, **steps)
 
 
 def faulty_frequencies(circ, ops, theta, shots, seed, fault=None, params=None,

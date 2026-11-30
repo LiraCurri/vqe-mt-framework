@@ -105,8 +105,13 @@ def frequencies(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, se
     noise, basis-change gates included."""
     if shots is not None and shots < 1:
         raise ValueError("shots must be positive")
+    bases, every = _probabilities(circ, ops, theta, params, measured, noise)
+    return bases, every if shots is None else _draw(every, shots, seed)
+
+
+def _probabilities(circ, ops, theta, params, measured, noise) -> tuple[list[str], list[np.ndarray]]:
+    """Measurement bases of `ops` and the exact outcome probabilities of each."""
     bound = bind(circ, theta, params)
-    rng = None if shots is None else np.random.default_rng(seed)
     bases = measurement_bases(ops)
     used = [measured(index, basis) for index, basis in enumerate(bases)]
     if noise is None:
@@ -114,12 +119,30 @@ def frequencies(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, se
     else:
         empty = QuantumCircuit(bound.num_qubits)
         every = outcome_probabilities_after(bound, [_rotated(empty, basis) for basis in used], noise)
-    freqs = []
-    for probs in every:
-        probs = np.clip(probs, 0.0, None)
-        probs = probs / probs.sum()
-        freqs.append(probs if shots is None else rng.multinomial(shots, probs) / shots)
-    return bases, freqs
+    every = [np.clip(probs, 0.0, None) for probs in every]
+    return bases, [probs / probs.sum() for probs in every]
+
+
+def _draw(every: list[np.ndarray], shots: int, seed) -> list[np.ndarray]:
+    """Outcome frequencies of `shots` shots per basis, the bases in order."""
+    rng = np.random.default_rng(seed)
+    return [rng.multinomial(shots, probs) / shots for probs in every]
+
+
+def _values(bases, freqs, ops, read, combine) -> list[float]:
+    """One value per operator from the outcome frequencies of the bases."""
+    estimates = []
+    for op in ops:
+        if np.abs(op.coeffs.imag).max() > 1e-12:
+            raise ValueError("operator has complex coefficients")
+        sums, counts = [0.0] * len(bases), [0] * len(bases)
+        for pauli, coeff in zip(op.paulis, op.coeffs.real):
+            term = _term_basis(pauli)
+            i = next(i for i, basis in enumerate(bases) if _merge(basis, term) == basis)
+            sums[i] += coeff * float(freqs[i] @ _signs(bases[i], read(term)))
+            counts[i] += 1
+        estimates.append(float(combine(sums, counts)))
+    return estimates
 
 
 def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed, params=None,
@@ -136,18 +159,21 @@ def estimate(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots, seed,
       combine(sums, counts)   value of an operator from, per basis, the sum of
                               its term contributions and the number of terms"""
     bases, freqs = frequencies(circ, ops, theta, shots, seed, params, measured, noise)
-    estimates = []
-    for op in ops:
-        if np.abs(op.coeffs.imag).max() > 1e-12:
-            raise ValueError("operator has complex coefficients")
-        sums, counts = [0.0] * len(bases), [0] * len(bases)
-        for pauli, coeff in zip(op.paulis, op.coeffs.real):
-            term = _term_basis(pauli)
-            i = next(i for i, basis in enumerate(bases) if _merge(basis, term) == basis)
-            sums[i] += coeff * float(freqs[i] @ _signs(bases[i], read(term)))
-            counts[i] += 1
-        estimates.append(float(combine(sums, counts)))
-    return estimates
+    return _values(bases, freqs, ops, read, combine)
+
+
+def estimate_batches(circ: QuantumCircuit, ops: list[SparsePauliOp], theta, shots: int, seeds, params=None,
+                     measured=_keep_basis, read=_keep_term, combine=_add_groups, noise=None):
+    """Several evaluations at one point, the circuit simulated once: for
+    each seed in `seeds`, the values `estimate` gives with `shots` shots per
+    basis and that seed, and the outcome frequencies it works from. Returns
+    the bases, the values (one row per seed) and the frequencies (per seed,
+    one array per basis)."""
+    if shots < 1:
+        raise ValueError("shots must be positive")
+    bases, every = _probabilities(circ, ops, theta, params, measured, noise)
+    freqs = [_draw(every, shots, seed) for seed in seeds]
+    return bases, np.array([_values(bases, f, ops, read, combine) for f in freqs]), freqs
 
 
 def sampled_expectations(circ: QuantumCircuit, ops: list[SparsePauliOp], theta,
