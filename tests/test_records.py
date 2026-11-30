@@ -289,3 +289,26 @@ def test_labels_that_differ_only_in_case_are_reported(tmp_path):
     assert str(a.path(tmp_path)).lower() == str(b.path(tmp_path)).lower(), "one file where case is ignored"
     assert same_file_on_some_system([a, b, c], tmp_path) == [(a, b)]
     assert same_file_on_some_system([a, c, a], tmp_path) == []
+
+
+def test_code_state_counts_files_that_are_not_tracked_and_a_check_that_failed(monkeypatch):
+    """The commit, with a mark when any file that is not ignored differs
+    from it or when the state could not be read."""
+    import subprocess
+    import types
+    calls = []
+
+    def git(answers):
+        def run(command, **_):
+            calls.append(command)
+            code, text = answers[command[1]]
+            return types.SimpleNamespace(returncode=code, stdout=text)
+        return run
+    for answers, expected in ((dict(**{"rev-parse": (0, "abc\n")}, status=(0, "")), "abc"),
+                              (dict(**{"rev-parse": (0, "abc\n")}, status=(0, "?? src/new.py\n")), "abc+modified"),
+                              (dict(**{"rev-parse": (0, "abc\n")}, status=(128, "")), "abc+unverified"),
+                              (dict(**{"rev-parse": (128, "")}, status=(0, "")), "unknown"),
+                              (dict(**{"rev-parse": (0, "")}, status=(0, "")), "unknown")):
+        monkeypatch.setattr(subprocess, "run", git(answers))
+        assert records._commit() == expected
+    assert ["git", "status", "--porcelain", "--untracked-files=all"] in calls

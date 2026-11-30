@@ -342,3 +342,93 @@ def test_a_file_that_is_not_a_manifest_of_this_format_is_refused(tmp_path):
     with pytest.raises(ValueError, match="not a manifest"):
         execute(cell(points=range(1), instances=[]), tmp_path)
     assert not (tmp_path / "test" / "controller.lock").exists()
+
+
+def test_several_workers_are_refused_where_they_could_not_start(tmp_path, monkeypatch):
+    """From an interactive session a worker process cannot import the main
+    module; one worker in the calling process is always possible."""
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "__main__", types.ModuleType("__main__"))
+    tasks = cell(points=range(1))
+    with pytest.raises(RuntimeError, match="main module"):
+        execute(tasks, tmp_path, workers=2)
+    assert not list(tmp_path.rglob("*.npz")) and not (tmp_path / "test" / "controller.lock").exists()
+    assert execute(tasks, tmp_path, workers=1).complete
+
+
+@dataclasses.dataclass(frozen=True)
+class Ending(Task):
+    """A task whose worker process ends without a word, as when the system
+    stops it."""
+
+    def execute(self, results=None):
+        os._exit(1)
+
+
+def test_a_worker_that_ends_does_not_leave_the_campaign_waiting(tmp_path):
+    """The run of that worker is reported as failed, the campaign returns,
+    and a second execution stores what is missing."""
+    tasks = cell(points=range(1))
+    broken = [Ending(**{f.name: getattr(t, f.name) for f in dataclasses.fields(t)}) if i == 1 else t for i, t in enumerate(tasks)]
+    outcome = execute(broken, tmp_path, workers=2)
+    assert not outcome.complete and outcome.failed and outcome.stored + len(outcome.failed) == len(tasks)
+    assert any("worker process ended" in message for _, message in outcome.failed)
+    again = execute(tasks, tmp_path, workers=2)
+    assert again.complete and again.present + again.stored == len(tasks) and again.present == outcome.stored
+
+
+def test_preflight_finds_before_anything_runs_what_a_run_would_refuse():
+    campaign.preflight(cell())
+    for bad in (dict(instances=[("Z9", "Z9", None)]), dict(instances=[("M1", "M1", dict(term=99))]),
+                dict(mode="noisy", noise="N7"), dict(settings="other"), dict(shots=1000),
+                dict(instances=[("M7", "M7", dict(group=99))]), dict(instances=[("M7", "M7", dict(grp=0))]),
+                dict(instances=[("M4", "M4", dict(qubits=[9]))]), dict(instances=[("M4", "M4", dict(letter="Z"))]),
+                dict(checkpoints=(3,)), dict(checkpoints=(1, 1)), dict(checkpoints=(0,)), dict(designs=("other",))):
+        with pytest.raises(ValueError):
+            campaign.preflight(cell(**bad))
+
+
+def test_preflight_checks_the_settings_of_every_task_and_not_only_of_the_first_of_its_kind():
+    tasks = cell(points=range(1))
+    last = tasks[-1]
+    zero = dataclasses.replace(last, identity=dataclasses.replace(last.identity, budget=0, run="again"))
+    with pytest.raises(ValueError, match="budget"):
+        campaign.preflight(tasks + [zero])
+    evaluation = Task(dataclasses.replace(last.identity, budget=0, design="fixed"), last.root, kind="fixed", points=0)
+    with pytest.raises(ValueError, match="at least one point"):
+        campaign.preflight([evaluation])
+
+
+def test_a_seed_root_of_another_campaign_in_the_same_results_is_refused(tmp_path):
+    """The seeds do not depend on the name of a campaign: a second campaign
+    with a root of the first would repeat its points and outcomes."""
+    execute(cell(points=range(1), instances=[]), tmp_path)
+    for roots in (ROOTS, dict(pilot=1, calibration=2, evaluation=ROOTS["evaluation"])):
+        with pytest.raises(ValueError, match="uses the seed root"):
+            execute(cell(campaign="second", roots=roots, points=range(1), instances=[]), tmp_path)
+    assert not list((tmp_path / "second").rglob("*.npz"))
+    assert execute(cell(campaign="second", roots=dict(pilot=1, calibration=2, evaluation=3), points=range(1), instances=[]), tmp_path).complete
+    with pytest.raises(ValueError, match="uses the seed root"):     # a set registered later is held to the same rule
+        execute(cell(campaign="second", roots=dict(pilot=1, calibration=ROOTS["evaluation"], evaluation=3),
+                     points=range(1), set_name="calibration"), tmp_path)
+    assert execute(cell(points=range(2), instances=[]), tmp_path).complete, "the first campaign still grows"
+
+
+def test_the_text_that_identifies_a_task_in_a_manifest_does_not_change_unnoticed():
+    """Stored manifests hold these texts. If this test fails, the way a task
+    is described has changed, and `MANIFEST` needs a new number."""
+    run = cell(points=range(1))[5]
+    evaluation = campaign.fixed_evaluations("test", "4b", "ising", 4, 1, "shots", 256, range(1), ROOTS,
+                                            relations=[("R4", "R4", dict(perm=[1, 2, 3, 0]))], parameter_points=2)[2]
+    assert campaign.MANIFEST == 1
+    assert (run.identity.run, run.fingerprint) == ("M1c", "fce847a202099f809e44b95ee75a8289")
+    assert (evaluation.identity.run, evaluation.fingerprint) == ("FF+R4", "eda316cba3508402f8bd8bf2e8e25c47")
+
+
+def test_under_noise_the_inserted_identity_is_not_a_valid_pair_unless_asked_for():
+    def pairs(**changes):
+        return sorted({t.relation for t in cell(points=range(1), instances=[], **changes) if t.relation})
+    assert pairs() == ["R0", "R2", "R4"] and pairs(mode="exact", shots=0) == ["R0", "R2", "R4"]
+    assert pairs(mode="noisy", noise="N1") == ["R0", "R4"]
+    assert pairs(mode="noisy", noise="N1", valid_pairs=("R0", "R2")) == ["R0", "R2"]

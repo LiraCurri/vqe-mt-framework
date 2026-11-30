@@ -15,7 +15,7 @@ from qiskit.quantum_info import SparsePauliOp
 
 from . import faults, instances, measurement_faults, optimizer_faults, records, relations, seeds
 from .exact import expectation
-from .hamiltonian_relations import affine
+from .hamiltonian_relations import affine, change_basis, permute_terms, split_term
 from .h2 import REFERENCE_GATE as H2_REFERENCE_GATE
 from .h2 import OCCUPIED, VIRTUAL, h2_ansatz, h2_hamiltonian, h2_number, h2_spin_parities
 from .noise import N1, N2, NoiseModel
@@ -78,11 +78,13 @@ class Program:
     halves_budget: bool = False
 
 
-def program(sub: Subject, operator: str, arguments, root: int, key: str, point: int) -> Program:
+def program(sub: Subject, operator: str, arguments, root: int, key: str, point: int, hamiltonian=None) -> Program:
     """The program with one instance of `operator` (or none, for "").
     Arguments of a circuit fault are drawn when not given; those of a fault
-    of the measurement path are given by the plan of the campaign."""
-    circ, ham = sub.circuit, sub.operators[0]
+    of the measurement path are given by the plan of the campaign.
+    `hamiltonian` is the Hamiltonian the program is given as input, the
+    subject's own by default."""
+    circ, ham = sub.circuit, sub.operators[0] if hamiltonian is None else hamiltonian
     if operator == "":
         return Program("", {}, circ, ham, {})
     if operator in faults.CATALOGUE:
@@ -101,20 +103,77 @@ def program(sub: Subject, operator: str, arguments, root: int, key: str, point: 
     raise ValueError(f"unknown operator {operator!r}")
 
 
-def transform(relation: str, arguments: dict, circ, ops: list):
-    """Circuit and operators of the follow-up under a relation; the operators
-    change only where the relation says so."""
-    if relation in ("", "R0"):
-        return circ, list(ops)
-    if relation == "R1":
-        return relations.barrier(circ), list(ops)
-    if relation == "R2":
-        return relations.xx_insert(circ, arguments.get("qubits", list(range(circ.num_qubits)))), list(ops)
-    if relation == "R4":
-        return relations.relabel(circ, ops, arguments["perm"])
+RUN_RELATIONS = ("", "R0", "R1", "R2", "R4", "R9")            # relations a complete run can be a follow-up of
+RELATIONS = RUN_RELATIONS + ("R5", "R6a", "R6b", "R6c", "RC", "NEG")     # with those used at fixed parameters
+
+
+@dataclass
+class Built:
+    """What is executed for one program under one relation."""
+    program: Program
+    circuit: object
+    built_ops: list                 # operators the program reports: its own Hamiltonian, then the symmetries
+    intended_ops: list              # the same operators as specified for this input, without any fault
+    energy_map: tuple               # (a, b): the relation says E' = a*E + b against the source
+    negate_point: bool              # the follow-up is evaluated at minus the point
+    ground_energy: float            # lowest eigenvalue of the intended Hamiltonian
+
+
+def build(sub: Subject, operator: str, arguments, relation: str, relation_arguments: dict, root: int, key: str,
+          point: int) -> Built:
+    """The program with its fault, under a relation.
+
+    A relation on the Hamiltonian changes the input of the program: the
+    program, with its fault, then handles the changed Hamiltonian. A
+    relation on the circuit is applied to the circuit the program built,
+    with its fault in it."""
+    if relation not in RELATIONS:
+        raise ValueError(f"unknown relation {relation!r}")
+    args = dict(relation_arguments or {})
+    ham, symmetries = sub.operators[0], list(sub.operators[1:])
+    a, b = 1.0, 0.0
     if relation == "R9":
-        return circ, [affine(ops[0], 1.0, _constant(arguments))] + list(ops[1:])
-    raise ValueError(f"relation {relation!r} is not one the driver applies")
+        b = _constant(args)
+        ham = affine(ham, 1.0, b)
+    elif relation == "R5":
+        a, b = _scale(args), float(args.get("b", 0.0))
+        if not np.isfinite(b):
+            raise ValueError("R5 needs a finite constant b")
+        ham = affine(ham, a, b)
+    elif relation == "R6a":
+        ham = permute_terms(ham, list(args["order"]))
+    elif relation == "R6b":
+        ham = split_term(ham, int(args["term"]))
+    elif relation == "R6c":
+        _, conjugated = change_basis(sub.circuit, [ham] + symmetries)
+        ham, symmetries = conjugated[0], list(conjugated[1:])
+    prog = program(sub, operator, arguments, root, key, point, hamiltonian=ham)
+    circ, built, intended = prog.circuit, [prog.hamiltonian] + symmetries, [ham] + symmetries
+    if relation == "R1":
+        circ = relations.barrier(circ)
+    elif relation == "R2":
+        circ = relations.xx_insert(circ, list(args.get("qubits", range(circ.num_qubits))))
+    elif relation == "R4":
+        perm = list(args["perm"])
+        circ, built = relations.relabel(circ, built, perm)
+        _, intended = relations.relabel(prog.circuit, intended, perm)
+    elif relation == "R6c":
+        circ, _ = change_basis(circ, [])
+    elif relation == "RC":
+        circ = relations.reorder_commuting(circ)
+    if relation in ("R5", "R6a", "R6b", "R6c"):
+        ground = float(np.linalg.eigvalsh(intended[0].to_matrix())[0])
+    else:
+        ground = sub.ground_energy + b
+    return Built(prog, circ, built, intended, (a, b), relation == "NEG", ground)
+
+
+def _scale(arguments: dict) -> float:
+    """The factor a of the relation R5."""
+    a = arguments.get("a", 1.0)
+    if isinstance(a, bool) or not isinstance(a, (int, float)) or not np.isfinite(a) or a == 0:
+        raise ValueError("R5 needs a finite factor a that is not zero")
+    return float(a)
 
 
 def _constant(arguments: dict) -> float:
@@ -152,14 +211,11 @@ def run(identity: Identity, root: int, operator: str = "", arguments=None, relat
     design = seeds.DESIGNS[0] if is_source else identity.design
     relation_arguments = dict(relation_arguments or {})
 
-    prog = program(sub, operator, arguments, root, key, identity.point)
-    intended_ops = [sub.operators[0]] + sub.operators[1:]
-    built_ops = [prog.hamiltonian] + sub.operators[1:]
-    circ, built_ops = transform(relation, relation_arguments, prog.circuit, built_ops)
-    _, intended_ops = transform(relation, relation_arguments, prog.circuit, intended_ops)
+    if relation not in RUN_RELATIONS:
+        raise ValueError(f"relation {relation!r} is not one a complete run is a follow-up of")
+    made = build(sub, operator, arguments, relation, relation_arguments, root, key, identity.point)
+    prog, circ, built_ops, intended_ops, ground = made.program, made.circuit, made.built_ops, made.intended_ops, made.ground_energy
     params = list(sub.circuit.parameters)
-    # the ground energy of the Hamiltonian the follow-up is specified with
-    ground = sub.ground_energy + (_constant(relation_arguments) if relation == "R9" else 0.0)
 
     shots = identity.shots or None
     noise = NOISE[identity.noise] if identity.noise else None

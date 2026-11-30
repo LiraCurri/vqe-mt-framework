@@ -113,6 +113,16 @@ def faulty_batches(circ, ops, theta, shots, seeds, fault=None, params=None, grou
     return estimate_batches(circ, ops, theta, shots, seeds, params, noise=noise, **steps)
 
 
+def check_estimator(n_qubits: int, ops, fault=None, group: int = 0, qubits=None, letter: str = "X") -> None:
+    """Refuse arguments of an estimator fault that do not fit the
+    measurement bases of `ops`, without executing anything."""
+    if isinstance(group, bool) or not isinstance(group, int):
+        raise ValueError(f"the measurement basis is given by its number; got {group!r}")
+    if qubits is not None and any(isinstance(q, bool) or not isinstance(q, int) for q in qubits):
+        raise ValueError(f"qubits are given by their numbers; got {qubits!r}")
+    _steps(n_qubits, len(measurement_bases(ops)), fault, group, qubits, letter)
+
+
 def faulty_frequencies(circ, ops, theta, shots, seed, fault=None, params=None,
                        qubits=None, letter="X", noise=None):
     """Bases and outcome frequencies that the estimator with `fault` works

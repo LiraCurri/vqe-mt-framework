@@ -196,11 +196,14 @@ def _commit() -> str:
     try:
         here = Path(__file__).resolve().parent
         out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=here, capture_output=True, text=True, timeout=10)
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=here,
-                               capture_output=True, text=True, timeout=10)
-        if out.returncode != 0:
+        if out.returncode != 0 or not out.stdout.strip():
             return "unknown"
-        return out.stdout.strip() + ("+modified" if dirty.stdout.strip() else "")
+        # every file that is not ignored counts, also one that is not tracked yet
+        state = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=here,
+                               capture_output=True, text=True, timeout=30)
+        if state.returncode != 0:
+            return out.stdout.strip() + "+unverified"
+        return out.stdout.strip() + ("+modified" if state.stdout.strip() else "")
     except (OSError, subprocess.SubprocessError):
         return "unknown"
 
@@ -243,6 +246,9 @@ def _environment() -> dict:
                 processor=platform.processor(), cores=os.cpu_count(), memory_bytes=_memory_bytes())
 
 
+KIND = "run"
+
+
 def save(record: Record, root) -> Path:
     """Write the record to its file under `root` and return the path. The
     file appears only when it is complete. An existing file is not replaced,
@@ -252,15 +258,26 @@ def save(record: Record, root) -> Path:
     if path.exists():
         raise FileExistsError(f"{path} exists; a run is stored once")
     _check(record)
-    path.parent.mkdir(parents=True, exist_ok=True)
     rest = {f.name: getattr(record, f.name) for f in fields(record) if f.name not in _ARRAYS + ("identity",)}
-    text = json.dumps(dict(format=FORMAT, identity=asdict(record.identity), **rest), allow_nan=False,
-                      default=_plain)
     arrays = {name: np.asarray(getattr(record, name)) for name in _ARRAYS}
+    return write_once(path, dict(kind=KIND, identity=asdict(record.identity), **rest), arrays)
+
+
+def write_once(path: Path, text: dict, arrays: dict) -> Path:
+    """Store `text` (as JSON) and `arrays` in one compressed archive at
+    `path`. The file appears only when it is complete and on disk, and it is
+    never put in the place of an existing file."""
+    path = Path(path)
+    if path.exists():
+        raise FileExistsError(f"{path} exists; it is stored once")
+    encoded = json.dumps(dict(format=FORMAT, **text), allow_nan=False, default=_plain)
+    if "json" in arrays:
+        raise ValueError("no array may be called json")
+    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + f".{os.getpid()}.part")
     try:
         with open(temporary, "wb") as handle:
-            np.savez_compressed(handle, json=np.array(text), **arrays)
+            np.savez_compressed(handle, json=np.array(encoded), **{k: np.asarray(v) for k, v in arrays.items()})
             handle.flush()
             os.fsync(handle.fileno())            # on disk before the file gets its name
         _place(temporary, path)
@@ -268,6 +285,16 @@ def save(record: Record, root) -> Path:
         if temporary.exists():
             temporary.unlink()
     return path
+
+
+def read(path) -> tuple[dict, dict]:
+    """The text fields and the arrays of a stored file of any kind."""
+    with np.load(path, allow_pickle=False) as archive:
+        text = json.loads(str(archive["json"]))
+        arrays = {name: archive[name] for name in archive.files if name != "json"}
+    if text.pop("format", None) != FORMAT:
+        raise ValueError(f"{path} has another format")
+    return text, arrays
 
 
 def _plain(value):
@@ -349,13 +376,13 @@ def _check(record: Record) -> None:
 
 
 def load(path) -> Record:
-    """Read a record from its file."""
-    with np.load(path, allow_pickle=False) as archive:
-        rest = json.loads(str(archive["json"]))
-        arrays = {name: archive[name] for name in _ARRAYS}
-    if rest.pop("format") != FORMAT:
-        raise ValueError(f"{path} has another format")
-    return Record(identity=Identity(**rest.pop("identity")), **rest, **arrays)
+    """Read the record of a run from its file."""
+    rest, arrays = read(path)
+    if rest.pop("kind", None) != KIND:
+        raise ValueError(f"{path} does not hold the record of a run")
+    record = Record(identity=Identity(**rest.pop("identity")), **rest, **arrays)
+    _check(record)
+    return record
 
 
 def done(identity: Identity, root) -> bool:
@@ -364,13 +391,17 @@ def done(identity: Identity, root) -> bool:
 
 
 def unreadable(root) -> list[Path]:
-    """Files under `root` that cannot be loaded as records, for instance
+    """Stored files under `root` that cannot be read, for instance
     after a loss of power while one was written. To be run before any
-    analysis; an empty list means every stored run can be read."""
+    analysis; an empty list means every stored file, a run or an evaluation
+    at fixed parameters, can be read in full. A file of a kind that is not
+    known counts as unreadable."""
+    from . import fixed                          # imported here: `fixed` itself imports this module
+    readers = {KIND: load, fixed.KIND: fixed.load}
     bad = []
     for path in sorted(Path(root).rglob("*.npz")):
         try:
-            load(path)
+            readers[read(path)[0].get("kind")](path)
         except Exception:                        # any failure to read makes the file unusable
             bad.append(path)
     return bad

@@ -10,15 +10,18 @@ import hashlib
 import json
 import multiprocessing
 import os
+import sys
 import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import driver, records
+from . import driver, fixed, measurement_faults, records
 from .records import Identity
 from .seeds import DESIGNS
 
 VALID_PAIRS = ("R0", "R2", "R4")
+NOISY_VALID_PAIRS = ("R0", "R4")        # inserted gates carry noise: under noise R2 does not hold for a correct program
 SOURCE = records.SOURCE
 FAULT_FREE = "FF"                       # label of the fault-free program where programs are compared with themselves
 OPTIMIZER_OPERATORS = ("O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8")
@@ -34,18 +37,36 @@ class Task:
     relation: str = ""
     relation_arguments: tuple = ()
     checkpoints: tuple = ()
+    kind: str = "run"                   # "run": a complete run; "fixed": an evaluation at fixed parameters
+    points: int = 0                     # for "fixed": number of drawn parameter points
+    zero_point: bool = False            # for "fixed": whether the zero point is evaluated as well
 
     def execute(self, results=None):
         arguments = None if self.arguments is None else dict(self.arguments)
+        relation_arguments = {k: list(v) if isinstance(v, tuple) else v for k, v in self.relation_arguments}
+        notes = dict(task=self.fingerprint)
+        if self.kind == "fixed":
+            return fixed.evaluate(self.identity, self.root, self.operator, arguments, self.relation, relation_arguments,
+                                  self.points, self.zero_point, results, notes)
+        if self.kind != "run":
+            raise ValueError(f"unknown kind of task {self.kind!r}")
         return driver.run(self.identity, self.root, self.operator, arguments, self.relation,
-                          dict(self.relation_arguments), self.checkpoints, results, notes=dict(task=self.fingerprint))
+                          relation_arguments, self.checkpoints, results, notes=notes)
+
+    def stored_fingerprint(self, results):
+        """Fingerprint written in the stored file of this task."""
+        path = self.identity.path(results)
+        return (fixed.load(path) if self.kind == "fixed" else records.load(path)).notes.get("task")
 
     @property
     def fingerprint(self) -> str:
-        """A short text that changes whenever anything in the task changes."""
+        """A short text that changes whenever anything in the task changes.
+        Manifests hold these texts: a change of what is described here, or
+        of how it is written, needs a new number in `MANIFEST`."""
         described = dict(identity=asdict(self.identity), root=self.root, operator=self.operator,
                          arguments="drawn" if self.arguments is None else self.arguments, relation=self.relation,
-                         relation_arguments=self.relation_arguments, checkpoints=self.checkpoints)
+                         relation_arguments=self.relation_arguments, checkpoints=self.checkpoints, kind=self.kind,
+                         points=self.points, zero_point=self.zero_point)
         return hashlib.sha256(json.dumps(described, sort_keys=True, default=list).encode()).hexdigest()[:32]
 
 
@@ -61,12 +82,13 @@ def _relation_arguments(relation: str, n_qubits: int) -> tuple:
 
 def complete_runs(campaign: str, block: str, subject: str, n_qubits: int, layers: int, mode: str, shots: int,
                   budget: int, points, roots: dict, instances=(), noise: str = "", set_name: str = "evaluation",
-                  designs=DESIGNS, valid_pairs=VALID_PAIRS, checkpoints=(), settings: str = "primary") -> list[Task]:
+                  designs=DESIGNS, valid_pairs=None, checkpoints=(), settings: str = "primary") -> list[Task]:
     """Tasks of the complete runs of one cell (subject, size, mode) on one set.
 
     Per point: one source run, shared by the designs. On the evaluation and
     pilot sets, per design, one follow-up for each valid pair and one for
-    each instance. On the calibration set, per design, one rerun of the
+    each instance. The valid pairs are R0, R2 and R4 without noise and R0
+    and R4 under noise, unless `valid_pairs` names them. On the calibration set, per design, one rerun of the
     source (R0), from which the thresholds are taken.
 
     `instances` is a list of (label, operator, arguments); arguments None
@@ -77,6 +99,8 @@ def complete_runs(campaign: str, block: str, subject: str, n_qubits: int, layers
     common = dict(campaign=campaign, block=block, subject=subject, n_qubits=n_qubits, layers=layers, mode=mode,
                   noise=noise, set=set_name, budget=budget, shots=shots, settings=settings)
     root, checkpoints = roots[set_name], tuple(checkpoints)
+    if valid_pairs is None:
+        valid_pairs = NOISY_VALID_PAIRS if mode == "noisy" else VALID_PAIRS
     tasks = []
     for point in points:
         tasks.append(Task(Identity(design=SOURCE, point=point, run=SOURCE, **common), root, checkpoints=checkpoints))
@@ -148,6 +172,40 @@ def run_relation_partners(task: Task, tasks) -> dict:
     return {name: by_identity[identity] for name, identity in wanted.items()}
 
 
+def fixed_evaluations(campaign: str, block: str, subject: str, n_qubits: int, layers: int, mode: str, shots: int,
+                      points, roots: dict, programs=(), relations=(), noise: str = "", set_name: str = "evaluation",
+                      parameter_points: int = 5, zero_point: bool = True, settings: str = "primary") -> list[Task]:
+    """Tasks of the evaluations at fixed parameters of one cell.
+
+    Per starting point and per program (the fault-free program first, then
+    each of `programs`, given as (label, operator, arguments)): the program
+    itself, a second evaluation of it with other outcomes (label + "+R0"),
+    and one evaluation under each of `relations`, given as (label, relation,
+    arguments), with the label appended after "+". All of them use the same
+    parameter points."""
+    if len({roots[name] for name in records.SETS}) != len(records.SETS):
+        raise ValueError("the pilot, calibration and evaluation sets must have three different seed roots")
+    labels = [label for label, _, _ in relations]
+    if len(set(labels)) != len(labels) or "R0" in labels or any(r not in driver.RELATIONS or r in ("", "R0") for _, r, _ in relations):
+        raise ValueError("relations need distinct labels, other than R0, and names the driver knows")
+    if parameter_points < 1:
+        raise ValueError("at least one parameter point")
+    if not isinstance(zero_point, bool):
+        raise ValueError(f"zero_point is true or false; got {zero_point!r}")
+    common = dict(campaign=campaign, block=block, subject=subject, n_qubits=n_qubits, layers=layers, mode=mode,
+                  noise=noise, set=set_name, budget=0, shots=shots, settings=settings, design=fixed.DESIGN)
+    root, tasks = roots[set_name], []
+    for point in points:
+        for label, operator, arguments in ((FAULT_FREE, "", None),) + tuple(programs):
+            def task(run, relation="", relation_arguments=None):
+                return Task(Identity(point=point, run=run, **common), root, operator=operator, arguments=_pairs(arguments),
+                            relation=relation, relation_arguments=_pairs(relation_arguments) or (), kind="fixed",
+                            points=parameter_points, zero_point=zero_point)
+            tasks += [task(label), task(f"{label}+R0", "R0")]
+            tasks += [task(f"{label}+{name}", relation, arguments_) for name, relation, arguments_ in relations]
+    return tasks
+
+
 def check(tasks, results) -> None:
     """Refuse a list of tasks that cannot be executed as a campaign: two
     tasks with one identity, or with paths that differ only in the case of
@@ -176,6 +234,66 @@ def check(tasks, results) -> None:
         for (other_name, other), second in root_of.items():
             if name == other_name and one != other and first == second:
                 raise ValueError(f"the {one} and {other} sets of {name!r} have the same seed root {first}")
+
+
+def _task_settings(task: Task) -> None:
+    """Refuse settings of one task that its execution would refuse."""
+    identity = task.identity
+    if task.kind not in ("run", "fixed"):
+        raise ValueError(f"unknown kind of task {task.kind!r}")
+    if identity.noise and identity.noise not in driver.NOISE:
+        raise ValueError(f"unknown noise condition {identity.noise!r}")
+    if identity.settings not in driver.START_WIDTH:
+        raise ValueError(f"unknown settings {identity.settings!r}")
+    if identity.shots % driver.BATCHES:
+        raise ValueError(f"the shots per basis must divide into {driver.BATCHES} batches")
+    if task.kind == "fixed":
+        if identity.budget != 0 or identity.design != fixed.DESIGN:
+            raise ValueError("an evaluation at fixed parameters has budget 0 and the design 'fixed'")
+        if task.points < 1 or task.relation not in driver.RELATIONS or task.checkpoints:
+            raise ValueError("an evaluation needs at least one point, a relation the driver knows and no checkpoints")
+        return
+    if isinstance(identity.budget, bool) or not isinstance(identity.budget, int) or identity.budget < 1:
+        raise ValueError(f"a complete run needs a budget of at least one iteration; got {identity.budget!r}")
+    if task.relation not in driver.RUN_RELATIONS:
+        raise ValueError(f"relation {task.relation!r} is not one a complete run is a follow-up of")
+    if (identity.run == SOURCE) != (identity.design == SOURCE):
+        raise ValueError("the source run has the design 'source', and only it")
+    if identity.design not in (SOURCE, "controlled") + tuple(DESIGNS):
+        raise ValueError(f"unknown design {identity.design!r}")
+    marks = list(task.checkpoints)
+    if any(isinstance(m, bool) or not isinstance(m, int) or not 0 < m < identity.budget for m in marks) or len(set(marks)) != len(marks):
+        raise ValueError(f"checkpoint budgets are distinct, positive and below the budget; got {marks}")
+
+
+def preflight(tasks) -> None:
+    """Find, before a campaign starts, what its runs would refuse. The
+    settings of every task are checked. Then, once for each different
+    program and relation of the list, what a run would build is built,
+    without simulating anything, and the arguments of a fault of the
+    estimator are checked against the measurement bases of that program."""
+    seen, subjects = set(), {}
+    for task in tasks:
+        identity = task.identity
+        where = f"{identity.block}, {identity.subject} {identity.n_qubits} qubits, run {identity.run!r}"
+        try:
+            _task_settings(task)
+            described = (identity.subject, identity.n_qubits, identity.layers, task.operator, task.arguments,
+                         task.relation, task.relation_arguments)
+            if described in seen:
+                continue
+            seen.add(described)
+            size = (identity.subject, identity.n_qubits, identity.layers)
+            if size not in subjects:
+                subjects[size] = driver.subject(*size)
+            key = f"{identity.subject}-{identity.n_qubits}q-{identity.layers}l"
+            arguments = None if task.arguments is None else dict(task.arguments)
+            relation_arguments = {k: list(v) if isinstance(v, tuple) else v for k, v in task.relation_arguments}
+            made = driver.build(subjects[size], task.operator, arguments, task.relation, relation_arguments, task.root, key,
+                                identity.point)
+            measurement_faults.check_estimator(made.circuit.num_qubits, made.built_ops, **made.program.estimator)
+        except Exception as error:
+            raise ValueError(f"{where}: {type(error).__name__}: {error}") from error
 
 
 MANIFEST = 1
@@ -227,6 +345,13 @@ def register(tasks, results) -> None:
             for other in roots:
                 if one < other and roots[one] == roots[other]:
                     raise ValueError(f"the {one} and {other} sets of {name!r} would share the seed root {roots[one]}")
+        for other_manifest in sorted(Path(results).glob("*/manifest.json")):
+            other_name = other_manifest.parent.name
+            shared = set(roots.values()) & set(read_manifest(results, other_name)["roots"].values())
+            if other_name != name and other_name not in by_campaign and shared:
+                raise ValueError(f"the campaign {other_name!r} in the same results directory uses the seed root "
+                                 f"{sorted(shared)[0]}; the seeds do not depend on the name of a campaign, so "
+                                 f"{name!r} would repeat its starting points and outcomes")
         changed = [path for path, mark in wanted["tasks"].items()
                    if path in known["tasks"] and known["tasks"][path] != mark]
         if changed:
@@ -293,7 +418,7 @@ def examine(tasks, results) -> tuple[list, list, list]:
             todo.append(task)
             continue
         try:
-            stored = records.load(path).notes.get("task")
+            stored = task.stored_fingerprint(results)
         except Exception:
             unusable.append((task, "the stored file cannot be read"))
             continue
@@ -314,8 +439,8 @@ def _one(job):
     and the campaign goes on."""
     task, results = job
     try:
-        record = task.execute(results)
-        return task.identity, "stored", f"{record.wall_seconds:.3f}"
+        stored = task.execute(results)
+        return task.identity, "stored", f"{stored.wall_seconds:.3f}"
     except FileExistsError:
         return task.identity, "present", ""
     except Exception:
@@ -335,7 +460,7 @@ class Outcome:
         return not self.failed and not self.unusable
 
 
-def execute(tasks, results, workers: int = 1, report=None) -> Outcome:
+def execute(tasks, results, workers: int = 1, report=None, before=None) -> Outcome:
     """Execute the tasks that are not stored yet and store each run under
     `results`. With `workers` > 1 the runs are distributed over that many
     processes, one run at a time per process. `report(done, total, identity,
@@ -348,15 +473,30 @@ def execute(tasks, results, workers: int = 1, report=None) -> Outcome:
     stored file of the list is read: one that is damaged, or was made for
     another definition, is reported as unusable and the campaign is then not
     complete. While it runs, this process is the only controller of the
-    campaign; a second one is refused."""
+    campaign; a second one is refused. `before()` is called once the tasks
+    are registered, before the first run."""
     tasks = list(tasks)
     check(tasks, results)
+    if workers > 1:
+        _workers_can_start()
     with _Control(results, {task.identity.campaign for task in tasks}):
         register(tasks, results)
         records.remove_partial_files(results)
         todo, good, unusable = examine(tasks, results)
         outcome = Outcome(present=len(good), unusable=[(task.identity, reason) for task, reason in unusable])
+        if before is not None:
+            before()
         return _execute([(task, results) for task in todo], outcome, workers, report)
+
+
+def _workers_can_start() -> None:
+    """A worker process starts by importing the main module again. Where that
+    module cannot be imported (an interactive session, a program read from
+    standard input), workers would fail one after the other without end."""
+    main = sys.modules.get("__main__")
+    if getattr(main, "__spec__", None) is None and not os.path.isfile(getattr(main, "__file__", "") or ""):
+        raise RuntimeError("several workers need a main module in a file, with the call under "
+                           "'if __name__ == \"__main__\":'; from an interactive session use workers=1")
 
 
 def _execute(jobs, outcome: Outcome, workers: int, report) -> Outcome:
@@ -378,7 +518,22 @@ def _execute(jobs, outcome: Outcome, workers: int, report) -> Outcome:
             note(done, _one(job))
         return outcome
     context = multiprocessing.get_context("spawn")      # the same on every system
-    with context.Pool(processes=workers) as pool:
-        for done, result in enumerate(pool.imap_unordered(_one, jobs), 1):
+    pool = ProcessPoolExecutor(max_workers=workers, mp_context=context)
+    try:
+        submitted = {pool.submit(_one, job): job[0].identity for job in jobs}
+        for done, future in enumerate(as_completed(submitted), 1):
+            try:
+                result = future.result()
+            except Exception as error:          # the worker process ended; its run and those still waiting are not stored
+                result = submitted[future], "failed", f"the worker process ended before the run was stored ({error})"
             note(done, result)
+    except BaseException:                       # interrupted: no worker may go on once this process gives up control
+        workers_alive = list((getattr(pool, "_processes", None) or {}).values())
+        pool.shutdown(wait=False, cancel_futures=True)
+        for process in workers_alive:
+            process.terminate()
+        for process in workers_alive:
+            process.join(10)
+        raise
+    pool.shutdown()
     return outcome

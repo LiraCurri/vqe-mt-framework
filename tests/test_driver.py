@@ -277,12 +277,20 @@ def test_added_constant_must_be_a_finite_number_that_is_not_zero(b):
         driver.run(follow_up("FF+R9", "controlled", budget=2), ROOT, relation="R9", relation_arguments=arguments)
 
 
-def test_added_constant_comes_after_a_fault_of_the_hamiltonian():
+def test_added_constant_is_part_of_the_input_the_faulty_program_handles():
+    """The relation changes the input; the program with its fault then builds
+    what it measures from that input. A dropped term stays dropped, and the
+    program that takes absolute values turns the constant -1 into +1."""
+    sub = driver.subject("ising", 4, 2)
     r = driver.run(follow_up("M1+R9", "controlled", budget=2), ROOT, operator="M1", arguments=dict(term=0),
                    relation="R9", relation_arguments=dict(b=1.0))
-    sub = driver.subject("ising", 4, 2)
     assert r.built_hamiltonian["coefficients"][0] == -float(sub.operators[0].coeffs[0].real)
-    assert r.built_hamiltonian["labels"][-1] == "IIII" and r.ground_energy == pytest.approx(sub.ground_energy + 1.0)
+    assert r.built_hamiltonian["labels"][-1] == "IIII" and r.built_hamiltonian["coefficients"][-1] == 1.0
+    assert r.ground_energy == pytest.approx(sub.ground_energy + 1.0)
+    r = driver.run(follow_up("M3+R9", "controlled", budget=2), ROOT, operator="M3", arguments={},
+                   relation="R9", relation_arguments=dict(b=-1.0))
+    assert r.built_hamiltonian["labels"][-1] == "IIII" and r.built_hamiltonian["coefficients"][-1] == 1.0
+    assert r.ground_energy == pytest.approx(sub.ground_energy - 1.0), "the reference is that of the intended input"
 
 
 def test_two_executions_of_the_unseeded_program_never_share_their_randomness():
