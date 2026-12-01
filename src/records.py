@@ -393,11 +393,11 @@ def done(identity: Identity, root) -> bool:
 def unreadable(root) -> list[Path]:
     """Stored files under `root` that cannot be read, for instance
     after a loss of power while one was written. To be run before any
-    analysis; an empty list means every stored file, a run or an evaluation
-    at fixed parameters, can be read in full. A file of a kind that is not
+    analysis; an empty list means every stored file, a run, an evaluation at fixed
+    parameters or a characterization, can be read in full. A file of a kind that is not
     known counts as unreadable."""
-    from . import fixed                          # imported here: `fixed` itself imports this module
-    readers = {KIND: load, fixed.KIND: fixed.load}
+    from . import block0, fixed                  # imported here: both import this module
+    readers = {KIND: load, fixed.KIND: fixed.load, block0.KIND: block0.load}
     bad = []
     for path in sorted(Path(root).rglob("*.npz")):
         try:

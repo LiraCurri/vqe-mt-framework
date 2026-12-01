@@ -1618,6 +1618,99 @@
      }
     }
    ]
+  },
+  {
+   "plan": "characterizations",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "points": {
+    "first": 0,
+    "count": 2
+   },
+   "starts": 2,
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3"
+    },
+    {
+     "label": "M6",
+     "operator": "M6"
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1"
+    }
+   ]
+  },
+  {
+   "plan": "characterizations",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "points": {
+    "first": 0,
+    "count": 1
+   },
+   "starts": 1,
+   "set": "pilot",
+   "instances": [
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M6",
+     "operator": "M6"
+    }
+   ]
   }
  ]
 }

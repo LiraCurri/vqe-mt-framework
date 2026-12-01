@@ -5,7 +5,7 @@
 
 The configuration names the campaign, the seed root of each set and the
 cells to run. Each cell names its plan, one of the functions of
-`campaign` (complete_runs, run_relations, fixed_evaluations), and gives its
+`campaign` (complete_runs, run_relations, fixed_evaluations, characterizations), and gives its
 arguments by name; "set" stands for the set, "points" is given as
 {"first": 0, "count": 200}, and programs and relations are given as
 {"label": ..., "operator": ..., "arguments": {...}} and
@@ -37,7 +37,7 @@ if __name__ == "__main__":                      # before the numerical libraries
 from . import campaign, records  # noqa: E402
 
 PLANS = {"complete_runs": campaign.complete_runs, "run_relations": campaign.run_relations,
-         "fixed_evaluations": campaign.fixed_evaluations}
+         "fixed_evaluations": campaign.fixed_evaluations, "characterizations": campaign.characterizations}
 SYNCHRONIZED = ("onedrive", "dropbox", "google drive", "googledrive", "icloud")
 TOP_LEVEL = ("campaign", "roots", "cells")
 
@@ -106,7 +106,7 @@ def _cell_tasks(name: str, roots: dict, cell: dict) -> list:
         raise ValueError("points are given as {\"first\": ..., \"count\": ...}")
     first, count = _whole(points["first"], "the first point"), _whole(points["count"], "the number of points", 1)
     given["points"] = range(first, first + count)
-    for key in ("n_qubits", "layers", "shots", "budget", "parameter_points"):
+    for key in ("n_qubits", "layers", "shots", "budget", "parameter_points", "starts"):
         if key in given:
             _whole(given[key], key)
     for key, second in (("instances", "operator"), ("programs", "operator"), ("relations", "relation")):
