@@ -17,12 +17,16 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "checkpoints": [
     10
    ],
    "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
     {
      "label": "A2",
      "operator": "A2"
@@ -34,6 +38,26 @@
     {
      "label": "A4",
      "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
     },
     {
      "label": "A8",
@@ -64,6 +88,10 @@
     {
      "label": "O1",
      "operator": "O1"
+    },
+    {
+     "label": "O3",
+     "operator": "O3"
     },
     {
      "label": "O4",
@@ -90,7 +118,7 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 40
    },
    "checkpoints": [
     10
@@ -108,13 +136,17 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "checkpoints": [
     10
    ],
    "noise": "N1",
    "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
     {
      "label": "A2",
      "operator": "A2"
@@ -126,6 +158,26 @@
     {
      "label": "A4",
      "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
     },
     {
      "label": "A8",
@@ -158,6 +210,10 @@
      "operator": "O1"
     },
     {
+     "label": "O3",
+     "operator": "O3"
+    },
+    {
      "label": "O4",
      "operator": "O4"
     },
@@ -182,7 +238,7 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 40
    },
    "checkpoints": [
     10
@@ -241,7 +297,7 @@
     }
    ],
    "designs": [
-    "controlled"
+    "optimizer-shared"
    ]
   },
   {
@@ -1032,7 +1088,7 @@
    "shots": 2048,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 40
    },
    "programs": [],
    "relations": [
@@ -1077,9 +1133,13 @@
    "shots": 2048,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
     {
      "label": "A2",
      "operator": "A2"
@@ -1091,6 +1151,26 @@
     {
      "label": "A4",
      "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
     },
     {
      "label": "A8",
@@ -1626,7 +1706,7 @@
    "layers": 2,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "starts": 2,
    "instances": [
@@ -1647,12 +1727,24 @@
      "operator": "A4"
     },
     {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
      "label": "A6",
      "operator": "A6"
     },
     {
      "label": "C1",
      "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
     },
     {
      "label": "A8",
@@ -1683,6 +1775,22 @@
     {
      "label": "O1",
      "operator": "O1"
+    },
+    {
+     "label": "O3",
+     "operator": "O3"
+    },
+    {
+     "label": "O4",
+     "operator": "O4"
+    },
+    {
+     "label": "O7",
+     "operator": "O7"
+    },
+    {
+     "label": "O8",
+     "operator": "O8"
     }
    ]
   },

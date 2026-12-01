@@ -1,0 +1,41 @@
+"""A small stored campaign with every kind of run and evaluation, shared by
+the tests of the analysis. Executed once per test session."""
+from src.campaign import characterizations, complete_runs, execute, fixed_evaluations, run_relations
+
+NAME = "analysed"
+ROOTS = dict(pilot=41, calibration=42, evaluation=43)
+SUBJECT = dict(subject="ising", n_qubits=4, layers=1)
+BUDGET, SHOTS = 6, 256
+CALIBRATION, EVALUATION = 40, 6
+INSTANCES = [("A1", "A1", None), ("A4", "A4", None), ("M1(term=0)", "M1", dict(term=0)), ("M7(group=0)", "M7", dict(group=0)),
+             ("O3", "O3", {}), ("O4", "O4", {}), ("O8", "O8", {})]
+NOISY_INSTANCES = [("A1", "A1", None), ("A6", "A6", None), ("C1", "C1", None)]
+PROGRAMS = [("A4", "A4", None), ("M3", "M3", {}), ("M6", "M6", {}), ("M7(group=0)", "M7", dict(group=0))]
+RELATIONS = [("R9", "R9", dict(b=1.0)), ("R5(a=-1)", "R5", dict(a=-1.0)), ("R6a", "R6a", dict(order=[6, 5, 4, 3, 2, 1, 0])),
+             ("R4", "R4", dict(perm=[1, 2, 3, 0])), ("NEG", "NEG", {})]
+NOISY_RELATIONS = [("R2", "R2", {}), ("RC", "RC", {}), ("R4", "R4", dict(perm=[1, 2, 3, 0]))]
+
+
+def tasks():
+    runs = dict(campaign=NAME, block="1b", mode="shots", shots=SHOTS, budget=BUDGET, roots=ROOTS, **SUBJECT)
+    noisy = dict(runs, mode="noisy", noise="N1")
+    at_fixed = dict(campaign=NAME, block="4b", mode="shots", shots=SHOTS, roots=ROOTS, parameter_points=5, **SUBJECT)
+    return (complete_runs(points=range(CALIBRATION), set_name="calibration", **runs)
+            + complete_runs(points=range(EVALUATION), instances=INSTANCES, **runs)
+            + complete_runs(points=range(CALIBRATION), set_name="calibration", **noisy)
+            + complete_runs(points=range(4), instances=NOISY_INSTANCES, **noisy)
+            + complete_runs(**dict(runs, mode="exact", shots=0), points=range(3), designs=("optimizer-shared",),
+                            instances=[("A4", "A4", None), ("O3", "O3", {})])
+            + run_relations(NAME, mode="shots", shots=SHOTS, budget=BUDGET, points=range(3), roots=ROOTS,
+                            operators=("O1", "O4", "O8"), **SUBJECT)
+            + fixed_evaluations(points=range(CALIBRATION), set_name="calibration", **at_fixed)
+            + fixed_evaluations(points=range(5), programs=PROGRAMS, relations=RELATIONS, **at_fixed)
+            + fixed_evaluations(**dict(at_fixed, mode="noisy", noise="N1"), points=range(2), relations=NOISY_RELATIONS)
+            + fixed_evaluations(**dict(at_fixed, mode="exact", shots=0), points=range(2), programs=PROGRAMS[1:2], relations=RELATIONS[:2])
+            + characterizations(NAME, points=range(EVALUATION), roots=ROOTS, instances=INSTANCES[:3], starts=1, **SUBJECT))
+
+
+def build(results):
+    outcome = execute(tasks(), results)
+    assert outcome.complete, outcome.failed[:1]
+    return results

@@ -57,3 +57,22 @@ def proven_bound(operator: str, arguments: dict, circ: QuantumCircuit, J: float 
         start = low + 1
     pieces.append(n - start)
     return float(sum(chain_ground_energy(k, J, h) for k in pieces))
+
+
+def noisy_parity(n_qubits: int, layers: int, noise) -> float:
+    """Value of the parity that the circuit as specified reports under
+    depolarizing gate noise and readout error (`noise.NoiseModel`), at every
+    parameter point, in the limit of infinitely many shots.
+
+    Followed backwards from the measurement, the parity acts on every qubit
+    through the basis change, the layers and the reference layer (it
+    commutes with every gate of the ansatz), so each gate that carries an
+    error contributes one factor, and each measured bit one for the readout.
+
+    Holds for this circuit. A mutant has its own value."""
+    for name in ("h", "rx", "rzz"):
+        if name in noise.exempt:
+            raise ValueError(f"the count assumes that {name} gates carry an error")
+    one = 2 * n_qubits + n_qubits * layers               # reference layer, basis change, one RX per qubit and layer
+    two = (n_qubits - 1) * layers                        # one RZZ per bond and layer
+    return float((1 - noise.one_qubit) ** one * (1 - noise.two_qubit) ** two * (1 - 2 * noise.readout) ** n_qubits)

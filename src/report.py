@@ -1,0 +1,278 @@
+"""Tables of a campaign, recomputed from its stored records.
+
+    python -m src.report --results <directory> --campaign <name> --out <directory> [--roles <roles.json>]
+    python -m src.report ... --roles <roles.json> --configuration <configuration.json> --confirmatory
+
+Every table is written as a CSV file into the output directory, which must
+lie outside the repository. Nothing is executed: the tables are functions of
+the stored files. The kinds of check are kept in separate tables:
+
+  labels.csv              ground truth: the exact characterization (Block 0)
+  regression_runs.csv     complete runs against the source run, calibrated
+  regression_fixed.csv    evaluations at fixed parameters against the source
+  exact_runs.csv          complete runs without sampling: differences only
+  metamorphic_fixed.csv   relations between two evaluations of one program
+  run_relations.csv       relations between runs of one program; conformance
+  known_values.csv        symmetry value and zero-point energy against the
+                          specified values
+  conformance.csv         every complete run against the optimizer's rule
+  baselines.csv           convergence oracle and variance comparator
+  many_runs.csv           tests over groups of 5 to 30 pairs of runs
+  sensitivity.csv         rates at the levels 0.01, 0.05 and 0.10
+  areas.csv               area under the ROC curve per signal
+  confirmatory.csv        the confirmatory tests, with adjusted p-values
+  hypotheses.csv          the verdict per hypothesis
+
+The roles file names the cells the confirmatory tests are computed from,
+for instance {"s1": {...cell...}, "s1_noisy": {...}, "s1_fixed": {...}}; a
+cell is given by block, subject, n_qubits, layers, mode, noise, budget,
+shots and settings. Without it the last two tables are not written.
+
+The tests are confirmatory only with --confirmatory: the stored files must
+then be exactly those of the given configuration, all of them usable, and
+all 16 tests computable; otherwise nothing is written. Without it the two
+tables are those of a rehearsal and say so in every row."""
+from __future__ import annotations
+
+import argparse
+import collections
+import csv
+import json
+import sys
+from pathlib import Path
+
+from . import analysis, block0, campaign, fixed, inference, records
+from .analysis import Cell, Store, rate
+from .start import plan_tasks, read_configuration, results_directory
+
+ROLES = ("s1", "s1_noisy", "s1_fixed", "s2", "s2_fixed", "s3", "s3_noisy")
+CELL = ("block", "subject", "n_qubits", "layers", "mode", "noise", "budget", "shots", "settings")
+
+
+def _cell(cell: Cell) -> dict:
+    return {name: getattr(cell, name) for name in CELL}
+
+
+def _groups(rows, *names):
+    groups = collections.OrderedDict()
+    for row in rows:
+        groups.setdefault(tuple(row[name] for name in names), []).append(row)
+    return groups
+
+
+def _share(rows, key) -> dict:
+    found = rate([dict(flagged=row[key[0]][key[1]] if isinstance(key, tuple) else row[key]) for row in rows])
+    return found
+
+
+def _kinds(store: Store, cell: Cell) -> set:
+    return {identity.design for identity in store.identities(cell)}
+
+
+def labels_table(store: Store) -> list[dict]:
+    rows = []
+    for identity in sorted((i for i in store.paths if store.kinds[i] == block0.KIND), key=lambda i: i.path(".").as_posix()):
+        stored = store.get(identity)
+        keep = dict(source=("share", "passes", "best_gap"), circuit=("function_changed", "parity", "proven_parity", "bound", "minimum", "region", "best_energy"),
+                    measurement=("objective_changed", "reported_bound", "reported_minimum", "best_reported", "true_energy", "witness_physical_region"))
+        rows.append(dict(subject=identity.subject, n_qubits=identity.n_qubits, layers=identity.layers, set=identity.set,
+                         point=identity.point, run=identity.run, of=stored.of, operator=stored.program["operator"],
+                         arguments=json.dumps(stored.program["arguments"], sort_keys=True),
+                         **{name: stored.labels.get(name) for name in keep[stored.of]}))
+    return rows
+
+
+def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: int = inference.RESAMPLES,
+           confirmatory: bool = False) -> dict:
+    """Every table as a list of rows, by file name. With `confirmatory` the
+    tests are computed in the strict mode of `inference.confirmatory`."""
+    out = collections.OrderedDict((name, []) for name in (
+        "labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
+        "conformance", "baselines", "many_runs", "sensitivity", "areas"))
+    out["labels"] = labels_table(store)
+    for cell in store.cells():
+        kinds, head = _kinds(store, cell), _cell(cell)
+        if block0.DESIGN in kinds:
+            continue
+        if fixed.DESIGN in kinds:
+            for (run,), rows in _groups(analysis.regression_fixed(store, cell, alpha), "run").items():
+                energy, distribution = _share(rows, ("flags", "energy")), _share(rows, ("flags", "distribution"))
+                applies = any(row["distribution_applies"] for row in rows)
+                out["regression_fixed"].append(dict(head, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"],
+                                                    points=len(rows), calibration_pairs=rows[0]["calibration_pairs"],
+                                                    energy_rate=energy["rate"],
+                                                    distribution_rate=distribution["rate"] if applies else "not applicable",
+                                                    distribution_decided=distribution["decided"],
+                                                    shots_per_verdict=max(row["shots"] for row in rows)))
+            for (program, relation), rows in _groups(analysis.metamorphic_fixed(store, cell, alpha), "program", "relation").items():
+                found, applicable = rate(rows), rows[0]["applicable"]
+                out["metamorphic_fixed"].append(dict(head, program=program, relation=relation, kind=rows[0]["kind"],
+                                                     fault_free=rows[0]["fault_free"], points=len(rows),
+                                                     relation_applies=applicable,
+                                                     rate=found["rate"] if applicable else "not a relation in this mode",
+                                                     diagnostic_rate=rate(rows, "diagnostic")["rate"],
+                                                     largest_limit_violation=max(row["limit_violation"] for row in rows),
+                                                     shots_per_verdict=max(row["shots"] for row in rows)))
+            for (run,), rows in _groups(analysis.known_zero_point(store, cell, alpha), "run").items():
+                found = rate(rows)
+                out["known_values"].append(dict(head, check="zero-point energy", design="fixed", run=run, operator=rows[0]["operator"],
+                                                expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"]))
+            continue
+        if any(identity.run.endswith("+R8") for identity in store.identities(cell, design="controlled")):
+            for (run,), rows in _groups(analysis.run_relations(store, cell), "run").items():
+                out["run_relations"].append(dict(head, run=run, operator=rows[0]["operator"], points=len(rows),
+                                                 **{name: _share(rows, ("flags", name))["rate"] for name in ("R7", "R8", "R9")},
+                                                 conformance=rate([dict(flagged=row["conformance"]["flagged"]) for row in rows])["rate"],
+                                                 parts=" ".join(sorted({part for row in rows for part, hit in row["conformance"]["parts"].items() if hit}))))
+        designs = tuple(design for design in analysis.DESIGNS if design in kinds)
+        if not designs:
+            continue
+        if cell.mode == "exact":
+            for (run,), rows in _groups(analysis.exact_runs(store, cell, design=designs[-1]), "run").items():
+                firsts = [row["first_difference"] for row in rows if row["first_difference"] is not None]
+                out["exact_runs"].append(dict(head, run=run, valid=rows[0]["valid"], points=len(rows), share_differing=rate(rows, "differs")["rate"],
+                                              earliest_first_difference=min(firsts) if firsts else None,
+                                              largest_final=max(row["scores"]["final"] for row in rows)))
+            continue
+        regression = analysis.regression_runs(store, cell, alpha, designs=designs)
+        for (design, run), rows in _groups(regression, "design", "run").items():
+            # two different statements, never in one column: for a circuit instance a label of every state it can
+            # reach (outside by proof, inside by an exhibited point); for a fault of the measurement path where
+            # the one exhibited point with the lowest reported value lies
+            circuit = [(row["labels"] or {}).get("region") for row in rows]
+            witness = [(row["labels"] or {}).get("witness_physical_region") for row in rows]
+            out["regression_runs"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"],
+                                               points=len(rows), calibration_pairs=rows[0]["calibration_pairs"],
+                                               **{rule: _share(rows, ("flags", rule))["rate"] for rule in analysis.RULES + analysis.FURTHER},
+                                               shots_per_verdict=max(row["shots"] for row in rows),
+                                               circuit_outside_by_proof=sum(value == "outside" for value in circuit),
+                                               circuit_inside_by_exhibited_point=sum(value == "inside" for value in circuit),
+                                               circuit_unresolved=sum(value == "unresolved" for value in circuit),
+                                               measurement_witness_outside=sum(value == "outside" for value in witness),
+                                               measurement_witness_inside=sum(value == "inside" for value in witness),
+                                               share_outside=rate([dict(flagged=row["true_gap"] > analysis.correctness_tolerance(cell)) for row in rows])["rate"]))
+        for (design, run), rows in _groups(analysis.known_symmetry(store, cell, alpha, designs=designs), "design", "run").items():
+            found = rate(rows)
+            out["known_values"].append(dict(head, check="symmetry value", design=design, run=run, operator=rows[0]["operator"],
+                                            expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"]))
+        for (design, run), rows in _groups(analysis.conformance_runs(store, cell, designs=designs), "design", "run").items():
+            out["conformance"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], points=len(rows), rate=rate(rows)["rate"],
+                                           parts=" ".join(sorted({part for row in rows for part, hit in row["parts"].items() if hit}))))
+        for design in designs:
+            for (kept, run), rows in _groups(analysis.baseline_runs(store, cell, designs=(design,)), "design", "run").items():
+                out["baselines"].append(dict(head, design=kept, run=run, operator=rows[0]["operator"], points=len(rows),
+                                             convergence_oracle=rate(rows, "convergence")["rate"], variance_three_sigma=rate(rows, "variance")["rate"],
+                                             share_outside=rate(rows, "outside")["rate"]))
+                if kept != records.SOURCE and (rows[0]["operator"] in analysis.MANY_RUNS or run == "R0"):
+                    many = analysis.multi_run(store, cell, run, design)
+                    for size, shares in many["sizes"].items():
+                        out["many_runs"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=run == "R0",
+                                                     pairs_available=many["pairs"], pairs_per_group=size,
+                                                     runs_per_verdict=shares["runs_per_verdict"], wilcoxon_share=shares["wilcoxon"],
+                                                     t_with_effect_share=shares["t_with_effect"]))
+        for entry in inference.sensitivity(store, cell, designs=designs):
+            out["sensitivity"].append(dict(head, alpha=entry["alpha"], design=entry["design"], rule=entry["rule"],
+                                           fault_rate=entry["faults"]["rate"], fault_verdicts=entry["faults"]["decided"],
+                                           valid_rate=entry["valid"]["rate"], valid_verdicts=entry["valid"]["decided"]))
+        for entry in inference.areas(regression, designs):
+            out["areas"].append(dict(head, **entry))
+    if roles is not None:
+        unknown = sorted(set(roles) - set(ROLES))
+        if unknown:
+            raise ValueError(f"unknown roles {unknown}; the roles are {', '.join(ROLES)}")
+        rows = {}
+        for role, cell in roles.items():
+            cell = cell if isinstance(cell, Cell) else Cell(campaign=store.campaign, **cell)
+            if cell not in store.cells():
+                raise ValueError(f"the cell given for {role} has no stored files")
+            rows[role] = analysis.regression_fixed(store, cell, alpha) if role.endswith("_fixed") else analysis.regression_runs(store, cell, alpha)
+        family = inference.confirmatory(resamples=resamples, strict=confirmatory, **rows)
+        status = "confirmatory" if family["confirmatory"] else "rehearsal: not a confirmatory analysis"
+        out["confirmatory"] = [dict(status=status, test=name, hypothesis=test["hypothesis"], subject=test["subject"], kind=test["kind"],
+                                    available=test["available"], reason=test.get("reason", ""), points=test.get("points"),
+                                    points_left_out=test.get("points_left_out"), estimate=test.get("estimate"),
+                                    interval_low=test.get("interval", (None, None))[0], interval_high=test.get("interval", (None, None))[1],
+                                    degenerate=test.get("degenerate"), p=test.get("p"), adjusted_p=test.get("adjusted_p"),
+                                    rejected=test.get("rejected"), cost_share=test.get("cost_share"),
+                                    cost_condition=test.get("cost_condition"), statement=test["statement"])
+                               for name, test in family["tests"].items()]
+        out["hypotheses"] = [dict(status=status, hypothesis=name, tests=entry["tests"], available=entry["available"],
+                                  supported=entry["supported"], things_missing=len(family["problems"]),
+                                  family=family["family"], planned=family["planned"], level=family["level"],
+                                  resamples=family["resamples"], seed=family["seed"]) for name, entry in family["hypotheses"].items()]
+    return out
+
+
+def complete_campaign(store: Store, configuration, results, required: bool = True) -> list[str]:
+    """Compare the stored files with the tasks of the configuration: what is
+    missing, what cannot be used, and what is stored without being part of
+    the configuration (further points or runs would change the rates).
+    Raises when `required` and anything differs; returns the differences."""
+    described, _ = read_configuration(configuration)
+    if described["campaign"] != store.campaign:
+        raise ValueError(f"the configuration is that of {described['campaign']!r}, not of {store.campaign!r}")
+    tasks = [task for cell in plan_tasks(described) for task in cell]
+    todo, _, unusable = campaign.examine(tasks, results)
+    wanted = {task.identity for task in tasks}
+    extra = sorted(identity.path(".").as_posix() for identity in store.paths if identity not in wanted)
+    differences = ([f"{len(todo)} runs of the configuration are not stored, the first: {todo[0].identity.path('.').as_posix()}"] if todo else []) \
+        + ([f"{len(unusable)} stored files cannot be used, the first: {unusable[0][0].identity.path('.').as_posix()}"] if unusable else []) \
+        + ([f"{len(extra)} stored files are not part of the configuration, the first: {extra[0]}"] if extra else [])
+    if required and differences:
+        raise ValueError("the campaign is not the one of the configuration: " + "; ".join(differences))
+    return differences
+
+
+def write(tables_by_name: dict, out) -> list[Path]:
+    """Write each table as <name>.csv into `out`. An empty table is written
+    with no rows, so that its absence is never mistaken for a missing run."""
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, rows in tables_by_name.items():
+        path = out / f"{name}.csv"
+        columns = list(collections.OrderedDict((column, None) for row in rows for column in row))
+        with open(path, "w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns)
+            writer.writeheader()
+            for row in rows:
+                writer.writerow({column: ("" if row.get(column) is None else row.get(column)) for column in columns})
+        written.append(path)
+    return written
+
+
+def main(arguments=None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m src.report", description="Write the tables of a campaign.")
+    parser.add_argument("--results", required=True, help="directory of the results")
+    parser.add_argument("--campaign", required=True, help="name of the campaign")
+    parser.add_argument("--out", required=True, help="directory for the tables, outside the repository")
+    parser.add_argument("--roles", help="file naming the cells of the confirmatory tests (JSON)")
+    parser.add_argument("--alpha", type=float, default=analysis.ALPHA, help="level of the verdicts (default 0.05)")
+    parser.add_argument("--configuration", help="configuration of the campaign, to check the stored files against")
+    parser.add_argument("--confirmatory", action="store_true",
+                        help="the confirmatory analysis: refused unless the campaign is complete (needs --configuration and --roles)")
+    given = parser.parse_args(arguments)
+    try:
+        if given.confirmatory and not (given.configuration and given.roles):
+            raise ValueError("the confirmatory analysis needs --configuration and --roles")
+        out = results_directory(given.out)
+        unreadable = records.unreadable(Path(given.results) / given.campaign)
+        if unreadable:
+            raise ValueError(f"{len(unreadable)} stored files cannot be read, the first: {unreadable[0]}; nothing is analysed")
+        store = Store(given.results, given.campaign)
+        if not store.paths:
+            raise ValueError(f"no stored files of the campaign {given.campaign!r} under {given.results}")
+        if given.configuration:
+            complete_campaign(store, given.configuration, given.results, required=given.confirmatory)
+        roles = json.loads(Path(given.roles).read_text(encoding="utf-8")) if given.roles else None
+        written = write(tables(store, given.alpha, roles, confirmatory=given.confirmatory), out)
+    except (ValueError, KeyError, OSError) as error:
+        print(f"no tables written: {error}", file=sys.stderr)
+        return 2
+    for path in written:
+        print(path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

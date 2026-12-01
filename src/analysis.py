@@ -1,0 +1,533 @@
+"""From stored records to verdicts.
+
+Four kinds of check are kept apart, because they need different things:
+
+  regression   a program is compared with the program as specified: two
+               complete runs, or two evaluations at fixed parameters, with a
+               threshold from valid pairs of the calibration set
+  metamorphic  two executions of the same program are compared under a
+               relation: at fixed parameters by a test on the batch values
+               of that program, between complete runs with identical seeds
+               by comparing the records
+  known value  one execution is compared with a value the specification
+               gives: the symmetry value, the energy at the zero point
+  conformance  one recorded run is compared with the update and return
+               rules of the optimizer
+
+A check uses what a tester has: reported values, batch values, outcome
+frequencies, specified values. The true values, the ground energy, the
+limit values and the labels of the exact characterization are ground truth:
+they are attached to the rows for the tables and never enter a verdict. The
+one exception is named as such: the convergence oracle, a baseline that
+needs the ground energy.
+
+Every function returns rows (dictionaries), one per verdict, with the
+starting point in `point`, so that rates and tests can be formed over
+starting points."""
+from __future__ import annotations
+
+import functools
+import json
+import math
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+from . import baselines, block0, driver, fixed, ising_properties, optimizer_checks, optimizer_relations, records, signals, tolerance, xxz_properties
+from .records import Identity
+from .seeds import DESIGNS
+from .vqe import Run
+
+ALPHA = 0.05
+VALID = ("R0", "R2", "R4")          # labels of valid follow-ups of a complete run
+SIGNALS = ("final", "trajectory", "symmetry")
+RULES = SIGNALS + ("combined_time", "combined_observable")
+# beside the five rules: the setup signal (26 evaluations at the starting point, statistic D2; all 76 setup
+# evaluations with D1 where both runs calibrated at the same points) and the trajectories with statistic D2
+FURTHER = ("setup", "setup76", "trajectory_d2", "symmetry_d2")
+NOT_UNDER_NOISE = ("R2", "R6c", "RC")   # keep the ideal unitary and not the noisy channel: no relation in the noisy mode
+SAME_OUTCOMES = ("M1", "M2", "M3", "M5", "M6", "M7")   # leave the outcome distributions of the source's bases unchanged
+MANY_RUNS = ("M1", "M3", "O1", "O2", "O3", "O4", "O5", "O6", "O7")   # instances that are the same at every point
+EXACT = tolerance.EXACT             # largest difference counted as none between records that should be identical
+PARTS = ("perturbation", "start", "step", "decision", "returned", "budget")
+
+
+@dataclass(frozen=True)
+class Cell:
+    """What the runs or evaluations of one cell have in common."""
+    campaign: str
+    block: str
+    subject: str
+    n_qubits: int
+    layers: int
+    mode: str
+    noise: str = ""
+    budget: int = 0
+    shots: int = 0
+    settings: str = "primary"
+
+    def identity(self, set_name: str, point: int, design: str, run: str, **changes) -> Identity:
+        return Identity(**{**asdict(self), "set": set_name, "point": point, "design": design, "run": run, **changes})
+
+    def holds(self, identity: Identity) -> bool:
+        return all(getattr(identity, name) == value for name, value in asdict(self).items())
+
+
+class Store:
+    """The stored files of one campaign, by identity."""
+
+    def __init__(self, results, campaign: str):
+        self.results, self.campaign = Path(results), campaign
+        self.paths, self.kinds = {}, {}
+        for path in sorted((self.results / campaign).rglob("*.npz")):
+            with np.load(path, allow_pickle=False) as archive:
+                text = json.loads(str(archive["json"]))
+            identity = Identity(**text["identity"])
+            if identity.path(self.results) != path:
+                raise ValueError(f"{path} is not where its identity puts it")
+            self.paths[identity], self.kinds[identity] = path, text["kind"]
+
+    def __contains__(self, identity: Identity) -> bool:
+        return identity in self.paths
+
+    def get(self, identity: Identity):
+        if identity not in self.paths:
+            raise KeyError(f"no stored file for {identity.path('.').as_posix()}")
+        return _load(self.kinds[identity], str(self.paths[identity]))
+
+    def identities(self, cell: Cell, set_name=None, design=None) -> list[Identity]:
+        return [i for i in self.paths if cell.holds(i) and (set_name is None or i.set == set_name)
+                and (design is None or i.design == design)]
+
+    def cells(self) -> list[Cell]:
+        names = [f for f in Cell.__dataclass_fields__]
+        return sorted({Cell(**{name: getattr(i, name) for name in names}) for i in self.paths},
+                      key=lambda c: tuple(str(v) for v in asdict(c).values()))
+
+    def points(self, cell: Cell, set_name: str, design=None) -> list[int]:
+        return sorted({i.point for i in self.identities(cell, set_name, design)})
+
+
+@functools.lru_cache(maxsize=4096)
+def _load(kind: str, path: str):
+    return {records.KIND: records.load, fixed.KIND: fixed.load, block0.KIND: block0.load}[kind](path)
+
+
+def as_run(record) -> Run:
+    """The trace of a stored run in the form the signal functions take."""
+    return Run(theta=record.theta, values=record.values, segment=record.segment, accepted=record.accepted,
+               learning_rate=record.learning_rate, perturbation=record.perturbation, tolerance=record.tolerance,
+               x_final=record.x_final)
+
+
+def rate(rows, key: str = "flagged") -> dict:
+    """Share of rows with a true `key`, among those where it is decided (not
+    None), with the counts. One row per starting point is expected."""
+    decided = [row[key] for row in rows if row.get(key) is not None]
+    return dict(rate=(sum(bool(v) for v in decided) / len(decided)) if decided else None, flagged=sum(bool(v) for v in decided),
+                decided=len(decided), undecided=len(rows) - len(decided))
+
+
+def labels_of(store: Store, cell: Cell, set_name: str, point: int, run: str):
+    """Ground truth for the tables: the labels of the exact characterization
+    of this instance, if it is stored (measurement faults are stored once,
+    as point 0). None otherwise. Never used in a verdict."""
+    base = dict(campaign=cell.campaign, block="0", subject=cell.subject, n_qubits=cell.n_qubits, layers=cell.layers,
+                mode="exact", noise="", design=block0.DESIGN, set=set_name, run=run, budget=0, shots=0, settings=cell.settings)
+    for at in (point, 0):
+        identity = Identity(point=at, **base)
+        if identity in store:
+            stored = store.get(identity)
+            if at == point or stored.of == "measurement":
+                return dict(of=stored.of, **stored.labels)
+    return None
+
+
+# ================================================================ regression: complete runs
+def pair_scores(source, follow, length=None) -> dict:
+    """Scores of a pair of complete runs: the final signal on the energy and
+    the trajectory signals on the energy and on the primary symmetry value
+    (statistic D1, with D2 beside it), over the first `length` iterations
+    (default: those both runs performed)."""
+    a, b = as_run(source), as_run(follow)
+    energy, symmetry = signals.trajectory(a, b, 0, length), signals.trajectory(a, b, 1, length)
+    try:
+        whole = signals.setup(a, b, 0, whole=True)["d1"]
+    except ValueError:                           # the two runs calibrated at different points
+        whole = None
+    return dict(final=signals.final(a, b, 0), trajectory=energy["d1"], symmetry=symmetry["d1"],
+                setup=signals.setup(a, b, 0)["d2"], setup76=whole,
+                trajectory_d2=energy["d2"], symmetry_d2=symmetry["d2"], length=energy["length"])
+
+
+def run_shots(record) -> int:
+    """Shots of the evaluations of a complete run (the run itself; further
+    evaluations taken for checkpoints or batches are not part of it)."""
+    return int(len(record.values) * record.shots_per_evaluation)
+
+
+class Calibration:
+    """Valid pairs (a source and its rerun) of the calibration set of one
+    cell and design, and the thresholds they give. A trajectory score is
+    judged by the threshold of pairs truncated to its own length."""
+
+    def __init__(self, pairs):
+        self.pairs = list(pairs)
+        self.cache = {}
+
+    def scores(self, signal: str, length=None) -> list:
+        key = (signal, length if signal.startswith(("trajectory", "symmetry")) else None)
+        if key not in self.cache:
+            self.cache[key] = [pair_scores(source, rerun, key[1])[signal] for source, rerun in self.pairs]
+        return self.cache[key]
+
+    def cut(self, signal: str, alpha: float, length=None):
+        """The conformal threshold, or None when the calibration scores are
+        too few for this alpha (the verdict is then not available)."""
+        scores = self.scores(signal, length)
+        if any(score is None for score in scores):
+            return None
+        try:
+            return signals.threshold(scores, alpha)
+        except ValueError:
+            return None
+
+
+def calibration(store: Store, cell: Cell, design: str) -> Calibration:
+    pairs = []
+    for point in store.points(cell, "calibration", design):
+        source, rerun = cell.identity("calibration", point, records.SOURCE, records.SOURCE), cell.identity("calibration", point, design, "R0")
+        if source in store and rerun in store:
+            pairs.append((store.get(source), store.get(rerun)))
+    return Calibration(pairs)
+
+
+def _decide(score, cut) -> bool | None:
+    return None if cut is None or score is None else signals.flagged(score, cut)
+
+
+def _either(first, second) -> bool | None:
+    return None if first is None or second is None else bool(first or second)
+
+
+def regression_runs(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation", designs=DESIGNS) -> list[dict]:
+    """One row per starting point, design and follow-up of a cell of complete
+    runs: the scores against the source run and, for each rule, whether the
+    pair is flagged. Rules: the three signals at `alpha`; Combined (time),
+    final or energy trajectory, each at alpha/2; Combined (observable),
+    energy or symmetry trajectory, each at alpha/2. Beside them, at `alpha`:
+    the setup signal (26 evaluations, and all 76 where both runs calibrated
+    at the same points) and the trajectories with the statistic D2. A
+    verdict is None when the calibration set is too small for the level or
+    the signal does not exist for the pair. `valid` marks the follow-ups of
+    the fault-free program; `shots` is the cost of the verdict, the shots of
+    the two runs, each taken from its own record."""
+    if cell.mode == "exact":
+        raise ValueError("without sampling there is no threshold; see `exact_runs`")
+    rows = []
+    for design in designs:
+        cal = calibration(store, cell, design)
+        for identity in sorted(store.identities(cell, set_name, design), key=lambda i: (i.point, i.run)):
+            source, follow = store.get(cell.identity(set_name, identity.point, records.SOURCE, records.SOURCE)), store.get(identity)
+            scores = pair_scores(source, follow)
+            length = None if scores["length"] == cell.budget else scores["length"]
+            full = {s: _decide(scores[s], cal.cut(s, alpha, length)) for s in SIGNALS + FURTHER}
+            half = {s: _decide(scores[s], cal.cut(s, alpha / 2, length)) for s in SIGNALS}
+            flags = dict(full, combined_time=_either(half["final"], half["trajectory"]),
+                         combined_observable=_either(half["trajectory"], half["symmetry"]))
+            rows.append(dict(point=identity.point, design=design, run=identity.run, valid=identity.run in VALID,
+                             operator=follow.program["operator"], calibration_pairs=len(cal.pairs), scores=scores, flags=flags,
+                             shots=run_shots(source) + run_shots(follow), evaluations=len(source.values) + len(follow.values),
+                             true_gap=float(follow.true_values[0] - follow.ground_energy),
+                             labels=labels_of(store, cell, set_name, identity.point, identity.run)))
+    return rows
+
+
+def exact_runs(store: Store, cell: Cell, set_name: str = "evaluation", design: str = "optimizer-shared") -> list[dict]:
+    """Complete runs without sampling: per starting point and follow-up,
+    whether the record differs from the source's, the first evaluation at
+    which it does and the size of the difference in each signal. No
+    threshold and no detection rate."""
+    rows = []
+    for identity in sorted(store.identities(cell, set_name, design), key=lambda i: (i.point, i.run)):
+        source, follow = store.get(cell.identity(set_name, identity.point, records.SOURCE, records.SOURCE)), store.get(identity)
+        common = min(len(source.values), len(follow.values))
+        apart = np.nonzero(np.abs(source.values[:common, 0] - follow.values[:common, 0]) > EXACT)[0]
+        first = int(apart[0]) if len(apart) else (None if len(source.values) == len(follow.values) else common)
+        rows.append(dict(point=identity.point, design=design, run=identity.run, valid=identity.run in VALID,
+                         differs=first is not None, first_difference=first, scores=pair_scores(source, follow)))
+    return rows
+
+
+# ================================================================ regression: fixed parameters
+def _drawn(evaluation) -> slice:
+    """The drawn parameter points of an evaluation, without the zero point."""
+    return slice(0, len(evaluation.thetas) - (1 if evaluation.zero_point else 0))
+
+
+def fixed_scores(source, other) -> dict:
+    """Scores of two programs evaluated at the same drawn points: the
+    largest difference of the energy estimates, and the largest Hellinger
+    distance of the outcome frequencies, which is None when the two were
+    not measured in the same bases."""
+    if not np.array_equal(source.thetas, other.thetas):
+        raise ValueError("the two programs were not evaluated at the same points")
+    part = _drawn(source)
+    if source.identity.shots:
+        a, b = source.batch_values[part, :, 0].mean(axis=1), other.batch_values[part, :, 0].mean(axis=1)
+    else:
+        a, b = source.limit_values[part, 0], other.limit_values[part, 0]
+    distance = None
+    if list(source.bases) == list(other.bases):
+        distance = signals.largest_distribution_distance(source.bases, source.frequencies[part], other.bases, other.frequencies[part])
+    return dict(energy=signals.largest_energy_difference(a, b), distribution=distance)
+
+
+def regression_fixed(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation",
+                     fault_free: str = "FF") -> list[dict]:
+    """One row per starting point and program of a cell of evaluations at
+    fixed parameters: the program against the fault-free program, with the
+    thresholds from two samplings of the fault-free program on the
+    calibration set. The second sampling on the evaluation set is the valid
+    pair. Programs evaluated under a relation are not part of this
+    comparison."""
+    def threshold(name):
+        scores = []
+        for point in store.points(cell, "calibration"):
+            first, second = cell.identity("calibration", point, fixed.DESIGN, fault_free), cell.identity("calibration", point, fixed.DESIGN, f"{fault_free}+R0")
+            if first in store and second in store:
+                score = fixed_scores(store.get(first), store.get(second))[name]
+                if score is not None:
+                    scores.append(score)
+        try:
+            return signals.threshold(scores, alpha), len(scores)
+        except ValueError:
+            return None, len(scores)
+    cuts = {name: threshold(name) for name in ("energy", "distribution")}
+    rows = []
+    for identity in sorted(store.identities(cell, set_name, fixed.DESIGN), key=lambda i: (i.point, i.run)):
+        if identity.run == fault_free or ("+" in identity.run and identity.run != f"{fault_free}+R0"):
+            continue
+        source, other = store.get(cell.identity(set_name, identity.point, fixed.DESIGN, fault_free)), store.get(identity)
+        scores = fixed_scores(source, other)
+        flags = {name: (None if scores[name] is None else _decide(scores[name], cuts[name][0])) for name in scores}
+        # the distribution distance is not a check for faults that leave the outcome distributions unchanged (P22)
+        distribution_applies = other.program["operator"] not in SAME_OUTCOMES and scores["distribution"] is not None
+        if not distribution_applies:
+            flags["distribution"] = None
+        drawn = _drawn(source).stop
+        rows.append(dict(point=identity.point, run=identity.run, valid=identity.run == f"{fault_free}+R0",
+                         operator=other.program["operator"], calibration_pairs=cuts["energy"][1], scores=scores, flags=flags,
+                         distribution_applies=distribution_applies, evaluations=2 * drawn,
+                         shots=drawn * (source.shots_per_evaluation + other.shots_per_evaluation),
+                         limit_difference=float(np.abs(other.limit_values[_drawn(source), 0] - source.limit_values[_drawn(source), 0]).max()),
+                         labels=labels_of(store, cell, set_name, identity.point, identity.run)))
+    return rows
+
+
+# ================================================================ metamorphic: fixed parameters
+def metamorphic_fixed(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation") -> list[dict]:
+    """One row per starting point, program and relation: the same program,
+    with its fault, gives both evaluations, and the relation is tested on
+    its own batch values (`tolerance.relation_verdict`, over the drawn
+    points). Nothing comes from another program. In exact mode the residual
+    in the limit of many shots decides. `limit_violation` is ground truth
+    for the tables: the size of the violation without sampling noise.
+
+    Under noise the inserted identity, the change of basis and the
+    reordering of commuting gates are not relations: a correct program
+    violates them. Their rows are marked `applicable` False and carry no
+    verdict (`flagged` None); what the test gave is kept under `diagnostic`,
+    as a measurement of that limit and not as a detection."""
+    rows = []
+    for identity in sorted(store.identities(cell, set_name, fixed.DESIGN), key=lambda i: (i.point, i.run)):
+        if "+" not in identity.run:
+            continue
+        program, relation = identity.run.rsplit("+", 1)
+        base = cell.identity(set_name, identity.point, fixed.DESIGN, program)
+        if base not in store:
+            raise KeyError(f"{identity.run!r} of point {identity.point} has no evaluation of {program!r} to be compared with")
+        source, follow = store.get(base), store.get(identity)
+        a, b = follow.energy_map
+        part = _drawn(source)
+        violation = float(np.abs(follow.limit_values[part, 0] - (a * source.limit_values[part, 0] + b)).max())
+        if source.identity.shots:
+            points = [(source.batch_values[k, :, 0], follow.batch_values[k, :, 0]) for k in range(part.stop)]
+            verdict = tolerance.relation_verdict(points, a, b, alpha)
+            flagged, smallest = verdict["flagged"], float(min(verdict["p_values"]))
+        else:
+            flagged, smallest = bool(violation > EXACT), None
+        kind = follow.program["relation"]
+        applicable = not (cell.mode == "noisy" and kind in NOT_UNDER_NOISE)
+        rows.append(dict(point=identity.point, program=program, relation=relation, kind=kind,
+                         operator=source.program["operator"], fault_free=source.program["operator"] == "",
+                         applicable=applicable, flagged=flagged if applicable else None, diagnostic=flagged,
+                         smallest_p=smallest, limit_violation=violation, evaluations=2 * part.stop,
+                         shots=part.stop * (source.shots_per_evaluation + follow.shots_per_evaluation)))
+    return rows
+
+
+# ================================================================ known values
+def expected_symmetry(cell: Cell):
+    """The value of the primary symmetry operator that the specification
+    gives for the circuit as specified, and whether a correct program gives
+    it in every shot. None where the specification fixes no value (S2), or
+    where no expectation under the noise condition is derived."""
+    noise = driver.NOISE[cell.noise] if cell.noise else None
+    try:
+        if cell.subject == "ising":
+            return (1.0, True) if noise is None else (ising_properties.noisy_parity(cell.n_qubits, cell.layers, noise), False)
+        if cell.subject == "xxz":
+            return (-1.0, True) if noise is None else (xxz_properties.noisy_spin_flip(cell.layers, noise), False)
+    except ValueError:
+        return None
+    return None
+
+
+def known_symmetry(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation", designs=DESIGNS) -> list[dict]:
+    """One row per complete run of a sampled cell: the symmetry value the
+    program reports at its returned point, from its batch values, tested
+    against the specified value. The source run of each point is included,
+    once. No second execution and no other program is used."""
+    expected = expected_symmetry(cell)
+    if expected is None or cell.mode == "exact":
+        return []
+    value, in_every_shot = expected
+    rows = []
+    wanted = [i for i in store.identities(cell, set_name) if i.design in tuple(designs) + (records.SOURCE,)]
+    for identity in sorted(wanted, key=lambda i: (i.point, i.design, i.run)):
+        record = store.get(identity)
+        test = tolerance.known_value_test(record.batch_values[:, 1], value, alpha, exact=in_every_shot)
+        rows.append(dict(point=identity.point, design=identity.design, run=identity.run, operator=record.program["operator"],
+                         fault_free=record.program["operator"] == "", expected=value, flagged=None if test["undecided"] else test["flagged"],
+                         undecided=test["undecided"], reported=float(record.batch_values[:, 1].mean()),
+                         true_symmetry=float(record.true_values[1]),
+                         extra_shots=record.shots_per_evaluation))
+    return rows
+
+
+def known_zero_point(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation") -> list[dict]:
+    """One row per starting point and program of a noiseless sampled cell of
+    evaluations at fixed parameters: the energy the program reports at the
+    zero point against the energy the specified circuit has there, a number
+    computed from the specification."""
+    if cell.mode != "shots":
+        return []
+    sub = driver.subject(cell.subject, cell.n_qubits, cell.layers)
+    expected = baselines.zero_point_energy(sub.circuit, sub.operators[0])
+    rows = []
+    for identity in sorted(store.identities(cell, set_name, fixed.DESIGN), key=lambda i: (i.point, i.run)):
+        evaluation = store.get(identity)
+        if "+" in identity.run or not evaluation.zero_point:
+            continue
+        test = tolerance.known_value_test(evaluation.batch_values[-1, :, 0], expected, alpha)
+        rows.append(dict(point=identity.point, run=identity.run, operator=evaluation.program["operator"],
+                         fault_free=evaluation.program["operator"] == "", expected=float(expected),
+                         flagged=None if test["undecided"] else test["flagged"], undecided=test["undecided"],
+                         reported=float(evaluation.batch_values[-1, :, 0].mean()), evaluations=1, shots=evaluation.shots_per_evaluation))
+    return rows
+
+
+# ================================================================ metamorphic between runs; conformance
+def run_relations(store: Store, cell: Cell, set_name: str = "evaluation") -> list[dict]:
+    """One row per starting point and program of a cell of controlled runs
+    (Block 4c): the violations of R7 (the run at half the budget against
+    the first half of the run), R8 (replay) and R9 (constant added), each
+    between two runs of the same program with identical seeds, and the
+    conformance of the run with the optimizer's rule. R7 and R8 are
+    compared exactly, R9 within 1e-9."""
+    rows = []
+    for identity in sorted(store.identities(cell, set_name, "controlled"), key=lambda i: (i.point, i.run)):
+        if "+" in identity.run or cell.identity(set_name, identity.point, "controlled", f"{identity.run}+R8") not in store:
+            continue                                 # a partner, or a controlled run that is not part of this experiment
+        base = store.get(identity)
+        half, replay, shifted = (cell.identity(set_name, identity.point, "controlled", identity.run, budget=cell.budget // 2),
+                                 cell.identity(set_name, identity.point, "controlled", f"{identity.run}+R8"),
+                                 cell.identity(set_name, identity.point, "controlled", f"{identity.run}+R9"))
+        missing = [name for name, other in (("R7", half), ("R8", replay), ("R9", shifted)) if other not in store]
+        if missing:
+            raise KeyError(f"{identity.run!r} of point {identity.point} lacks its partner for {', '.join(missing)}")
+        constant = float(dict(store.get(shifted).program["relation_arguments"])["b"])
+        violation = dict(R7=optimizer_relations.prefix_violation(as_run(store.get(half)), as_run(base)),
+                         R8=optimizer_relations.replay_violation(as_run(base), as_run(store.get(replay))),
+                         R9=optimizer_relations.shift_violation(as_run(base), as_run(store.get(shifted)), constant))
+        flags = dict(R7=bool(violation["R7"] > 0), R8=bool(violation["R8"] > 0), R9=bool(violation["R9"] > EXACT))
+        rows.append(dict(point=identity.point, run=identity.run, operator=base.program["operator"],
+                         fault_free=base.program["operator"] == "", violation=violation, flags=flags,
+                         conformance=conformance(base, cell.budget)))
+    return rows
+
+
+def conformance(record, requested: int) -> dict:
+    """One recorded run against the rule of the optimizer: the deviation in
+    each part of the rule, and whether any part deviates. Specification-
+    based: one run, no second execution."""
+    deviation = optimizer_checks.trace_consistency(as_run(record), requested)
+    parts = {part: bool(deviation[part] > EXACT) for part in PARTS}
+    return dict(deviation={part: float(deviation[part]) for part in PARTS}, parts=parts, flagged=any(parts.values()))
+
+
+def conformance_runs(store: Store, cell: Cell, set_name: str = "evaluation", designs=DESIGNS) -> list[dict]:
+    """The conformance check on every complete run of a cell (the source
+    run of each point once)."""
+    rows = []
+    wanted = [i for i in store.identities(cell, set_name) if i.design in tuple(designs) + (records.SOURCE,)]
+    for identity in sorted(wanted, key=lambda i: (i.point, i.design, i.run)):
+        record = store.get(identity)
+        found = conformance(record, cell.budget)
+        rows.append(dict(point=identity.point, design=identity.design, run=identity.run, operator=record.program["operator"],
+                         fault_free=record.program["operator"] == "", flagged=found["flagged"], parts=found["parts"]))
+    return rows
+
+
+# ================================================================ baselines from the literature
+def correctness_tolerance(cell: Cell) -> float:
+    """Width of the correctness region of the subject (ground truth)."""
+    return float(block0.characterization(driver.subject(cell.subject, cell.n_qubits, cell.layers)).tolerance)
+
+
+def baseline_runs(store: Store, cell: Cell, set_name: str = "evaluation", designs=("independent",)) -> list[dict]:
+    """One row per complete run: the convergence oracle (the reported energy
+    against the known ground energy, which the tester must know) and, where
+    the subject fixes a symmetry value, the variance comparator on the
+    reported symmetry value with its three-sigma rule. `outside` is ground
+    truth: whether the true energy at the returned point lies outside the
+    correctness region."""
+    width = correctness_tolerance(cell)
+    fixes_symmetry = cell.subject in ("ising", "xxz")
+    rows = []
+    wanted = [i for i in store.identities(cell, set_name) if i.design in tuple(designs) + (records.SOURCE,)]
+    for identity in sorted(wanted, key=lambda i: (i.point, i.design, i.run)):
+        record = store.get(identity)
+        row = dict(point=identity.point, design=identity.design, run=identity.run, operator=record.program["operator"],
+                   fault_free=record.program["operator"] == "",
+                   convergence=baselines.convergence_oracle(float(record.values[-1, 0]), record.ground_energy, width),
+                   outside=bool(record.true_values[0] - record.ground_energy > width), variance=None)
+        if fixes_symmetry and len(record.batch_values):
+            mean, variance = tolerance.mean_and_variance(record.batch_values[:, 1])
+            comparator = baselines.variance_comparator(mean)
+            row["variance"] = baselines.three_sigma(comparator, baselines.comparator_standard_error(mean, math.sqrt(variance)))
+        rows.append(row)
+    return rows
+
+
+def multi_run(store: Store, cell: Cell, run: str, design: str = "independent", set_name: str = "evaluation",
+              alpha: float = ALPHA, sizes=baselines.GROUP_SIZES, groups: int = 1000, seed: int = 20261130) -> dict:
+    """The comparison over many runs for one follow-up label: the final
+    energies of the source runs and of the follow-up runs, paired by
+    starting point. For each group size n that the number of pairs allows,
+    the share of `groups` groups of n pairs in which each test rejects
+    (`baselines.rejection_share`); a verdict of a group uses 2n runs. For
+    the rerun R0 this is a false-alarm rate. Meaningful for an instance that
+    is the same at every starting point (M1, M3, O1 to O7) and for R0."""
+    finals = []
+    for point in store.points(cell, set_name, design):
+        source, follow = cell.identity(set_name, point, records.SOURCE, records.SOURCE), cell.identity(set_name, point, design, run)
+        if source in store and follow in store:
+            finals.append((float(store.get(source).values[-1, 0]), float(store.get(follow).values[-1, 0])))
+    usable = tuple(n for n in sizes if n <= len(finals))
+    if not usable:
+        return dict(pairs=len(finals), sizes={})
+    shares = baselines.rejection_share([a for a, _ in finals], [b for _, b in finals], [seed, len(finals)], usable, groups, alpha)
+    return dict(pairs=len(finals), sizes=shares)
