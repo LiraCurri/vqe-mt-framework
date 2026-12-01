@@ -18,15 +18,24 @@ the stored files. The kinds of check are kept in separate tables:
   conformance.csv         every complete run against the optimizer's rule
   baselines.csv           convergence oracle and variance comparator
   many_runs.csv           tests over groups of 5 to 30 pairs of runs
+  rates.csv               every rate of regression_runs.csv with its interval
+  symmetry_signals.csv    trajectory signals of the further symmetry operators
+  budgets.csv             verdicts at the checkpoint budgets of the runs
   sensitivity.csv         rates at the levels 0.01, 0.05 and 0.10
   areas.csv               area under the ROC curve per signal
+  ablation.csv            largest shortfall of each rule against the best signal
   confirmatory.csv        the confirmatory tests, with adjusted p-values
   hypotheses.csv          the verdict per hypothesis
+  descriptive.csv         descriptive comparisons: intervals, no verdicts
+
+A rate over starting points carries an exact interval; a rate or a
+difference that pools several verdicts per point carries a percentile
+interval from resampling the points. Intervals are at 95% and not adjusted.
 
 The roles file names the cells the confirmatory tests are computed from,
 for instance {"s1": {...cell...}, "s1_noisy": {...}, "s1_fixed": {...}}; a
 cell is given by block, subject, n_qubits, layers, mode, noise, budget,
-shots and settings. Without it the last two tables are not written.
+shots and settings. Without it the last three tables are not written.
 
 The tests are confirmatory only with --confirmatory: the stored files must
 then be exactly those of the given configuration, all of them usable, and
@@ -46,6 +55,7 @@ from .analysis import Cell, Store, rate
 from .start import plan_tasks, read_configuration, results_directory
 
 ROLES = ("s1", "s1_noisy", "s1_fixed", "s2", "s2_fixed", "s3", "s3_noisy")
+DESCRIPTIVE_ROLES = ("s2_noisy",)      # used by descriptive comparisons only
 CELL = ("block", "subject", "n_qubits", "layers", "mode", "noise", "budget", "shots", "settings")
 
 
@@ -63,6 +73,12 @@ def _groups(rows, *names):
 def _share(rows, key) -> dict:
     found = rate([dict(flagged=row[key[0]][key[1]] if isinstance(key, tuple) else row[key]) for row in rows])
     return found
+
+
+def _interval(found: dict, name: str = "rate") -> dict:
+    """Columns of the exact interval of a rate over starting points."""
+    low, high = inference.rate_interval(found["flagged"], found["decided"])
+    return {f"{name}_low": low, f"{name}_high": high}
 
 
 def _kinds(store: Store, cell: Cell) -> set:
@@ -88,7 +104,7 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
     tests are computed in the strict mode of `inference.confirmatory`."""
     out = collections.OrderedDict((name, []) for name in (
         "labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
-        "conformance", "baselines", "many_runs", "sensitivity", "areas"))
+        "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation"))
     out["labels"] = labels_table(store)
     for cell in store.cells():
         kinds, head = _kinds(store, cell), _cell(cell)
@@ -100,7 +116,7 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                 applies = any(row["distribution_applies"] for row in rows)
                 out["regression_fixed"].append(dict(head, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"],
                                                     points=len(rows), calibration_pairs=rows[0]["calibration_pairs"],
-                                                    energy_rate=energy["rate"],
+                                                    energy_rate=energy["rate"], **_interval(energy, "energy_rate"),
                                                     distribution_rate=distribution["rate"] if applies else "not applicable",
                                                     distribution_decided=distribution["decided"],
                                                     shots_per_verdict=max(row["shots"] for row in rows)))
@@ -110,13 +126,15 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                                      fault_free=rows[0]["fault_free"], points=len(rows),
                                                      relation_applies=applicable,
                                                      rate=found["rate"] if applicable else "not a relation in this mode",
+                                                     **_interval(found),
                                                      diagnostic_rate=rate(rows, "diagnostic")["rate"],
                                                      largest_limit_violation=max(row["limit_violation"] for row in rows),
                                                      shots_per_verdict=max(row["shots"] for row in rows)))
             for (run,), rows in _groups(analysis.known_zero_point(store, cell, alpha), "run").items():
                 found = rate(rows)
                 out["known_values"].append(dict(head, check="zero-point energy", design="fixed", run=run, operator=rows[0]["operator"],
-                                                expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"]))
+                                                expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"],
+                                                **_interval(found)))
             continue
         if any(identity.run.endswith("+R8") for identity in store.identities(cell, design="controlled")):
             for (run,), rows in _groups(analysis.run_relations(store, cell), "run").items():
@@ -151,42 +169,73 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                                measurement_witness_outside=sum(value == "outside" for value in witness),
                                                measurement_witness_inside=sum(value == "inside" for value in witness),
                                                share_outside=rate([dict(flagged=row["true_gap"] > analysis.correctness_tolerance(cell)) for row in rows])["rate"]))
+            for rule in analysis.RULES + analysis.FURTHER:
+                found = _share(rows, ("flags", rule))
+                out["rates"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"], rule=rule,
+                                         rate=found["rate"], flagged=found["flagged"], decided=found["decided"], **_interval(found)))
+            for name in rows[0]["secondary"]:
+                found = _share(rows, ("secondary", name))
+                out["symmetry_signals"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"],
+                                                    signal=name, rate=found["rate"], flagged=found["flagged"], decided=found["decided"],
+                                                    **_interval(found)))
+        at_budgets = analysis.budget_runs(store, cell, alpha, designs=designs)
+        if len({row["budget"] for row in at_budgets}) > 1:
+            width = analysis.correctness_tolerance(cell)
+            for (design, run, budget), rows in _groups(at_budgets, "design", "run", "budget").items():
+                out["budgets"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=rows[0]["valid"],
+                                           at_budget=budget, iterations_performed=max(row["performed"] for row in rows), points=len(rows),
+                                           **{rule: _share(rows, ("flags", rule))["rate"] for rule in inference.ENERGY_RULES},
+                                           **_interval(_share(rows, ("flags", "final")), "final"),
+                                           mean_true_gap=sum(row["true_gap"] for row in rows) / len(rows),
+                                           share_outside=rate([dict(flagged=row["true_gap"] > width) for row in rows])["rate"]))
+        for entry in inference.ablation_shortfalls(regression, designs):
+            out["ablation"].append(dict(head, **entry))
         for (design, run), rows in _groups(analysis.known_symmetry(store, cell, alpha, designs=designs), "design", "run").items():
             found = rate(rows)
             out["known_values"].append(dict(head, check="symmetry value", design=design, run=run, operator=rows[0]["operator"],
-                                            expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"]))
+                                            expected=rows[0]["expected"], points=len(rows), rate=found["rate"], undecided=found["undecided"],
+                                            **_interval(found)))
         for (design, run), rows in _groups(analysis.conformance_runs(store, cell, designs=designs), "design", "run").items():
             out["conformance"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], points=len(rows), rate=rate(rows)["rate"],
                                            parts=" ".join(sorted({part for row in rows for part, hit in row["parts"].items() if hit}))))
-        for design in designs:
-            for (kept, run), rows in _groups(analysis.baseline_runs(store, cell, designs=(design,)), "design", "run").items():
-                out["baselines"].append(dict(head, design=kept, run=run, operator=rows[0]["operator"], points=len(rows),
-                                             convergence_oracle=rate(rows, "convergence")["rate"], variance_three_sigma=rate(rows, "variance")["rate"],
-                                             share_outside=rate(rows, "outside")["rate"]))
-                if kept != records.SOURCE and (rows[0]["operator"] in analysis.MANY_RUNS or run == "R0"):
-                    many = analysis.multi_run(store, cell, run, design)
-                    for size, shares in many["sizes"].items():
-                        out["many_runs"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=run == "R0",
-                                                     pairs_available=many["pairs"], pairs_per_group=size,
-                                                     runs_per_verdict=shares["runs_per_verdict"], wilcoxon_share=shares["wilcoxon"],
-                                                     t_with_effect_share=shares["t_with_effect"]))
-        for entry in inference.sensitivity(store, cell, designs=designs):
+        # one call for all designs: the source runs are shared between the designs and are reported once
+        for (design, run), rows in _groups(analysis.baseline_runs(store, cell, designs=designs), "design", "run").items():
+            out["baselines"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], points=len(rows),
+                                         convergence_oracle=rate(rows, "convergence")["rate"], variance_three_sigma=rate(rows, "variance")["rate"],
+                                         share_outside=rate(rows, "outside")["rate"]))
+            if design != records.SOURCE and (rows[0]["operator"] in analysis.MANY_RUNS or run == "R0"):
+                many = analysis.multi_run(store, cell, run, design)
+                for size, shares in many["sizes"].items():
+                    out["many_runs"].append(dict(head, design=design, run=run, operator=rows[0]["operator"], valid=run == "R0",
+                                                 pairs_available=many["pairs"], pairs_per_group=size,
+                                                 runs_per_verdict=shares["runs_per_verdict"], wilcoxon_share=shares["wilcoxon"],
+                                                 t_with_effect_share=shares["t_with_effect"]))
+        for entry in inference.sensitivity(store, cell, designs=designs, resamples=resamples):
             out["sensitivity"].append(dict(head, alpha=entry["alpha"], design=entry["design"], rule=entry["rule"],
-                                           fault_rate=entry["faults"]["rate"], fault_verdicts=entry["faults"]["decided"],
-                                           valid_rate=entry["valid"]["rate"], valid_verdicts=entry["valid"]["decided"]))
-        for entry in inference.areas(regression, designs):
-            out["areas"].append(dict(head, **entry))
+                                           fault_rate=entry["faults"]["rate"], fault_rate_low=entry["faults"]["interval"][0],
+                                           fault_rate_high=entry["faults"]["interval"][1], fault_degenerate=entry["faults"]["degenerate"],
+                                           fault_verdicts=entry["faults"]["decided"],
+                                           valid_rate=entry["valid"]["rate"], valid_rate_low=entry["valid"]["interval"][0],
+                                           valid_rate_high=entry["valid"]["interval"][1], valid_degenerate=entry["valid"]["degenerate"],
+                                           valid_verdicts=entry["valid"]["decided"]))
+        for entry in inference.areas(regression, designs, resamples=resamples):
+            low, high = entry.pop("interval")
+            out["areas"].append(dict(head, **entry, area_low=low, area_high=high))
     if roles is not None:
-        unknown = sorted(set(roles) - set(ROLES))
+        unknown = sorted(set(roles) - set(ROLES + DESCRIPTIVE_ROLES))
         if unknown:
-            raise ValueError(f"unknown roles {unknown}; the roles are {', '.join(ROLES)}")
-        rows = {}
+            raise ValueError(f"unknown roles {unknown}; the roles are {', '.join(ROLES + DESCRIPTIVE_ROLES)}")
+        rows, known, budgets = {}, {}, {}
         for role, cell in roles.items():
             cell = cell if isinstance(cell, Cell) else Cell(campaign=store.campaign, **cell)
             if cell not in store.cells():
                 raise ValueError(f"the cell given for {role} has no stored files")
             rows[role] = analysis.regression_fixed(store, cell, alpha) if role.endswith("_fixed") else analysis.regression_runs(store, cell, alpha)
-        family = inference.confirmatory(resamples=resamples, strict=confirmatory, **rows)
+            if role in ("s1_noisy", "s3_noisy"):
+                known[role] = analysis.known_symmetry(store, cell, alpha)
+            if role in ("s1", "s2"):
+                budgets[role] = analysis.budget_runs(store, cell, alpha)
+        family = inference.confirmatory(resamples=resamples, strict=confirmatory, **{role: rows[role] for role in rows if role in ROLES})
         status = "confirmatory" if family["confirmatory"] else "rehearsal: not a confirmatory analysis"
         out["confirmatory"] = [dict(status=status, test=name, hypothesis=test["hypothesis"], subject=test["subject"], kind=test["kind"],
                                     available=test["available"], reason=test.get("reason", ""), points=test.get("points"),
@@ -200,6 +249,13 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                   supported=entry["supported"], things_missing=len(family["problems"]),
                                   family=family["family"], planned=family["planned"], level=family["level"],
                                   resamples=family["resamples"], seed=family["seed"]) for name, entry in family["hypotheses"].items()]
+        out["descriptive"] = [dict(status="descriptive: no verdict", comparison=entry["name"], of=entry["hypothesis"], subject=entry["subject"],
+                                   available=entry["available"], reason=entry["reason"], points=entry.get("points"),
+                                   points_left_out=entry.get("points_left_out"), estimate=entry.get("estimate"),
+                                   interval_low=entry.get("interval", (None, None))[0], interval_high=entry.get("interval", (None, None))[1],
+                                   degenerate=entry.get("degenerate"), best_competitor=entry.get("best"),
+                                   share_at_or_below_minus_margin=entry.get("share_at_or_below_margin"), statement=entry["statement"])
+                              for entry in inference.descriptive(known=known, budgets=budgets, resamples=resamples, **rows)]
     return out
 
 

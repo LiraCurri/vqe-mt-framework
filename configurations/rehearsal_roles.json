@@ -31,5 +31,60 @@
   "budget": 0,
   "shots": 2048,
   "settings": "primary"
+ },
+ "s2": {
+  "block": "1b",
+  "subject": "h2",
+  "n_qubits": 4,
+  "layers": 1,
+  "mode": "shots",
+  "noise": "",
+  "budget": 20,
+  "shots": 2048,
+  "settings": "primary"
+ },
+ "s2_fixed": {
+  "block": "1a",
+  "subject": "h2",
+  "n_qubits": 4,
+  "layers": 1,
+  "mode": "shots",
+  "noise": "",
+  "budget": 0,
+  "shots": 2048,
+  "settings": "primary"
+ },
+ "s3": {
+  "block": "1b",
+  "subject": "xxz",
+  "n_qubits": 6,
+  "layers": 2,
+  "mode": "shots",
+  "noise": "",
+  "budget": 20,
+  "shots": 2048,
+  "settings": "primary"
+ },
+ "s3_noisy": {
+  "block": "1b",
+  "subject": "xxz",
+  "n_qubits": 6,
+  "layers": 2,
+  "mode": "noisy",
+  "noise": "N1",
+  "budget": 20,
+  "shots": 2048,
+  "settings": "primary"
+ },
+ "s2_noisy": {
+  "block": "1b",
+  "subject": "h2",
+  "n_qubits": 4,
+  "layers": 1,
+  "mode": "noisy",
+  "noise": "N1",
+  "budget": 20,
+  "shots": 2048,
+  "settings": "primary"
  }
 }

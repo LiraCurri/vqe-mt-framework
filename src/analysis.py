@@ -156,9 +156,20 @@ def pair_scores(source, follow, length=None) -> dict:
         whole = signals.setup(a, b, 0, whole=True)["d1"]
     except ValueError:                           # the two runs calibrated at different points
         whole = None
-    return dict(final=signals.final(a, b, 0), trajectory=energy["d1"], symmetry=symmetry["d1"],
-                setup=signals.setup(a, b, 0)["d2"], setup76=whole,
-                trajectory_d2=energy["d2"], symmetry_d2=symmetry["d2"], length=energy["length"])
+    scores = dict(final=signals.final(a, b, 0), trajectory=energy["d1"], symmetry=symmetry["d1"],
+                  setup=signals.setup(a, b, 0)["d2"], setup76=whole,
+                  trajectory_d2=energy["d2"], symmetry_d2=symmetry["d2"], length=energy["length"])
+    for column, name in secondary(source):
+        scores[f"symmetry[{name}]"] = signals.trajectory(a, b, column, length)["d1"]
+    return scores
+
+
+def secondary(record) -> list[tuple[int, str]]:
+    """Column and name of each symmetry operator a subject reports beside
+    its primary one (S3: the squared magnetization; S2: the squared particle
+    number and the two spin parities). Their trajectory signals are reported
+    beside the rules and are part of none."""
+    return [(column, name) for column, name in enumerate(record.operators) if column >= 2]
 
 
 def run_shots(record) -> int:
@@ -182,6 +193,22 @@ class Calibration:
             self.cache[key] = [pair_scores(source, rerun, key[1])[signal] for source, rerun in self.pairs]
         return self.cache[key]
 
+    def checkpoint_cut(self, budget: int, alpha: float):
+        """Threshold of the final signal at a checkpoint budget, from the
+        same checkpoint of the calibration pairs; None when a pair lacks it
+        or the pairs are too few for this alpha."""
+        key = ("checkpoint", budget)
+        if key not in self.cache:
+            found = [checkpoint_scores(source, rerun, budget) for source, rerun in self.pairs]
+            self.cache[key] = [None if scores is None else scores["final"] for scores in found]
+        scores = self.cache[key]
+        if any(score is None for score in scores):
+            return None
+        try:
+            return signals.threshold(scores, alpha)
+        except ValueError:
+            return None
+
     def cut(self, signal: str, alpha: float, length=None):
         """The conformal threshold, or None when the calibration scores are
         too few for this alpha (the verdict is then not available)."""
@@ -192,6 +219,14 @@ class Calibration:
             return signals.threshold(scores, alpha)
         except ValueError:
             return None
+
+
+def _calibration(store: Store, cell: Cell, design: str) -> Calibration:
+    """The calibration of a cell and design, formed once per store."""
+    kept = store.__dict__.setdefault("calibrations", {})
+    if (cell, design) not in kept:
+        kept[(cell, design)] = calibration(store, cell, design)
+    return kept[(cell, design)]
 
 
 def calibration(store: Store, cell: Cell, design: str) -> Calibration:
@@ -227,7 +262,7 @@ def regression_runs(store: Store, cell: Cell, alpha: float = ALPHA, set_name: st
         raise ValueError("without sampling there is no threshold; see `exact_runs`")
     rows = []
     for design in designs:
-        cal = calibration(store, cell, design)
+        cal = _calibration(store, cell, design)
         for identity in sorted(store.identities(cell, set_name, design), key=lambda i: (i.point, i.run)):
             source, follow = store.get(cell.identity(set_name, identity.point, records.SOURCE, records.SOURCE)), store.get(identity)
             scores = pair_scores(source, follow)
@@ -236,11 +271,61 @@ def regression_runs(store: Store, cell: Cell, alpha: float = ALPHA, set_name: st
             half = {s: _decide(scores[s], cal.cut(s, alpha / 2, length)) for s in SIGNALS}
             flags = dict(full, combined_time=_either(half["final"], half["trajectory"]),
                          combined_observable=_either(half["trajectory"], half["symmetry"]))
+            beside = {name: _decide(scores[f"symmetry[{name}]"], cal.cut(f"symmetry[{name}]", alpha, length))
+                      for _, name in secondary(follow)}
             rows.append(dict(point=identity.point, design=design, run=identity.run, valid=identity.run in VALID,
                              operator=follow.program["operator"], calibration_pairs=len(cal.pairs), scores=scores, flags=flags,
-                             shots=run_shots(source) + run_shots(follow), evaluations=len(source.values) + len(follow.values),
+                             secondary=beside, shots=run_shots(source) + run_shots(follow), evaluations=len(source.values) + len(follow.values),
                              true_gap=float(follow.true_values[0] - follow.ground_energy),
                              labels=labels_of(store, cell, set_name, identity.point, identity.run)))
+    return rows
+
+
+# ================================================================ regression: complete runs at smaller budgets
+def checkpoint_scores(source, follow, budget: int) -> dict | None:
+    """Scores of a pair of runs as they stood at a checkpoint budget: the
+    final signal on the values each program reported at the point its own
+    return rule gave there, and the energy trajectory over the iterations
+    both had performed by then (None if one had performed none). None when
+    a run has no checkpoint at this budget."""
+    at = []
+    for record in (source, follow):
+        found = np.nonzero(np.asarray(record.checkpoint_budget_requested) == budget)[0]
+        if len(found) == 0:
+            return None
+        at.append(int(found[0]))
+    length = int(min(source.checkpoint_budget_performed[at[0]], follow.checkpoint_budget_performed[at[1]]))
+    trace = signals.trajectory(as_run(source), as_run(follow), 0, length)["d1"] if length >= 1 else None
+    return dict(final=float(abs(source.checkpoint_values[at[0], 0] - follow.checkpoint_values[at[1], 0])), trajectory=trace,
+                length=length, performed=int(follow.checkpoint_budget_performed[at[1]]),
+                true_gap=float(follow.checkpoint_true[at[1], 0] - follow.ground_energy))
+
+
+def budget_runs(store: Store, cell: Cell, alpha: float = ALPHA, set_name: str = "evaluation", designs=DESIGNS) -> list[dict]:
+    """One row per starting point, design, follow-up and budget: the budget
+    of the cell and every checkpoint budget below it that the source run of
+    the point recorded. Verdicts of the final signal, the energy trajectory
+    and Combined (time), each with the threshold of the calibration pairs at
+    the same budget. No run is executed: a checkpoint was taken inside its
+    run. `true_gap` and `labels` are ground truth."""
+    rows = []
+    for whole in regression_runs(store, cell, alpha, set_name, designs):
+        point, design, run = whole["point"], whole["design"], whole["run"]
+        common = dict(point=point, design=design, run=run, operator=whole["operator"], valid=whole["valid"], labels=whole["labels"])
+        source, follow = store.get(cell.identity(set_name, point, records.SOURCE, records.SOURCE)), store.get(cell.identity(set_name, point, design, run))
+        cal = _calibration(store, cell, design)
+        for budget in (int(b) for b in source.checkpoint_budget_requested):
+            scores = checkpoint_scores(source, follow, budget)
+            if scores is None:
+                continue
+            full = dict(final=_decide(scores["final"], cal.checkpoint_cut(budget, alpha)),
+                        trajectory=_decide(scores["trajectory"], cal.cut("trajectory", alpha, scores["length"]) if scores["length"] >= 1 else None))
+            half = dict(final=_decide(scores["final"], cal.checkpoint_cut(budget, alpha / 2)),
+                        trajectory=_decide(scores["trajectory"], cal.cut("trajectory", alpha / 2, scores["length"]) if scores["length"] >= 1 else None))
+            rows.append(dict(common, budget=budget, performed=scores["performed"], checkpoint=True, true_gap=scores["true_gap"],
+                             flags=dict(full, combined_time=_either(half["final"], half["trajectory"]))))
+        rows.append(dict(common, budget=cell.budget, performed=int(follow.budget_performed), checkpoint=False, true_gap=whole["true_gap"],
+                         flags={rule: whole["flags"][rule] for rule in ("final", "trajectory", "combined_time")}))
     return rows
 
 

@@ -7,14 +7,14 @@ import pytest
 
 import analysis_campaign as ac
 from src import analysis as an
-from src import report
+from src import inference, report
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 RUNS = an.Cell(ac.NAME, "1b", "ising", 4, 1, "shots", "", ac.BUDGET, ac.SHOTS)
 ROLES = dict(s1=RUNS, s1_noisy=dataclasses.replace(RUNS, mode="noisy", noise="N1"),
              s1_fixed=an.Cell(ac.NAME, "4b", "ising", 4, 1, "shots", "", 0, ac.SHOTS))
 NAMES = {"labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
-         "conformance", "baselines", "many_runs", "sensitivity", "areas"}
+         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation"}
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +27,7 @@ def pick(rows, **wanted):
 
 
 def test_every_kind_of_check_has_its_own_table_with_rows(tables):
-    assert set(tables) == NAMES | {"confirmatory", "hypotheses"} and all(len(rows) > 0 for rows in tables.values())
+    assert set(tables) == NAMES | {"confirmatory", "hypotheses", "descriptive"} and all(len(rows) > 0 for rows in tables.values())
     assert len(tables["confirmatory"]) == 16 and len(tables["hypotheses"]) == 8
 
 
@@ -63,7 +63,7 @@ def test_tables_are_written_as_files_and_an_empty_table_still_has_its_file(table
     assert {path.stem for path in written} == set(tables) | {"nothing"}
     with open(tmp_path / "tables" / "regression_runs.csv", newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    assert len(rows) == len(tables["regression_runs"]) and rows[0]["subject"] == "ising" and "final" in rows[0]
+    assert len(rows) == len(tables["regression_runs"]) and rows[0]["subject"] == tables["regression_runs"][0]["subject"] and "final" in rows[0]
     assert (tmp_path / "tables" / "nothing.csv").read_text(encoding="utf-8").strip() == ""
 
 
@@ -80,7 +80,7 @@ def test_the_command_writes_the_tables_and_refuses_what_it_should(analysed, tmp_
     with pytest.raises(ValueError, match="unknown roles"):
         report.tables(an.Store(analysed, ac.NAME), roles=dict(s9=RUNS))
     with pytest.raises(ValueError, match="no stored files"):
-        report.tables(an.Store(analysed, ac.NAME), roles=dict(s2=dataclasses.replace(RUNS, subject="h2")))
+        report.tables(an.Store(analysed, ac.NAME), roles=dict(s3=dataclasses.replace(RUNS, subject="xxz", n_qubits=6)))
 
 
 def test_stored_files_are_compared_with_the_configuration(tmp_path, monkeypatch):
@@ -115,3 +115,84 @@ def test_stored_files_are_compared_with_the_configuration(tmp_path, monkeypatch)
     path.write_text(json.dumps(configuration), encoding="utf-8")
     with pytest.raises(ValueError, match="not of 'small'"):
         report.complete_campaign(an.Store(results, "small"), path, results)
+
+
+def test_rates_carry_exact_intervals_and_agree_with_the_wide_table(tables):
+    wide = {(row["mode"], row["subject"], row["design"], row["run"]): row for row in tables["regression_runs"]}
+    assert len(tables["rates"]) == len(wide) * len(an.RULES + an.FURTHER)
+    for row in tables["rates"]:
+        assert row["rate"] == wide[(row["mode"], row["subject"], row["design"], row["run"])][row["rule"]]
+        if row["decided"]:
+            assert (row["rate_low"], row["rate_high"]) == inference.rate_interval(row["flagged"], row["decided"])
+            assert row["rate_low"] <= row["rate"] <= row["rate_high"] and row["rate"] == row["flagged"] / row["decided"]
+    a1 = pick(tables["rates"], mode="shots", subject="ising", design="independent", run="A1", rule="final")[0]
+    assert a1["flagged"] == a1["decided"] == ac.EVALUATION and a1["rate_high"] == 1.0 and 0.5 < a1["rate_low"] < 0.61
+    assert all("rate_low" in row for name in ("known_values", "metamorphic_fixed") for row in tables[name])
+    assert all(row["energy_rate"] is None or row["energy_rate_low"] <= row["energy_rate"] <= row["energy_rate_high"] for row in tables["regression_fixed"])
+
+
+def test_further_symmetry_signals_and_budgets_have_their_own_tables(tables):
+    signals = tables["symmetry_signals"]
+    assert {row["subject"] for row in signals} == {"h2"} and {row["signal"] for row in signals} == {"number_squared", "spin_parity_02", "spin_parity_13"}
+    assert len(signals) == 3 * len(pick(tables["regression_runs"], subject="h2"))
+    assert not {"number_squared", "spin_parity_02"} & set(tables["regression_runs"][0]), "they are part of no rule and of no other table"
+    budgets = tables["budgets"]
+    assert {row["at_budget"] for row in budgets} == {ac.CHECKPOINT, ac.BUDGET} and "exact" not in {row["mode"] for row in budgets}
+    early = pick(budgets, mode="shots", subject="ising", design="independent", run="A1", at_budget=ac.CHECKPOINT)[0]
+    late = pick(budgets, mode="shots", subject="ising", design="independent", run="A1", at_budget=ac.BUDGET)[0]
+    assert early["final"] == late["final"] == 1.0 and early["iterations_performed"] == ac.CHECKPOINT and early["points"] == ac.EVALUATION
+    assert late["final"] == pick(tables["regression_runs"], mode="shots", subject="ising", design="independent", run="A1")[0]["final"]
+    assert pick(budgets, mode="shots", subject="ising", design="independent", run="O4", at_budget=ac.CHECKPOINT)[0]["iterations_performed"] == ac.CHECKPOINT // 2
+    assert early["share_outside"] == 1.0 and early["mean_true_gap"] > 0
+
+
+def test_pooled_rates_and_areas_carry_intervals_from_resampled_points(tables):
+    for row in tables["areas"]:
+        assert row["area_low"] <= row["area"] <= row["area_high"] and row["points"] >= 4
+    for row in tables["sensitivity"]:
+        if row["fault_rate"] is not None:
+            assert row["fault_rate_low"] <= row["fault_rate"] <= row["fault_rate_high"]
+            assert row["valid_rate_low"] <= row["valid_rate"] <= row["valid_rate_high"]
+    assert {row["rule"] for row in tables["ablation"]} == set(an.RULES) and all(0.0 <= row["largest_shortfall"] <= 1.0 for row in tables["ablation"])
+
+
+def test_descriptive_comparisons_are_marked_and_have_no_verdict(analysed, tables):
+    rows = tables["descriptive"]
+    assert {row["status"] for row in rows} == {"descriptive: no verdict"} and not {"p", "adjusted_p", "rejected"} & set(rows[0])
+    by_name = {row["comparison"]: row for row in rows}
+    assert by_name["H6 S1 (independent, outside)"]["available"] and by_name["H6 S1 (independent, outside)"]["estimate"] == 0.0, "A1 is flagged at both budgets"
+    assert by_name["H4b S2 (optimizer-shared)"]["reason"] == "no complete runs for the role s2"
+    assert by_name["H9 S1 (independent)"]["available"] and by_name["H1 S1 against the best two-run rule"]["available"]
+    assert by_name["H1 S1 against the best two-run rule"]["best_competitor"]
+    second = an.Cell(ac.NAME, "1b", "h2", 4, 1, "shots", "", ac.BUDGET, ac.SHOTS)
+    more = report.tables(an.Store(analysed, ac.NAME), roles=dict(ROLES, s2=second, s2_noisy=ROLES["s1_noisy"]), resamples=300)
+    found = {row["comparison"]: row for row in more["descriptive"]}
+    assert found["H4b S2 (optimizer-shared)"]["available"] and found["H4b S2 (optimizer-shared)"]["points"] == 4
+    assert -1.0 <= found["H4b S2 (optimizer-shared)"]["interval_low"] <= found["H4b S2 (optimizer-shared)"]["estimate"] <= found["H4b S2 (optimizer-shared)"]["interval_high"] <= 1.0
+    assert found["H8 (transfer) S2 under noise"]["available"], "a role used by descriptive comparisons only is accepted"
+    assert [row["test"] for row in more["confirmatory"]] == [row["test"] for row in tables["confirmatory"]] and len(more["hypotheses"]) == 8
+
+
+def test_runs_shared_between_the_designs_are_reported_once(tables):
+    keys = [tuple(row[name] for name in report.CELL) + (row["design"], row["run"]) for row in tables["baselines"]]
+    assert len(keys) == len(set(keys)), "one row per cell, design and run"
+    sources = pick(tables["baselines"], mode="shots", subject="ising", design="source")
+    assert len(sources) == 1 and sources[0]["run"] == "source" and sources[0]["points"] == ac.EVALUATION
+    for name in ("regression_runs", "conformance", "rates", "budgets", "many_runs", "symmetry_signals"):
+        extra = tuple(column for column in ("rule", "at_budget", "pairs_per_group", "signal") if column in tables[name][0])
+        keys = [tuple(row[column] for column in report.CELL + ("design", "run") + extra) for row in tables[name]]
+        assert len(keys) == len(set(keys)), name
+
+
+def test_an_interval_without_width_is_marked_in_the_sensitivity_table(tables):
+    marked = 0
+    for row in tables["sensitivity"]:
+        for side in ("fault", "valid"):
+            if row[f"{side}_rate"] is None:
+                assert row[f"{side}_degenerate"] is None
+            elif row[f"{side}_degenerate"]:
+                marked += 1
+                assert row[f"{side}_rate_low"] == row[f"{side}_rate"] == row[f"{side}_rate_high"]
+            else:
+                assert row[f"{side}_rate_low"] < row[f"{side}_rate_high"]
+    assert marked > 0, "the valid pairs of the test campaign are flagged at no point by some rule"

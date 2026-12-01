@@ -347,7 +347,7 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "checkpoints": [
     10
@@ -406,6 +406,26 @@
     {
      "label": "O8",
      "operator": "O8"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
     }
    ]
   },
@@ -514,7 +534,7 @@
    "budget": 20,
    "points": {
     "first": 0,
-    "count": 2
+    "count": 6
    },
    "checkpoints": [
     10
@@ -538,6 +558,18 @@
     {
      "label": "O1",
      "operator": "O1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
     }
    ]
   },
@@ -1817,6 +1849,316 @@
     {
      "label": "M6",
      "operator": "M6"
+    }
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 40
+   },
+   "checkpoints": [
+    10
+   ],
+   "set": "calibration"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 6
+   },
+   "checkpoints": [
+    10
+   ],
+   "noise": "N1",
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    }
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 40
+   },
+   "checkpoints": [
+    10
+   ],
+   "noise": "N1",
+   "set": "calibration"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 40
+   },
+   "checkpoints": [
+    10
+   ],
+   "set": "calibration"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 6
+   },
+   "checkpoints": [
+    10
+   ],
+   "noise": "N1",
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    }
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 20,
+   "points": {
+    "first": 0,
+    "count": 40
+   },
+   "checkpoints": [
+    10
+   ],
+   "noise": "N1",
+   "set": "calibration"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "mode": "shots",
+   "shots": 2048,
+   "points": {
+    "first": 0,
+    "count": 40
+   },
+   "set": "calibration"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "mode": "shots",
+   "shots": 2048,
+   "points": {
+    "first": 0,
+    "count": 6
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ]
+  },
+  {
+   "plan": "characterizations",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 1,
+   "points": {
+    "first": 0,
+    "count": 6
+   },
+   "starts": 1,
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3"
+    },
+    {
+     "label": "M6",
+     "operator": "M6"
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    }
+   ]
+  },
+  {
+   "plan": "characterizations",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "points": {
+    "first": 0,
+    "count": 6
+   },
+   "starts": 1,
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
     }
    ]
   }

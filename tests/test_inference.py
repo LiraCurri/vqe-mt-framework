@@ -244,3 +244,179 @@ def test_sensitivity_and_areas(analysed):
         assert at[(0.05, design, "final")]["faults"]["decided"] == ac.EVALUATION * 6, "O8 and the valid follow-ups are not among the faults"
     regions = inf.areas(an.regression_runs(store, RUNS))
     assert len(regions) == 6 and all(0.5 < r["area"] <= 1.0 for r in regions if r["signal"] == "final")
+
+
+# ---------------------------------------------------------------- intervals of descriptive quantities
+def test_exact_interval_of_a_rate_over_starting_points():
+    assert inf.rate_interval(0, 10) == pytest.approx((0.0, 0.308497), abs=1e-5)
+    assert inf.rate_interval(10, 10) == pytest.approx((0.691503, 1.0), abs=1e-5)
+    assert inf.rate_interval(5, 10) == pytest.approx((0.187086, 0.812914), abs=1e-5)
+    assert inf.rate_interval(0, 0) == (None, None)
+    low, high = inf.rate_interval(30, 200)
+    assert low < 0.15 < high and high - low < 0.11
+    wide, narrow = inf.rate_interval(3, 10, 0.99), inf.rate_interval(3, 10, 0.90)
+    assert wide[0] < narrow[0] and wide[1] > narrow[1]
+    with pytest.raises(ValueError):
+        inf.rate_interval(3, 2)
+
+
+def test_the_exact_interval_covers_the_true_rate_at_least_as_often_as_it_says():
+    rng = np.random.default_rng(3)
+    for true, n in ((0.02, 20), (0.5, 12), (0.9, 40)):
+        hits = [low <= true <= high for low, high in (inf.rate_interval(int(k), n) for k in rng.binomial(n, true, size=2000))]
+        assert np.mean(hits) >= 0.95
+
+
+def test_interval_of_a_difference_without_a_verdict():
+    d = [0.5, 0.0, 0.25, 0.0, 0.25, 0.5, 0.0, 0.25]
+    found = inf.bootstrap_interval(d, 5, 2000)
+    assert found == inf.bootstrap_interval(d, 5, 2000) and set(found) == {"estimate", "points", "interval", "degenerate"}, "no p-value"
+    assert found["estimate"] == pytest.approx(np.mean(d)) and found["interval"][0] < found["estimate"] < found["interval"][1]
+    assert inf.bootstrap_interval([0.25] * 6, 5, 200) == dict(estimate=0.25, points=6, interval=(0.25, 0.25), degenerate=True)
+    with pytest.raises(ValueError):
+        inf.bootstrap_interval([], 5)
+
+
+def test_a_pooled_rate_keeps_the_verdicts_of_a_point_together():
+    counts = [(4, 4), (0, 4), (4, 4), (0, 4), (2, 4), (0, 0)]
+    found = inf.pooled_rate_interval(counts, 1, 4000)
+    assert found["estimate"] == pytest.approx(10 / 20) and found["points"] == 5, "a point without a verdict is not a point"
+    spread = inf.pooled_rate_interval([(1, 1)] * 10 + [(0, 1)] * 10, 1, 4000)       # the same 20 verdicts, one per point
+    assert found["interval"][1] - found["interval"][0] > spread["interval"][1] - spread["interval"][0], "clusters widen the interval"
+    assert inf.pooled_rate_interval([(1, 2), (2, 4)], 1, 100)["degenerate"] is True
+    assert inf.pooled_rate_interval([], 1, 100)["estimate"] is None
+
+
+def test_interval_of_the_area_under_the_roc_curve():
+    rng = np.random.default_rng(8)
+    faults = {point: list(rng.normal(1.0, 1.0, size=3)) for point in range(12)}
+    valid = {point: list(rng.normal(0.0, 1.0, size=2)) for point in range(12)}
+    found = inf.area_interval(faults, valid, 4, 2000)
+    everything_f, everything_v = [v for p in faults.values() for v in p], [v for p in valid.values() for v in p]
+    assert found["area"] == pytest.approx(inf.roc_area(everything_f, everything_v)) and found["points"] == 12
+    assert found["interval"][0] < found["area"] < found["interval"][1] and not found["degenerate"]
+    assert found == inf.area_interval(faults, valid, 4, 2000)
+    apart = inf.area_interval({0: [2.0], 1: [3.0]}, {0: [0.0], 1: [1.0]}, 4, 200)
+    assert apart["area"] == 1.0 and apart["interval"] == (1.0, 1.0) and apart["degenerate"]
+    only_complete = inf.area_interval(dict(faults, extra=[5.0]), valid, 4, 2000)
+    assert only_complete["points"] == 12 and only_complete["area"] == found["area"], "a point without a valid pair is not resampled"
+    with pytest.raises(ValueError):
+        inf.area_interval({0: [1.0]}, {1: [0.0]}, 4, 100)
+
+
+def test_the_resampled_area_is_the_area_of_the_resampled_points():
+    """The interval comes from a table of comparisons between points; one
+    resample is recomputed directly from the scores."""
+    rng = np.random.default_rng(2)
+    faults = {point: list(rng.normal(0.5, 1.0, size=2)) for point in range(5)}
+    valid = {point: list(rng.normal(0.0, 1.0, size=2)) for point in range(5)}
+    index = np.random.default_rng(9).integers(0, 5, size=(1, 5))[0]
+    direct = inf.roc_area([v for i in index for v in faults[i]], [v for i in index for v in valid[i]])
+    wins = np.array([[sum((f > v) + 0.5 * (f == v) for f in faults[a] for v in valid[b]) for b in range(5)] for a in range(5)])
+    times = np.bincount(index, minlength=5)
+    assert direct == pytest.approx(times @ wins @ times / (4 * times.sum() ** 2))
+    one = inf.area_interval(faults, valid, 9, 1)
+    assert one["interval"][0] == pytest.approx(direct) and one["interval"][1] == pytest.approx(direct)
+
+
+def test_a_rate_against_the_best_of_several_has_the_best_chosen_in_every_resample():
+    rng = np.random.default_rng(6)
+    first = rng.random(30)
+    others = np.column_stack([rng.random(30), rng.random(30)])
+    found = inf.against_best(first, others, 3, 4000, margin=0.10)
+    assert found["estimate"] == pytest.approx(first.mean() - others.mean(axis=0).max()) and found["best"] == int(np.argmax(others.mean(axis=0)))
+    singles = [inf.against_best(first, others[:, [k]], 3, 4000, margin=0.10) for k in range(2)]
+    assert found["interval"][0] <= min(single["interval"][0] for single in singles) + 1e-12, "never above the comparison with one competitor"
+    assert found["share_at_or_below_margin"] >= max(single["share_at_or_below_margin"] for single in singles)
+    paired = inf.bootstrap_test(first - others[:, 0], "non-inferiority", 3, resamples=4000)
+    assert singles[0]["estimate"] == pytest.approx(paired["estimate"]) and singles[0]["share_at_or_below_margin"] == pytest.approx(paired["p"], abs=0.02)
+    same = inf.against_best([0.5] * 4, [[0.25, 0.5]] * 4, 3, 100, margin=0.10)
+    assert same["degenerate"] and same["estimate"] == 0.0 and same["share_at_or_below_margin"] is None
+    with pytest.raises(ValueError):
+        inf.against_best([0.5, 0.5], [[0.1]], 3, 100)
+
+
+# ---------------------------------------------------------------- descriptive analyses
+def chosen(point, design, run, operator, labels=None, **flags):
+    return dict(point=point, design=design, run=run, operator=operator, valid=operator == "", labels=labels, shots=1000,
+                flags={rule: flags.get(rule, False) for rule in an.RULES})
+
+
+def small_cell(points=4):
+    """A cell in which every verdict is chosen: A8 is flagged by the final
+    signal at the points where it is labelled outside, M3 by the trajectory
+    only, I1 by nothing, and the valid pair never."""
+    rows = []
+    for point in range(points):
+        for design in an.DESIGNS:
+            rows += [chosen(point, design, "A8", "A8", dict(function_changed=True, region="outside" if point < 2 else "unresolved", proven_parity=1.0), final=point < 2),
+                     chosen(point, design, "M3", "M3", trajectory=True),
+                     chosen(point, design, "I1", "I1", dict(function_changed=True, region="outside", proven_parity=0.0)),
+                     chosen(point, design, "O1", "O1", combined_time=design == "optimizer-shared"),
+                     chosen(point, design, "R0", "")]
+    return rows
+
+
+def by_name(entries):
+    assert len({entry["name"] for entry in entries}) == len(entries), "every comparison has its own name"
+    return {entry["name"]: entry for entry in entries}
+
+
+def test_descriptive_comparisons_say_what_the_verdicts_said():
+    known = [dict(point=point, design=design, run=run, flagged=(run == "I1") if point else None)
+             for point in range(4) for design in an.DESIGNS for run in ("A8", "M3", "I1", "O1", "R0")]
+    budgets = [dict(point=point, design=design, run=run, budget=budget, labels=dict(region=region), flags=dict(final=flag))
+               for point in range(4) for design in an.DESIGNS
+               for run, region, at_small, at_large in (("A4", "inside", True, False), ("A1", "outside", True, True), ("M3", None, True, False))
+               for budget, flag in ((10, at_small), (20, at_large), (40, at_large))]
+    found = by_name(inf.descriptive(s1=small_cell(), s1_noisy=small_cell(), known=dict(s1_noisy=known), budgets=dict(s1=budgets), resamples=300))
+    h12 = found["H12 S1 (independent)"]
+    assert h12["available"] and h12["estimate"] == 1.0 and h12["points"] == 4 and h12["degenerate"]
+    h11 = found["H11 S1 (independent, final)"]
+    assert h11["estimate"] == 1.0 and h11["points"] == 2 and h11["points_left_out"] == 2, "A8 counts only where it is proven outside"
+    assert found["H11 S1 (independent, trajectory)"]["estimate"] == 0.0
+    h9 = found["H9 S1 (independent)"]
+    assert h9["estimate"] == 1.0 and h9["points"] == 3 and h9["points_left_out"] == 1, "I1 alone has another proven value; one point has no known-value verdict"
+    assert found["H5 S1 O1"]["estimate"] == 1.0 and "H5 S1 O2" not in found, "an operator that is not in the cell is not listed"
+    inside, outside = found["H6 S1 (independent, inside)"], found["H6 S1 (independent, outside)"]
+    assert inside["estimate"] == -1.0 and outside["estimate"] == 0.0 and "(40 minus 10 iterations)" in inside["statement"]
+    assert found["H4a S1 (independent)"]["estimate"] == 0.0 and found["H4a S1 (independent)"]["points"] == 4
+    assert found["H2 S1 under noise"]["available"] and found["Ablation S1 (independent)"]["available"]
+    for entry in found.values():
+        assert not {"p", "adjusted_p", "rejected", "supported"} & set(entry), "a descriptive comparison has no p-value and no verdict"
+        assert entry["available"] or entry["reason"]
+
+
+def test_descriptive_comparisons_without_their_records_are_listed_with_the_reason():
+    found = by_name(inf.descriptive(s1=small_cell(), resamples=100))
+    assert found["H4b S2 (optimizer-shared)"]["reason"] == "no complete runs for the role s2"
+    assert "known-value" in found["H9 S1 (independent)"]["reason"] or "role" in found["H9 S1 (independent)"]["reason"]
+    assert found["H6 S1 (independent, inside)"]["reason"] == "no runs with budgets for the role s1"
+    assert "one of the two groups" in found["H8 S1 without noise (optimizer-shared)"]["reason"], "the cell has neither A6 nor C1"
+    assert found["H1 S1 against the best two-run rule"]["reason"].startswith("needs the complete runs")
+    one_budget = [dict(point=0, design=design, run="A4", budget=20, labels=dict(region="inside"), flags=dict(final=True)) for design in an.DESIGNS]
+    assert "checkpoint" in by_name(inf.descriptive(s1=small_cell(), budgets=dict(s1=one_budget), resamples=100))["H6 S1 (independent, inside)"]["reason"]
+
+
+def test_h1_against_the_best_rule_of_the_complete_runs():
+    rows = everything()
+    found = by_name(inf.descriptive(resamples=500, **rows))
+    entry = found["H1 S1 against the best two-run rule"]
+    flags = inf.Flags(rows["s1"])
+    rates = {(design, rule): np.mean([flags.value(point, design, run, rule) for point in flags.points for run in flags.runs(inf.ANSATZ)])
+             for design in an.DESIGNS for rule in inf.ENERGY_RULES}
+    assert entry["available"] and entry["points"] == 8 and entry["estimate"] == pytest.approx(1.0 - max(rates.values()))
+    assert rates[tuple(entry["best"].split())] == max(rates.values()) and 0.0 < entry["share_at_or_below_margin"] <= 1.0
+    confirmatory = inf.confirmatory(resamples=500, **rows)["tests"]["H1 S1"]
+    assert entry["estimate"] <= confirmatory["estimate"] + 1e-12, "the best competitor is at least as good as the Combined rule"
+    assert all(found[name]["available"] for name in ("H4b S2 (optimizer-shared)", "H8 (transfer) S2 without noise", "Ablation S3 (independent)"))
+
+
+def test_largest_shortfall_of_a_rule_against_the_best_signal_of_each_operator():
+    rows = [chosen(point, "independent", "A8", "A8", final=True, combined_time=True) for point in range(4)]
+    rows += [chosen(point, "independent", "M3", "M3", symmetry=point < 3, trajectory=point < 1) for point in range(4)]
+    rows += [chosen(point, "independent", "C1", "C1", final=True) for point in range(4)] + [chosen(0, "independent", "R0", "")]
+    found = {entry["rule"]: entry for entry in inf.ablation_shortfalls(rows, designs=("independent",))}
+    assert found["symmetry"]["largest_shortfall"] == 1.0 and found["symmetry"]["at"] == "A8" and found["symmetry"]["instances"] == 2
+    assert found["trajectory"]["largest_shortfall"] == 1.0 and found["final"]["largest_shortfall"] == 0.75 and found["final"]["at"] == "M3"
+    assert found["combined_observable"]["largest_shortfall"] == 1.0, "controls and valid pairs are not among the operators"

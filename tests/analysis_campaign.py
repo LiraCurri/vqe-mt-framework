@@ -6,6 +6,9 @@ NAME = "analysed"
 ROOTS = dict(pilot=41, calibration=42, evaluation=43)
 SUBJECT = dict(subject="ising", n_qubits=4, layers=1)
 BUDGET, SHOTS = 6, 256
+CHECKPOINT = 3
+SECOND = dict(subject="h2", n_qubits=4, layers=1)       # a subject that reports further symmetry operators
+SECOND_INSTANCES = [("A2", "A2", None), ("I1", "I1", None), ("M3", "M3", {})]
 CALIBRATION, EVALUATION = 40, 6
 INSTANCES = [("A1", "A1", None), ("A4", "A4", None), ("M1(term=0)", "M1", dict(term=0)), ("M7(group=0)", "M7", dict(group=0)),
              ("O3", "O3", {}), ("O4", "O4", {}), ("O8", "O8", {})]
@@ -17,14 +20,17 @@ NOISY_RELATIONS = [("R2", "R2", {}), ("RC", "RC", {}), ("R4", "R4", dict(perm=[1
 
 
 def tasks():
-    runs = dict(campaign=NAME, block="1b", mode="shots", shots=SHOTS, budget=BUDGET, roots=ROOTS, **SUBJECT)
+    runs = dict(campaign=NAME, block="1b", mode="shots", shots=SHOTS, budget=BUDGET, roots=ROOTS, checkpoints=(CHECKPOINT,), **SUBJECT)
     noisy = dict(runs, mode="noisy", noise="N1")
+    second = dict(runs, **SECOND)
     at_fixed = dict(campaign=NAME, block="4b", mode="shots", shots=SHOTS, roots=ROOTS, parameter_points=5, **SUBJECT)
     return (complete_runs(points=range(CALIBRATION), set_name="calibration", **runs)
             + complete_runs(points=range(EVALUATION), instances=INSTANCES, **runs)
             + complete_runs(points=range(CALIBRATION), set_name="calibration", **noisy)
             + complete_runs(points=range(4), instances=NOISY_INSTANCES, **noisy)
-            + complete_runs(**dict(runs, mode="exact", shots=0), points=range(3), designs=("optimizer-shared",),
+            + complete_runs(points=range(CALIBRATION), set_name="calibration", **second)
+            + complete_runs(points=range(4), instances=SECOND_INSTANCES, **second)
+            + complete_runs(**dict(runs, mode="exact", shots=0, checkpoints=()), points=range(3), designs=("optimizer-shared",),
                             instances=[("A4", "A4", None), ("O3", "O3", {})])
             + run_relations(NAME, mode="shots", shots=SHOTS, budget=BUDGET, points=range(3), roots=ROOTS,
                             operators=("O1", "O4", "O8"), **SUBJECT)

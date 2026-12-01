@@ -10,7 +10,6 @@ import pytest
 
 import analysis_campaign as ac
 from src import analysis as an
-from src import records
 
 RUNS = an.Cell(ac.NAME, "1b", "ising", 4, 1, "shots", "", ac.BUDGET, ac.SHOTS)
 NOISY = dataclasses.replace(RUNS, mode="noisy", noise="N1")
@@ -255,3 +254,76 @@ def test_baselines_and_what_each_needs(store):
     assert found["sizes"][5]["runs_per_verdict"] == 10 and 0.0 <= found["sizes"][5]["wilcoxon"] <= 1.0
     assert an.multi_run(store, RUNS, "M1(term=0)", sizes=(2, 3), groups=20)["sizes"].keys() == {2, 3}
     assert an.multi_run(store, RUNS, "absent") == dict(pairs=0, sizes={})
+
+
+# ---------------------------------------------------------------- further symmetry operators; verdicts at checkpoints
+SECOND = dataclasses.replace(RUNS, **ac.SECOND)
+
+
+def test_further_symmetry_operators_give_signals_beside_the_rules(store, regression):
+    assert all(row["secondary"] == {} for row in regression), "S1 reports the energy and one symmetry operator"
+    rows = an.regression_runs(store, SECOND)
+    names = {"number_squared", "spin_parity_02", "spin_parity_13"}
+    assert all(set(row["secondary"]) == names and all(isinstance(flag, bool) for flag in row["secondary"].values()) for row in rows)
+    row = next(row for row in rows if row["run"] == "I1" and row["design"] == "independent")
+    source, follow = store.get(SECOND.identity("evaluation", row["point"], "source", "source")), store.get(SECOND.identity("evaluation", row["point"], "independent", "I1"))
+    cal = an.calibration(store, SECOND, "independent")
+    for column, name in an.secondary(follow):
+        score = an.signals.trajectory(an.as_run(source), an.as_run(follow), column)["d1"]
+        assert follow.operators[column] == name and column >= 2 and row["scores"][f"symmetry[{name}]"] == score
+        assert row["secondary"][name] == (score > cal.cut(f"symmetry[{name}]", 0.05))
+        assert len(cal.scores(f"symmetry[{name}]")) == ac.CALIBRATION
+    values = follow.values.copy()
+    values[:, 3] += 0.25
+    moved = an.pair_scores(source, dataclasses.replace(follow, values=values))
+    same = [key for key in row["scores"] if moved[key] == row["scores"][key]]
+    assert sorted(set(row["scores"]) - set(same)) == ["symmetry[spin_parity_02]"], "one column, one signal"
+    primary = an.signals.trajectory(an.as_run(source), an.as_run(follow), 1)["d1"]
+    assert row["scores"]["symmetry"] == primary, "the rules use the primary symmetry operator"
+
+
+def test_verdicts_at_a_checkpoint_use_the_thresholds_of_that_budget(store, regression):
+    rows = an.budget_runs(store, RUNS)
+    assert len(rows) == 2 * len(regression) and {row["budget"] for row in rows} == {ac.CHECKPOINT, ac.BUDGET}
+    whole = {(row["point"], row["design"], row["run"]): row for row in regression}
+    for row in rows:
+        key = (row["point"], row["design"], row["run"])
+        if not row["checkpoint"]:
+            assert row["flags"] == {rule: whole[key]["flags"][rule] for rule in ("final", "trajectory", "combined_time")}
+            assert row["true_gap"] == whole[key]["true_gap"] and row["budget"] == ac.BUDGET
+    cal = an.calibration(store, RUNS, "independent")
+    at, full = cal.checkpoint_cut(ac.CHECKPOINT, 0.05), cal.cut("final", 0.05)
+    assert at is not None and at != full, "the final signal at a checkpoint has its own threshold"
+    for run in ("A1", "A4", "O4", "R0"):
+        row = next(row for row in rows if row["checkpoint"] and row["run"] == run and row["design"] == "independent" and row["point"] == 1)
+        source, follow = store.get(RUNS.identity("evaluation", 1, "source", "source")), store.get(RUNS.identity("evaluation", 1, "independent", run))
+        scores = an.checkpoint_scores(source, follow, ac.CHECKPOINT)
+        assert scores["final"] == abs(source.checkpoint_values[0, 0] - follow.checkpoint_values[0, 0])
+        assert row["flags"]["final"] == (scores["final"] > at) and row["performed"] == follow.checkpoint_budget_performed[0]
+        length = min(ac.CHECKPOINT, int(follow.checkpoint_budget_performed[0]))
+        assert scores["length"] == length and scores["trajectory"] == an.signals.trajectory(an.as_run(source), an.as_run(follow), 0, length)["d1"]
+        assert row["flags"]["trajectory"] == (scores["trajectory"] > cal.cut("trajectory", 0.05, length))
+        halves = (scores["final"] > cal.checkpoint_cut(ac.CHECKPOINT, 0.025), scores["trajectory"] > cal.cut("trajectory", 0.025, length))
+        assert row["flags"]["combined_time"] == (halves[0] or halves[1])
+        assert row["true_gap"] == follow.checkpoint_true[0, 0] - follow.ground_energy
+    halved = next(row for row in rows if row["checkpoint"] and row["run"] == "O4")
+    assert halved["performed"] == ac.CHECKPOINT // 2, "the program with the halved budget had performed half the iterations"
+    assert an.rate([dict(flagged=row["flags"]["final"]) for row in rows if row["checkpoint"] and row["run"] == "A1"])["rate"] == 1.0
+
+
+def test_scores_at_a_checkpoint_use_reported_values_and_need_the_checkpoint(store):
+    source, follow = store.get(RUNS.identity("evaluation", 0, "source", "source")), store.get(RUNS.identity("evaluation", 0, "independent", "A4"))
+    scores = an.checkpoint_scores(source, follow, ac.CHECKPOINT)
+    truth = dataclasses.replace(follow, checkpoint_true=follow.checkpoint_true + 5.0, true_values=follow.true_values + 5.0)
+    changed = an.checkpoint_scores(source, truth, ac.CHECKPOINT)
+    assert {name: changed[name] for name in ("final", "trajectory", "length")} == {name: scores[name] for name in ("final", "trajectory", "length")}
+    assert changed["true_gap"] == pytest.approx(scores["true_gap"] + 5.0)
+    moved = dataclasses.replace(follow, checkpoint_values=follow.checkpoint_values + 0.5)
+    assert an.checkpoint_scores(source, moved, ac.CHECKPOINT)["final"] != scores["final"]
+    assert an.checkpoint_scores(source, follow, ac.CHECKPOINT + 1) is None, "no checkpoint at that budget"
+    none = dataclasses.replace(follow, checkpoint_budget_performed=np.array([0]))
+    assert an.checkpoint_scores(source, none, ac.CHECKPOINT)["trajectory"] is None, "no iteration performed, no trajectory"
+    assert an.calibration(store, RUNS, "independent").checkpoint_cut(ac.CHECKPOINT + 1, 0.05) is None
+    assert an.calibration(store, RUNS, "independent").checkpoint_cut(ac.CHECKPOINT, 0.001) is None, "too few pairs for the level"
+    exact = an.budget_runs(store, NOISY)
+    assert {row["budget"] for row in exact} == {ac.CHECKPOINT, ac.BUDGET}

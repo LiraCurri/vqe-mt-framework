@@ -18,12 +18,18 @@ p-values of the confirmatory family; applied to approximate p-values it
 controls the family-wise error approximately.
 
 Eligibility of an instance at a point comes from the exact characterization
-(its labels) and from nothing that was measured in the test."""
+(its labels) and from nothing that was measured in the test.
+
+Descriptive quantities carry intervals and no p-value or verdict: a rate
+over starting points an exact interval, a pooled rate, a difference or an
+area under the ROC curve a percentile interval from resampled points. None
+of them enters the Holm family."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
 import numpy as np
+from scipy.stats import beta
 
 from . import analysis
 
@@ -354,31 +360,412 @@ def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, 
 
 
 # ---------------------------------------------------------------- sensitivity and descriptive summaries
-def sensitivity(store, cell, alphas=(0.01, 0.05, 0.10), designs=analysis.DESIGNS) -> list[dict]:
+def sensitivity(store, cell, alphas=(0.01, 0.05, 0.10), designs=analysis.DESIGNS, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
     """Detection and valid-pair rates of every rule at each level, from the
     stored calibration and evaluation runs; nothing is executed. A level the
-    calibration set is too small for gives no rate."""
+    calibration set is too small for gives no rate. Each rate pools several
+    verdicts per starting point and carries an interval from resampling the
+    points (`pooled_rate_interval`)."""
     out = []
     for alpha in alphas:
         rows = analysis.regression_runs(store, cell, alpha, designs=designs)
+        points = sorted({row["point"] for row in rows})
         for design in designs:
             for rule in analysis.RULES:
-                faults = [dict(flagged=row["flags"][rule]) for row in rows
+                faults = [dict(point=row["point"], flagged=row["flags"][rule]) for row in rows
                           if row["design"] == design and not row["valid"] and row["operator"] not in CONTROLS + APART]
-                valid = [dict(flagged=row["flags"][rule]) for row in rows if row["design"] == design and row["valid"]]
-                out.append(dict(alpha=alpha, design=design, rule=rule, faults=analysis.rate(faults), valid=analysis.rate(valid)))
+                valid = [dict(point=row["point"], flagged=row["flags"][rule]) for row in rows if row["design"] == design and row["valid"]]
+                entry = dict(alpha=alpha, design=design, rule=rule, faults=analysis.rate(faults), valid=analysis.rate(valid))
+                for name, kept in (("faults", faults), ("valid", valid)):
+                    at = {point: [0, 0] for point in points}
+                    for verdict in kept:
+                        if verdict["flagged"] is not None:
+                            at[verdict["point"]][0] += bool(verdict["flagged"])
+                            at[verdict["point"]][1] += 1
+                    counts = [tuple(at[point]) for point in points]
+                    found = pooled_rate_interval(counts, [seed, 2000 + len(out), name == "valid"], resamples)
+                    entry[name].update(interval=found["interval"], degenerate=found["degenerate"])
+                out.append(entry)
     return out
 
 
-def areas(rows, designs=analysis.DESIGNS) -> list[dict]:
+def areas(rows, designs=analysis.DESIGNS, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
     """Area under the ROC curve of each signal, faults (controls and O8
-    apart) against valid pairs, per design. Threshold-free."""
+    apart) against valid pairs, per design, with an interval from resampling
+    the starting points. Threshold-free."""
     out = []
     for design in designs:
         for signal in analysis.SIGNALS:
-            faults = [row["scores"][signal] for row in rows if row["design"] == design and not row["valid"]
-                      and row["operator"] not in CONTROLS + APART]
-            valid = [row["scores"][signal] for row in rows if row["design"] == design and row["valid"]]
-            if faults and valid:
-                out.append(dict(design=design, signal=signal, area=roc_area(faults, valid), faults=len(faults), valid=len(valid)))
+            faults, valid = {}, {}
+            for row in rows:
+                if row["design"] != design or row["operator"] in CONTROLS + APART:
+                    continue
+                (valid if row["valid"] else faults).setdefault(row["point"], []).append(row["scores"][signal])
+            if any(faults.get(point) and valid.get(point) for point in faults):
+                found = area_interval(faults, valid, [seed, 3000 + len(out)], resamples)
+                out.append(dict(design=design, signal=signal, area=found["area"], interval=found["interval"], degenerate=found["degenerate"],
+                                points=found["points"], faults=sum(len(v) for p, v in faults.items() if valid.get(p)),
+                                valid=sum(len(v) for p, v in valid.items() if faults.get(p))))
+    return out
+
+
+# ---------------------------------------------------------------- intervals of descriptive quantities
+def rate_interval(flagged: int, decided: int, confidence: float = 0.95) -> tuple:
+    """Exact (Clopper-Pearson) interval of a share of `decided` verdicts,
+    one per starting point. Given the thresholds, verdicts at different
+    starting points are independent, which is what the interval needs; its
+    coverage is at least `confidence` at every number of points, also when
+    no verdict or every verdict is a flag, where a bootstrap interval has no
+    width. (None, None) without a verdict."""
+    if not 0 <= flagged <= decided:
+        raise ValueError("flagged verdicts are among the decided ones")
+    if decided == 0:
+        return None, None
+    tail = (1.0 - confidence) / 2.0
+    low = 0.0 if flagged == 0 else float(beta.ppf(tail, flagged, decided - flagged + 1))
+    high = 1.0 if flagged == decided else float(beta.ppf(1.0 - tail, flagged + 1, decided - flagged))
+    return low, high
+
+
+def bootstrap_interval(d, seed, resamples: int = RESAMPLES) -> dict:
+    """Estimate and percentile interval at 95% of the mean of the statistics
+    d_i of the eligible points (cluster bootstrap over points). No p-value
+    and no verdict: for descriptive quantities. When all d_i are equal the
+    interval has no width and says nothing about the population
+    (`degenerate`)."""
+    d = np.asarray(d, dtype=float)
+    if d.ndim != 1 or len(d) == 0 or not np.all(np.isfinite(d)):
+        raise ValueError("one finite statistic per eligible point, at least one point")
+    n, estimate = len(d), float(d.mean())
+    if np.ptp(d) == 0.0:
+        return dict(estimate=estimate, points=n, interval=(estimate, estimate), degenerate=True)
+    rng = np.random.default_rng(seed)
+    low, high = np.percentile(d[rng.integers(0, n, size=(resamples, n))].mean(axis=1), [2.5, 97.5])
+    return dict(estimate=estimate, points=n, interval=(float(low), float(high)), degenerate=False)
+
+
+def pooled_rate_interval(per_point, seed, resamples: int = RESAMPLES) -> dict:
+    """A rate pooled over several verdicts per starting point: `per_point`
+    holds (flagged, decided) of each point. The points are resampled and the
+    rate of a resample is all its flags over all its verdicts, so verdicts
+    of one point stay together."""
+    counts = np.asarray([pair for pair in per_point if pair[1] > 0], dtype=float).reshape(-1, 2)
+    if len(counts) == 0:
+        return dict(estimate=None, points=0, interval=(None, None), degenerate=None)
+    n, estimate = len(counts), float(counts[:, 0].sum() / counts[:, 1].sum())
+    shares = counts[:, 0] / counts[:, 1]
+    if np.ptp(shares) == 0.0:
+        return dict(estimate=estimate, points=n, interval=(estimate, estimate), degenerate=True)
+    rng = np.random.default_rng(seed)
+    drawn = counts[rng.integers(0, n, size=(resamples, n))].sum(axis=1)
+    low, high = np.percentile(drawn[:, 0] / drawn[:, 1], [2.5, 97.5])
+    return dict(estimate=estimate, points=n, interval=(float(low), float(high)), degenerate=False)
+
+
+def area_interval(faults_by_point: dict, valid_by_point: dict, seed, resamples: int = RESAMPLES) -> dict:
+    """Area under the ROC curve with a percentile interval at 95%, the
+    starting points resampled: the scores of the faults and of the valid
+    pairs of a point share its source run and stay together. A resample
+    without a fault or without a valid pair cannot occur, because only
+    points that have both are used."""
+    points = sorted(point for point in faults_by_point if faults_by_point[point] and valid_by_point.get(point))
+    if not points:
+        raise ValueError("no starting point with scores of a fault and of a valid pair")
+    n = len(points)
+    wins, pairs = np.zeros((n, n)), np.zeros((n, n))
+    for i, a in enumerate(points):
+        faults = np.asarray(faults_by_point[a], dtype=float)
+        for j, b in enumerate(points):
+            valid = np.asarray(valid_by_point[b], dtype=float)
+            wins[i, j] = (faults[:, None] > valid[None, :]).sum() + 0.5 * (faults[:, None] == valid[None, :]).sum()
+            pairs[i, j] = len(faults) * len(valid)
+    estimate = float(wins.sum() / pairs.sum())
+    rng = np.random.default_rng(seed)
+    drawn = np.empty(resamples)
+    for start in range(0, resamples, 2000):
+        index = rng.integers(0, n, size=(min(2000, resamples - start), n))
+        times = np.stack([np.bincount(row, minlength=n) for row in index]).astype(float)
+        drawn[start:start + len(index)] = np.einsum("ri,ij,rj->r", times, wins, times) / np.einsum("ri,ij,rj->r", times, pairs, times)
+    low, high = np.percentile(drawn, [2.5, 97.5])
+    return dict(area=estimate, points=n, interval=(float(low), float(high)), degenerate=bool(np.ptp(drawn) == 0.0))
+
+
+def against_best(first, others, seed, resamples: int = RESAMPLES, margin: float | None = None) -> dict:
+    """A rate against the highest of several competing rates, all formed
+    over the same starting points. `first` holds one share per point,
+    `others` one share per point and competitor. The statistic is the mean
+    of `first` minus the largest mean among the competitors; the largest is
+    taken again inside every resample of the points, so that choosing the
+    best competitor is part of the uncertainty. With `margin`, the share of
+    resamples at or below minus the margin is returned as well. A
+    sensitivity analysis: not a test of the confirmatory family."""
+    first, others = np.asarray(first, dtype=float), np.asarray(others, dtype=float)
+    if first.ndim != 1 or others.ndim != 2 or len(first) == 0 or others.shape[0] != len(first) or others.shape[1] == 0:
+        raise ValueError("one share per point, and one per point and competitor")
+    n = len(first)
+    means = others.mean(axis=0)
+    estimate = float(first.mean() - means.max())
+    rng = np.random.default_rng(seed)
+    drawn = np.empty(resamples)
+    for start in range(0, resamples, 2000):
+        index = rng.integers(0, n, size=(min(2000, resamples - start), n))
+        drawn[start:start + len(index)] = first[index].mean(axis=1) - others[index].mean(axis=1).max(axis=1)
+    degenerate = bool(np.ptp(drawn) == 0.0)
+    low, high = np.percentile(drawn, [2.5, 97.5])
+    out = dict(estimate=estimate, points=n, interval=(float(low), float(high)), degenerate=degenerate, best=int(np.argmax(means)))
+    if margin is not None:
+        out["share_at_or_below_margin"] = None if degenerate else (int(np.sum(drawn <= -margin)) + 1) / (resamples + 1)
+    return out
+
+
+# ---------------------------------------------------------------- descriptive analyses: intervals, no verdicts
+ENERGY_RULES = ("final", "trajectory", "combined_time")     # the rules of a two-run comparison that use the energy only
+
+
+def _values(flags: Flags, runs, first, second, eligible=lambda point, run: True) -> tuple[list[float], int]:
+    """As `paired`, with `first` and `second` given as functions of (point,
+    run) that return a verdict as a number, or None."""
+    d, left_out = [], 0
+    for point in flags.points:
+        differences = [first(point, run) - second(point, run) for run in runs
+                       if eligible(point, run) and first(point, run) is not None and second(point, run) is not None]
+        if differences:
+            d.append(float(np.mean(differences)))
+        else:
+            left_out += 1
+    return d, left_out
+
+
+def _h1_shares(flags: Flags, fixed_rows, competitors):
+    """Per point: the share of eligible instances of H1 flagged at fixed
+    parameters, and by each competing rule of the complete runs, over the
+    same instances (those with every verdict)."""
+    at_fixed = {(row["point"], row["run"]): row for row in fixed_rows}
+    first, others = [], []
+    for point in flags.points:
+        mine, theirs = [], []
+        for run in flags.runs(ANSATZ):
+            fixed_row = at_fixed.get((point, run))
+            rival = [flags.value(point, design, run, rule) for design, rule in competitors]
+            if (_label(flags, point, run, "function_changed") is True and fixed_row is not None
+                    and fixed_row["flags"]["energy"] is not None and None not in rival):
+                mine.append(float(fixed_row["flags"]["energy"]))
+                theirs.append(rival)
+        if mine:
+            first.append(float(np.mean(mine)))
+            others.append(np.mean(theirs, axis=0))
+    return first, others
+
+
+def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s2_fixed=None, s3=None, s3_noisy=None,
+                known=None, budgets=None, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
+    """The descriptive analyses, each as an estimate with a 95% interval over
+    starting points and without a p-value or a verdict: H4b, H6, H9, H11 and
+    H12; the confirmatory comparisons under the other design, in the noisy
+    mode and per operator; H1 against the best two-run rule; and the first
+    summary of the ablation. Arguments as for `confirmatory`; `known` gives
+    the rows of `analysis.known_symmetry` by role (s1_noisy, s3_noisy) and
+    `budgets` those of `analysis.budget_runs` by role (s1, s2). A comparison
+    whose records are absent is listed with the reason. None of these
+    enters the Holm family."""
+    known, budgets = known or {}, budgets or {}
+    as_flags = lambda rows, name: Flags(rows, name) if rows else None        # noqa: E731
+    f = dict(s1=as_flags(s1, "S1"), s1_noisy=as_flags(s1_noisy, "S1 under noise"), s2=as_flags(s2, "S2"),
+             s2_noisy=as_flags(s2_noisy, "S2 under noise"), s3=as_flags(s3, "S3"), s3_noisy=as_flags(s3_noisy, "S3 under noise"))
+    out = []
+
+    def add(name, hypothesis, subject, statement, role, compute):
+        entry = dict(name=name, hypothesis=hypothesis, subject=subject, statement=statement, available=False, reason="")
+        if f.get(role) is None:
+            entry["reason"] = f"no complete runs for the role {role}"
+        else:
+            found = compute(f[role])
+            if isinstance(found, str):
+                entry["reason"] = found
+            else:
+                d, left_out = found
+                if not d:
+                    entry["reason"] = "no point with an eligible instance and both verdicts"
+                else:
+                    entry.update(available=True, points_left_out=left_out, **bootstrap_interval(d, [seed, 1000 + len(out)], resamples))
+        out.append(entry)
+
+    def rule(design, name):
+        return lambda flags: (lambda point, run: flags.value(point, design, run, name))
+
+    def pair(runs_of, first, second, eligible=None):
+        def compute(flags):
+            runs = runs_of(flags)
+            if not runs:
+                return "the cell has no instance of the operators compared"
+            return _values(flags, runs, first(flags), second(flags), (eligible(flags) if eligible else (lambda point, run: True)))
+        return compute
+
+    def groups(a, b, design, name, eligible_a=None):
+        def compute(flags):
+            first, second = flags.runs(a), flags.runs(b)
+            if not first or not second:
+                return "the cell has no instance of one of the two groups"
+            always = lambda point, run: True                                 # noqa: E731
+            return between_groups(flags, first, second, design, name, eligible_a(flags) if eligible_a else always, always)
+        return compute
+
+    def other_value(flags, intended):
+        def eligible(point, run):
+            proven = _label(flags, point, run, "proven_parity")
+            return proven is not None and abs(proven - intended) > 1e-9
+        return eligible
+
+    everything = lambda flags: sorted(flags.operator)                        # noqa: E731
+    shared, apart = "optimizer-shared", "independent"
+
+    # H4b: S2, the symmetry trajectory against the energy trajectory
+    for design in (shared, apart):
+        add(f"H4b S2 ({design})", "H4b", "S2", f"{design}: symmetry trajectory minus energy trajectory, faults pooled", "s2",
+            pair(faults_pooled, rule(design, "symmetry"), rule(design, "trajectory")))
+    # H9 and its transfer to S3: the known-value check of the symmetry value against the final signal, under noise
+    for role, subject, intended, hypothesis in (("s1_noisy", "S1", 1.0, "H9"), ("s3_noisy", "S3", -1.0, "H9 (transfer)")):
+        for design in (apart, shared):
+            checked = {(row["point"], row["design"], row["run"]): row["flagged"] for row in known.get(role, [])}
+
+            def compute(flags, design=design, checked=checked, intended=intended):
+                if not checked:
+                    return "no known-value verdicts of the symmetry value for this role"
+                value = lambda point, run: (None if checked.get((point, design, run)) is None else float(checked[(point, design, run)]))  # noqa: E731
+                return _values(flags, everything(flags), value, rule(design, "final")(flags), other_value(flags, intended))
+            add(f"{hypothesis} {subject} ({design})", hypothesis, subject,
+                f"noisy, {design}, instances with a proven symmetry value other than {intended:+.0f}: "
+                "known-value check of the symmetry value minus final signal", role, compute)
+    # H11: A8, proven outside the region, against the valid pairs, by each energy rule
+    outside = lambda flags: (lambda point, run: _label(flags, point, run, "region") == "outside")     # noqa: E731
+    for design in (apart, shared):
+        for name in ENERGY_RULES:
+            add(f"H11 S1 ({design}, {name})", "H11", "S1", f"{design}, {name}: A8 where proven outside the region, minus the valid pairs",
+                "s1", groups(("A8",), ("",), design, name, outside))
+    # H12: M3, the energy trajectory against the final signal
+    for design in (apart, shared):
+        add(f"H12 S1 ({design})", "H12", "S1", f"{design}, M3: energy trajectory minus final signal", "s1",
+            pair(lambda flags: flags.runs(("M3",)), rule(design, "trajectory"), rule(design, "final")))
+    # the confirmatory comparisons under the other design, in the noisy mode, on S2, and per operator
+    add("H4a S1 (independent)", "H4a", "S1", "noisy, independent, instances with a proven symmetry value other than +1: "
+        "symmetry trajectory minus energy trajectory", "s1_noisy",
+        pair(everything, rule(apart, "symmetry"), rule(apart, "trajectory"), lambda flags: other_value(flags, 1.0)))
+    for role, subject, condition in (("s1_noisy", "S1", "under noise"), ("s1", "S1", "without noise")):
+        add(f"H8 {subject} {condition} (optimizer-shared)", "H8", subject, f"optimizer-shared, symmetry trajectory, {condition}: A6 minus its control C1",
+            role, groups(("A6",), ("C1",), shared, "symmetry"))
+    for role, subject, condition in (("s2_noisy", "S2", "under noise"), ("s2", "S2", "without noise")):
+        add(f"H8 (transfer) {subject} {condition}", "H8 (transfer)", subject, f"independent, symmetry trajectory, {condition}: A6 minus its control C1",
+            role, groups(("A6",), ("C1",), apart, "symmetry"))
+    add("H2 S1 under noise", "H2", "S1", "noisy, final signal: optimizer-shared minus independent, faults pooled", "s1_noisy",
+        pair(faults_pooled, rule(shared, "final"), rule(apart, "final")))
+    add("H3 S1 under noise", "H3", "S1", "noisy, optimizer-shared: energy trajectory minus final signal, faults pooled", "s1_noisy",
+        pair(faults_pooled, rule(shared, "trajectory"), rule(shared, "final")))
+    for role, subject in (("s1", "S1"), ("s2", "S2")):
+        for operator in LOOP + APART:
+            if f.get(role) is not None and not f[role].runs((operator,)):
+                continue                             # the operator is not part of the complete runs of this subject
+            add(f"H5 {subject} {operator}", "H5 (per operator)", subject, f"{operator}: Combined (time), optimizer-shared minus independent", role,
+                pair(lambda flags, operator=operator: flags.runs((operator,)), rule(shared, "combined_time"), rule(apart, "combined_time")))
+    # H6: the final signal at the largest budget against the smallest, by the label of the instance
+    for role, subject in (("s1", "S1"), ("s2", "S2")):
+        for design in (apart, shared):
+            for region in ("inside", "outside"):
+                entry = dict(name=f"H6 {subject} ({design}, {region})", hypothesis="H6", subject=subject, available=False, reason="",
+                             statement=f"{design}, final signal, circuit instances labelled {region}: largest budget minus smallest")
+                found = budget_difference(budgets[role], design, region) if budgets.get(role) else f"no runs with budgets for the role {role}"
+                if isinstance(found, str):
+                    entry["reason"] = found
+                else:
+                    d, left_out, smallest, largest = found
+                    entry.update(available=True, points_left_out=left_out, statement=entry["statement"] + f" ({largest} minus {smallest} iterations)",
+                                 **bootstrap_interval(d, [seed, 1000 + len(out)], resamples))
+                out.append(entry)
+    # H1 against the best rule of the complete runs, and the first summary of the ablation
+    rivals = [(design, name) for design in (shared, apart) for name in ENERGY_RULES]
+    for role, fixed_rows, subject in (("s1", s1_fixed, "S1"), ("s2", s2_fixed, "S2")):
+        entry = dict(name=f"H1 {subject} against the best two-run rule", hypothesis="H1 (sensitivity)", subject=subject, available=False, reason="",
+                     statement="function-changing instances of A1 to A8: energy comparison at fixed parameters minus the highest rate among "
+                               "final, energy trajectory and Combined (time) under both designs, the highest chosen again in every resample")
+        if f.get(role) is None or not fixed_rows:
+            entry["reason"] = "needs the complete runs and the evaluations at fixed parameters of the same instances"
+        else:
+            first, others = _h1_shares(f[role], fixed_rows, rivals)
+            if not first:
+                entry["reason"] = "no point with a function-changing instance and every verdict"
+            else:
+                found = against_best(first, others, [seed, 1000 + len(out)], resamples, MARGIN)
+                entry.update(available=True, points_left_out=len(f[role].points) - len(first), estimate=found["estimate"], points=found["points"],
+                             interval=found["interval"], degenerate=found["degenerate"], best=" ".join(rivals[found["best"]]),
+                             share_at_or_below_margin=found["share_at_or_below_margin"])
+        out.append(entry)
+    for role, subject in (("s1", "S1"), ("s1_noisy", "S1 under noise"), ("s2", "S2"), ("s3", "S3")):
+        for design in (apart, shared):
+            entry = dict(name=f"Ablation {subject} ({design})", hypothesis="ablation (i)", subject=subject, available=False, reason="",
+                         statement=f"{design}, faults pooled: Combined (observable) minus the better of energy trajectory and symmetry trajectory, "
+                                   "the better chosen again in every resample")
+            flags = f.get(role)
+            if flags is None:
+                entry["reason"] = f"no complete runs for the role {role}"
+            else:
+                first, others = [], []
+                for point in flags.points:
+                    kept = [[flags.value(point, design, run, name) for name in ("combined_observable", "trajectory", "symmetry")] for run in faults_pooled(flags)]
+                    kept = [values for values in kept if None not in values]
+                    if kept:
+                        mean = np.mean(kept, axis=0)
+                        first.append(float(mean[0]))
+                        others.append(mean[1:])
+                if not first:
+                    entry["reason"] = "no point with every verdict"
+                else:
+                    found = against_best(first, others, [seed, 1000 + len(out)], resamples)
+                    entry.update(available=True, points_left_out=len(flags.points) - len(first), estimate=found["estimate"], points=found["points"],
+                                 interval=found["interval"], degenerate=found["degenerate"], best=("trajectory", "symmetry")[found["best"]])
+            out.append(entry)
+    return out
+
+
+def budget_difference(rows, design: str, region: str):
+    """For H6: per starting point, the share of circuit instances with the
+    label `region` that the final signal flags at the largest budget minus
+    that share at the smallest budget. Returns the statistics, the number of
+    points left out and the two budgets, or the reason why there are none."""
+    rows = [row for row in rows if row["design"] == design]
+    budgets = sorted({row["budget"] for row in rows})
+    if len(budgets) < 2:
+        return "needs runs with a checkpoint below their budget"
+    smallest, largest = budgets[0], budgets[-1]
+    at = {(row["point"], row["run"], row["budget"]): row["flags"]["final"] for row in rows}
+    labelled = {(row["point"], row["run"]) for row in rows if (row["labels"] or {}).get("region") == region}
+    d, left_out = [], 0
+    for point in sorted({row["point"] for row in rows}):
+        differences = [float(at[(point, run, largest)]) - float(at[(point, run, smallest)]) for p, run in sorted(labelled)
+                       if p == point and at.get((point, run, largest)) is not None and at.get((point, run, smallest)) is not None]
+        if differences:
+            d.append(float(np.mean(differences)))
+        else:
+            left_out += 1
+    if not d:
+        return f"no point with a circuit instance labelled {region} and a verdict at both budgets"
+    return d, left_out, smallest, largest
+
+
+def ablation_shortfalls(rows, designs=analysis.DESIGNS) -> list[dict]:
+    """Second summary of the ablation: for each rule and design, its largest
+    shortfall over the operators against the best single signal for that
+    operator (rates over the starting points; controls and O8 apart)."""
+    out = []
+    for design in designs:
+        rates = {}
+        for row in rows:
+            if row["design"] == design and row["operator"] and row["operator"] not in CONTROLS + APART:
+                rates.setdefault(row["run"], []).append(row["flags"])
+        per_run = {run: {name: analysis.rate([dict(flagged=flags[name]) for flags in kept])["rate"] for name in analysis.RULES}
+                   for run, kept in rates.items()}
+        per_run = {run: found for run, found in per_run.items() if None not in found.values()}
+        for name in analysis.RULES:
+            short = {run: max(found[signal] for signal in analysis.SIGNALS) - found[name] for run, found in per_run.items()}
+            if short:
+                worst = max(sorted(short), key=lambda run: short[run])
+                out.append(dict(design=design, rule=name, largest_shortfall=short[worst], at=worst, instances=len(short)))
     return out
