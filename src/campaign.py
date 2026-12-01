@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import driver, fixed, measurement_faults, records
+from . import block0, driver, fixed, measurement_faults, optimizer_faults, records
 from .records import Identity
 from .seeds import DESIGNS
 
@@ -40,11 +40,14 @@ class Task:
     kind: str = "run"                   # "run": a complete run; "fixed": an evaluation at fixed parameters
     points: int = 0                     # for "fixed": number of drawn parameter points
     zero_point: bool = False            # for "fixed": whether the zero point is evaluated as well
+    starts: int = 0                     # for "labels": optimizations allowed per instance
 
     def execute(self, results=None):
         arguments = None if self.arguments is None else dict(self.arguments)
         relation_arguments = {k: list(v) if isinstance(v, tuple) else v for k, v in self.relation_arguments}
         notes = dict(task=self.fingerprint)
+        if self.kind == "labels":
+            return block0.characterize(self.identity, self.root, self.operator, arguments, self.starts, results, notes)
         if self.kind == "fixed":
             return fixed.evaluate(self.identity, self.root, self.operator, arguments, self.relation, relation_arguments,
                                   self.points, self.zero_point, results, notes)
@@ -56,7 +59,8 @@ class Task:
     def stored_fingerprint(self, results):
         """Fingerprint written in the stored file of this task."""
         path = self.identity.path(results)
-        return (fixed.load(path) if self.kind == "fixed" else records.load(path)).notes.get("task")
+        reader = {"fixed": fixed.load, "labels": block0.load}.get(self.kind, records.load)
+        return reader(path).notes.get("task")
 
     @property
     def fingerprint(self) -> str:
@@ -67,6 +71,8 @@ class Task:
                          arguments="drawn" if self.arguments is None else self.arguments, relation=self.relation,
                          relation_arguments=self.relation_arguments, checkpoints=self.checkpoints, kind=self.kind,
                          points=self.points, zero_point=self.zero_point)
+        if self.kind == "labels":               # named only where it applies: the texts of the other kinds stay as they are
+            described["starts"] = self.starts
         return hashlib.sha256(json.dumps(described, sort_keys=True, default=list).encode()).hexdigest()[:32]
 
 
@@ -206,6 +212,40 @@ def fixed_evaluations(campaign: str, block: str, subject: str, n_qubits: int, la
     return tasks
 
 
+def characterizations(campaign: str, subject: str, n_qubits: int, layers: int, points, roots: dict, instances=(),
+                      set_name: str = "evaluation", starts: int = 20, block: str = "0", settings: str = "primary") -> list[Task]:
+    """Tasks of the exact characterization (Block 0) of one subject on one set.
+
+    The source once; every instance of a fault of the ansatz, the reference
+    state or a control at every point, since its position is drawn per
+    point; every instance of a fault of the measurement path once, since it
+    is the same at every point. Instances of faults of the optimization loop
+    are left out: they have no labels. `starts` is the number of
+    optimizations allowed for an instance; the depth rule on the source has
+    its own fixed number, so the source does not change when `starts` does. `instances` is the list of a
+    catalogue, as for `complete_runs`."""
+    if len({roots[name] for name in records.SETS}) != len(records.SETS):
+        raise ValueError("the pilot, calibration and evaluation sets must have three different seed roots")
+    common = dict(campaign=campaign, block=block, subject=subject, n_qubits=n_qubits, layers=layers, mode="exact", noise="",
+                  set=set_name, budget=0, shots=0, settings=settings, design=block0.DESIGN)
+    root = roots[set_name]
+
+    def task(point, run, operator="", arguments=None):
+        return Task(Identity(point=point, run=run, **common), root, operator=operator, arguments=_pairs(arguments),
+                    kind="labels", starts=block0.DEPTH_STARTS if run == SOURCE else starts)
+    tasks = [task(0, SOURCE)]
+    per_point = [entry for entry in instances if entry[1] in driver.faults.CATALOGUE]
+    once = [entry for entry in instances if entry[1] in driver.HAMILTONIAN_FAULTS or entry[1] in driver.ESTIMATOR_FAULTS]
+    unknown = [entry[0] for entry in instances
+               if entry not in per_point and entry not in once and entry[1] not in optimizer_faults.CATALOGUE]
+    if unknown:
+        raise ValueError(f"unknown operators in the instances: {unknown}")
+    tasks += [task(0, label, operator, arguments) for label, operator, arguments in once]
+    for point in points:
+        tasks += [task(point, label, operator, arguments) for label, operator, arguments in per_point]
+    return tasks
+
+
 def check(tasks, results) -> None:
     """Refuse a list of tasks that cannot be executed as a campaign: two
     tasks with one identity, or with paths that differ only in the case of
@@ -239,8 +279,20 @@ def check(tasks, results) -> None:
 def _task_settings(task: Task) -> None:
     """Refuse settings of one task that its execution would refuse."""
     identity = task.identity
-    if task.kind not in ("run", "fixed"):
+    if task.kind not in ("run", "fixed", "labels"):
         raise ValueError(f"unknown kind of task {task.kind!r}")
+    if task.kind == "labels":
+        if identity.mode != "exact" or identity.budget != 0 or identity.design != block0.DESIGN:
+            raise ValueError("a characterization is exact, has budget 0 and the design 'labels'")
+        if isinstance(task.starts, bool) or not isinstance(task.starts, int) or task.starts < 1:
+            raise ValueError(f"a characterization needs at least one start; got {task.starts!r}")
+        if task.relation or task.checkpoints or task.operator in optimizer_faults.CATALOGUE:
+            raise ValueError("a characterization has no relation and no checkpoints, and no fault of the optimization loop")
+        if (identity.run == SOURCE) != (task.operator == "") or (identity.run == SOURCE and identity.point != 0):
+            raise ValueError("the source, and only it, has the run 'source' and no operator, as point 0")
+        if identity.run == SOURCE and task.starts != block0.DEPTH_STARTS:
+            raise ValueError(f"the depth rule on the source uses {block0.DEPTH_STARTS} starts")
+        return
     if identity.noise and identity.noise not in driver.NOISE:
         raise ValueError(f"unknown noise condition {identity.noise!r}")
     if identity.settings not in driver.START_WIDTH:
@@ -499,6 +551,14 @@ def _workers_can_start() -> None:
                            "'if __name__ == \"__main__\":'; from an interactive session use workers=1")
 
 
+def _phases(jobs) -> list:
+    """The characterizations of the sources first, then everything else:
+    the instances of a subject start from the stored point of its source."""
+    first = [job for job in jobs if job[0].kind == "labels" and job[0].identity.run == SOURCE]
+    rest = [job for job in jobs if not (job[0].kind == "labels" and job[0].identity.run == SOURCE)]
+    return [phase for phase in (first, rest) if phase]
+
+
 def _execute(jobs, outcome: Outcome, workers: int, report) -> Outcome:
 
     def note(done, result):
@@ -514,19 +574,22 @@ def _execute(jobs, outcome: Outcome, workers: int, report) -> Outcome:
             report(done, len(jobs), identity, status)
 
     if workers <= 1 or len(jobs) <= 1:
-        for done, job in enumerate(jobs, 1):
+        for done, job in enumerate([job for phase in _phases(jobs) for job in phase], 1):
             note(done, _one(job))
         return outcome
     context = multiprocessing.get_context("spawn")      # the same on every system
     pool = ProcessPoolExecutor(max_workers=workers, mp_context=context)
+    done = 0
     try:
-        submitted = {pool.submit(_one, job): job[0].identity for job in jobs}
-        for done, future in enumerate(as_completed(submitted), 1):
-            try:
-                result = future.result()
-            except Exception as error:          # the worker process ended; its run and those still waiting are not stored
-                result = submitted[future], "failed", f"the worker process ended before the run was stored ({error})"
-            note(done, result)
+        for phase in _phases(jobs):
+            submitted = {pool.submit(_one, job): job[0].identity for job in phase}
+            for future in as_completed(submitted):
+                done += 1
+                try:
+                    result = future.result()
+                except Exception as error:      # the worker process ended; its run and those still waiting are not stored
+                    result = submitted[future], "failed", f"the worker process ended before the run was stored ({error})"
+                note(done, result)
     except BaseException:                       # interrupted: no worker may go on once this process gives up control
         workers_alive = list((getattr(pool, "_processes", None) or {}).values())
         pool.shutdown(wait=False, cancel_futures=True)
