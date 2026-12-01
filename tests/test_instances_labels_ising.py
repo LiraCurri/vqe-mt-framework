@@ -227,7 +227,8 @@ def test_one_layer_never_reaches_the_ground_energy_and_three_do():
 def test_reference_optimizer_settings_are_explicit():
     assert labels.REFERENCE["method"] == "L-BFGS-B" and labels.REFERENCE["jac"] == "3-point"
     options = labels.REFERENCE["options"]
-    assert options == dict(ftol=1e-14, gtol=1e-9, maxiter=10000, maxfun=100000, maxls=50)
+    assert options == dict(ftol=1e-14, gtol=1e-9, maxiter=20000, maxfun=10_000_000, maxls=50)
+    assert options["maxfun"] > options["maxiter"] * (2 * 200 + 1), "the iteration limit binds first up to 200 parameters"
     assert options["gtol"] < labels.TOL and options["ftol"] < labels.TOL
 
 

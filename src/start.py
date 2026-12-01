@@ -182,7 +182,8 @@ def listing(configuration: dict, cells: list[list], results: Path) -> str:
     lines, total, files = [], 0, 0
     for number, (cell, tasks) in enumerate(zip(configuration["cells"], cells), 1):
         present = sum(records.done(task.identity, results) for task in tasks)
-        described = " ".join(str(cell[key]) for key in ("plan", "block", "subject", "n_qubits", "mode", "noise", "set", "settings", "budget")
+        shown = dict(cell, n_qubits=f"{cell['n_qubits']}q", layers=f"{cell['layers']}l")
+        described = " ".join(str(shown[key]) for key in ("plan", "block", "subject", "n_qubits", "layers", "mode", "noise", "set", "settings", "budget")
                              if key in cell)
         lines.append(f"cell {number:>3}: {len(tasks):>7} runs, {present:>7} files present   {described}")
         total, files = total + len(tasks), files + present

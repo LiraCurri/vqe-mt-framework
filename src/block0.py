@@ -19,6 +19,7 @@ observation stay apart, as in `labels`."""
 from __future__ import annotations
 
 import functools
+import json
 import time
 from dataclasses import asdict, dataclass, fields
 
@@ -132,22 +133,36 @@ def _subject(name: str, n_qubits: int, layers: int):
     return sub, characterization(sub)
 
 
-@functools.lru_cache(maxsize=None)
 def _depth(name: str, n_qubits: int, layers: int, root: int):
+    """The depth rule on a source, computed once per process for each set of
+    settings of the reference optimizer."""
+    return _depth_with(name, n_qubits, layers, root, json.dumps(_reference(), sort_keys=True))
+
+
+@functools.lru_cache(maxsize=None)
+def _depth_with(name: str, n_qubits: int, layers: int, root: int, reference: str):
     return depth_rule(_subject(name, n_qubits, layers)[0], root, f"{name}-{n_qubits}q-{layers}l", DEPTH_STARTS)
 
 
 def _source_point(identity: Identity, root: int, results) -> np.ndarray:
     """The best point of the depth rule for the source of `identity`: read
-    from the stored characterization of the source if there is one, computed
-    otherwise. Both give the same point, since the rule is seeded."""
+    from the stored characterization of the source if it was made with the
+    same seed root and the same settings of the reference optimizer, computed
+    otherwise. Both give the same point, since the rule is seeded and the
+    settings are the same. A stored source made otherwise is not used and
+    not changed."""
     if results is not None:
         path = Identity(**{**asdict(identity), "run": SOURCE, "point": 0}).path(results)
         if path.exists():
             stored = load(path)
-            if stored.seeds.get("root") == int(root):
+            if stored.seeds.get("root") == int(root) and stored.notes.get("reference_optimizer") == _reference():
                 return stored.best_point
     return _depth(identity.subject, identity.n_qubits, identity.layers, root)[1]
+
+
+def _reference() -> dict:
+    """The settings of the reference optimizer as a stored record holds them."""
+    return json.loads(json.dumps(labels.REFERENCE))
 
 
 def _plain(value):
@@ -234,7 +249,8 @@ def characterize(identity: Identity, root: int, operator: str = "", arguments=No
     result = Labels(identity=identity, of=of, program=dict(operator=operator, arguments=_plain(made_arguments)),
                     reference=_plain(reference), labels=_plain(found), best_point=np.asarray(point, dtype=float),
                     seeds=dict(root=int(root), subject=key, labels=list(seed_label), depth_rule=["depth-rule", key]),
-                    environment=records.environment(), wall_seconds=time.perf_counter() - began, notes=dict(notes or {}))
+                    environment=records.environment(), wall_seconds=time.perf_counter() - began,
+                    notes=dict(notes or {}, reference_optimizer=_reference()))
     _check(result)
     if results is not None:
         save(result, results)

@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import block0, driver, fixed, measurement_faults, optimizer_faults, records
+from . import block0, driver, fixed, labels, measurement_faults, optimizer_faults, records
 from .records import Identity
 from .seeds import DESIGNS
 
@@ -65,14 +65,17 @@ class Task:
     @property
     def fingerprint(self) -> str:
         """A short text that changes whenever anything in the task changes.
-        Manifests hold these texts: a change of what is described here, or
-        of how it is written, needs a new number in `MANIFEST`."""
+        Manifests hold these texts: a change of how they are written needs a
+        new number in `MANIFEST`. A characterization also names the settings
+        of the reference optimizer, so that a record made under other
+        settings is refused, task by task, instead of being reused."""
         described = dict(identity=asdict(self.identity), root=self.root, operator=self.operator,
                          arguments="drawn" if self.arguments is None else self.arguments, relation=self.relation,
                          relation_arguments=self.relation_arguments, checkpoints=self.checkpoints, kind=self.kind,
                          points=self.points, zero_point=self.zero_point)
         if self.kind == "labels":               # named only where it applies: the texts of the other kinds stay as they are
             described["starts"] = self.starts
+            described["reference"] = labels.REFERENCE
         return hashlib.sha256(json.dumps(described, sort_keys=True, default=list).encode()).hexdigest()[:32]
 
 

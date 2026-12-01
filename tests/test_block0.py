@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pytest
 
-from src import block0, campaign, records, start
+from src import block0, campaign, labels, records, start
 from src.campaign import characterizations, execute
 from src.exact import expectation
 from src.records import Identity
@@ -24,10 +24,10 @@ def few_starts():
     short; the rule itself is the same."""
     patch = pytest.MonkeyPatch()
     patch.setattr(block0, "DEPTH_STARTS", 3)
-    block0._depth.cache_clear()
+    block0._depth_with.cache_clear()
     yield
     patch.undo()
-    block0._depth.cache_clear()
+    block0._depth_with.cache_clear()
 
 
 def identity(run="source", point=0, subject="ising", n_qubits=4, layers=2, **changes):
@@ -65,7 +65,7 @@ def test_a_depth_that_is_too_small_does_not_pass_and_is_still_recorded():
 
 
 def test_the_rule_is_seeded_by_the_root_and_the_subject(source):
-    block0._depth.cache_clear()
+    block0._depth_with.cache_clear()
     again = block0.characterize(identity(), ROOT)
     assert np.array_equal(again.best_point, source.best_point) and again.labels["gaps"] == source.labels["gaps"]
     other = block0.characterize(identity(), ROOT + 1)
@@ -165,9 +165,9 @@ def test_characterization_is_stored_once_and_read_back(source, tmp_path):
 def test_an_instance_gets_the_same_labels_from_the_stored_point_of_the_source_as_from_a_computed_one(source, tmp_path):
     computed = block0.characterize(identity("A7"), ROOT, "A7", None, 2)
     block0.save(source, tmp_path)
-    block0._depth.cache_clear()
+    block0._depth_with.cache_clear()
     stored = block0.characterize(identity("A7"), ROOT, "A7", None, 2, results=tmp_path)
-    assert block0._depth.cache_info().currsize == 0, "the rule was not run again"
+    assert block0._depth_with.cache_info().currsize == 0, "the rule was not run again"
     assert stored.labels == computed.labels and np.array_equal(stored.best_point, computed.best_point)
     assert block0.load(identity("A7").path(tmp_path)).labels == computed.labels
 
@@ -233,3 +233,61 @@ def test_a_configuration_can_ask_for_characterizations(tmp_path, monkeypatch):
     out = io.StringIO()
     assert start.start(path, tmp_path / "results", out=out) == 0 and "stored 3" in out.getvalue()
     assert records.unreadable(tmp_path / "results") == []
+
+
+def test_a_characterization_made_under_other_reference_settings_is_refused(tmp_path, monkeypatch):
+    tasks = cell(instances=[("A8", "A8", None)])
+    runs = campaign.complete_runs("test", "1b", "ising", 4, 2, "shots", 64, 2, range(1), ROOTS, instances=[("A4", "A4", None)])
+    fixed = campaign.fixed_evaluations("test", "4b", "ising", 4, 2, "shots", 64, range(1), ROOTS, parameter_points=1)
+    before = [task.fingerprint for task in tasks + runs + fixed]
+    assert execute(tasks, tmp_path).complete
+    stored = block0.load(tasks[0].identity.path(tmp_path))
+    assert stored.notes["reference_optimizer"] == json.loads(json.dumps(labels.REFERENCE)), "the record names the settings it was made with"
+    for name, value in (("maxfun", 100000), ("maxiter", 10000), ("ftol", 1e-12)):
+        changed = dict(labels.REFERENCE, options=dict(labels.REFERENCE["options"], **{name: value}))
+        monkeypatch.setattr(labels, "REFERENCE", changed)
+        after = [task.fingerprint for task in tasks + runs + fixed]
+        assert all(a != b for a, b in zip(before[:len(tasks)], after[:len(tasks)])), f"{name}: every characterization changes"
+        assert before[len(tasks):] == after[len(tasks):], f"{name}: runs and fixed evaluations do not depend on it"
+        todo, good, unusable = campaign.examine(tasks, tmp_path)
+        assert not good and len(unusable) == len(tasks) and "another definition" in unusable[0][1], "never reused"
+        with pytest.raises(ValueError, match="another definition"):
+            execute(tasks, tmp_path)
+    monkeypatch.undo()
+    assert campaign.examine(tasks, tmp_path)[1] == tasks, "under its own settings the record is used again"
+
+
+def test_the_point_of_a_stored_source_is_used_only_under_the_same_settings(tmp_path, monkeypatch):
+    tasks = cell(instances=[])
+    assert execute(tasks, tmp_path).complete
+    stored = block0.load(tasks[0].identity.path(tmp_path))
+    instance = dataclasses.replace(tasks[0].identity, run="A8", point=1)
+    marked = np.full_like(stored.best_point, 0.123)
+    real_load = block0.load
+
+    def given(notes):
+        monkeypatch.setattr(block0, "load", lambda path: dataclasses.replace(real_load(path), best_point=marked, notes=notes))
+
+    given(stored.notes)
+    assert np.array_equal(block0._source_point(instance, ROOTS["evaluation"], tmp_path), marked), "same root and settings: read"
+    computed = block0._depth("ising", 4, 2, ROOTS["evaluation"])[1]
+    older = dict(stored.notes, reference_optimizer=dict(stored.notes["reference_optimizer"],
+                                                        options=dict(stored.notes["reference_optimizer"]["options"], maxfun=100000)))
+    without = {key: value for key, value in stored.notes.items() if key != "reference_optimizer"}
+    for notes in (older, without):
+        given(notes)
+        found = block0._source_point(instance, ROOTS["evaluation"], tmp_path)
+        assert np.array_equal(found, computed) and not np.array_equal(found, marked), "other or unnamed settings: computed again"
+    given(stored.notes)
+    assert not np.array_equal(block0._source_point(instance, ROOTS["evaluation"] + 1, tmp_path), marked), "another root: computed again"
+    assert real_load(tasks[0].identity.path(tmp_path)).notes == stored.notes, "the stored source is not changed"
+
+
+def test_the_depth_rule_is_not_reused_across_settings(monkeypatch):
+    first = block0._depth("ising", 4, 1, ROOTS["evaluation"])
+    assert block0._depth("ising", 4, 1, ROOTS["evaluation"]) is first, "computed once per process"
+    monkeypatch.setattr(labels, "REFERENCE", dict(labels.REFERENCE, options=dict(labels.REFERENCE["options"], maxiter=5)))
+    capped = block0._depth("ising", 4, 1, ROOTS["evaluation"])
+    assert capped is not first and max(capped[0]["iterations"]) <= 5, "other settings, another computation"
+    monkeypatch.undo()
+    assert block0._depth("ising", 4, 1, ROOTS["evaluation"]) is first

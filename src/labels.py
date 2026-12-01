@@ -68,8 +68,14 @@ def parity_behaviour(mutant, symmetry, params, seed, points: int = POINTS) -> tu
 # stopping tolerances are set far below TOL, which reduces early stops.
 # Failure to reach a target remains inconclusive. Gradients are central
 # finite differences.
+# The limits are set so that an optimization ends by its convergence test in
+# the cases met so far; an optimization that a limit ends says so in its
+# message, which the depth rule records. maxfun is set above what maxiter
+# allows at the sizes of the study (central differences: about 2p + 1
+# evaluations per iteration at p parameters), so that the iteration limit,
+# not the number of parameters, bounds an optimization.
 REFERENCE = dict(method="L-BFGS-B", jac="3-point",
-                 options=dict(ftol=1e-14, gtol=1e-9, maxiter=10000, maxfun=100000, maxls=50))
+                 options=dict(ftol=1e-14, gtol=1e-9, maxiter=20000, maxfun=10_000_000, maxls=50))
 
 
 def reference_minimize(function, x0):
