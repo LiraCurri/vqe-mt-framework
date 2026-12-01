@@ -21,6 +21,7 @@ continues it; runs that are stored are not repeated."""
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import inspect
 import json
@@ -197,24 +198,32 @@ def _note_version(path: Path, commit: str, new: bool) -> None:
 
 
 class Progress:
-    """Prints a line after the first run and then at most once per interval."""
+    """Prints a line after the first run and then at most once per interval.
+    The time remaining is estimated from the most recent runs, so that a
+    slow first phase does not set the estimate for the whole campaign."""
 
-    def __init__(self, interval: float = 30.0, out=None):
+    def __init__(self, interval: float = 30.0, out=None, window: int = 200):
         self.interval, self.out = interval, out or sys.stdout
         self.began = self.last = time.monotonic()
         self.failed = 0
         self.printed = False
+        self.recent = collections.deque(maxlen=window)
 
     def __call__(self, done, total, identity, status):
         self.failed += status == "failed"
         now = time.monotonic()
+        self.recent.append(now)
         if self.printed and done != total and now - self.last < self.interval:
             return
         self.printed, self.last = True, now
-        elapsed = now - self.began
-        remaining = elapsed / done * (total - done)
-        print(f"{done:>7} of {total}   failed {self.failed}   elapsed {_duration(elapsed)}   "
-              f"remaining about {_duration(remaining)}", file=self.out, flush=True)
+        if done == total:
+            remaining = "none"
+        elif len(self.recent) < min(10, self.recent.maxlen):
+            remaining = "not estimated yet"
+        else:
+            remaining = "about " + _duration((now - self.recent[0]) / (len(self.recent) - 1) * (total - done))
+        print(f"{done:>7} of {total}   failed {self.failed}   elapsed {_duration(now - self.began)}   "
+              f"remaining {remaining}", file=self.out, flush=True)
 
 
 def _duration(seconds: float) -> str:

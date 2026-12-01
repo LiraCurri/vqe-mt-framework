@@ -35,7 +35,7 @@ import math
 import numpy as np
 from scipy.optimize import minimize
 
-from .exact import expectation
+from .exact import evaluator, expectation
 
 POINTS, STARTS, TOL = 20, 20, 1e-6
 
@@ -81,17 +81,21 @@ def reference_minimize(function, x0):
 def best_energy(circ, hamiltonian, params, seed, target: float, starts: int = STARTS,
                 tol: float = TOL, width: float = math.pi) -> tuple[float, int, np.ndarray]:
     """Lowest exact energy found by the reference optimizer (exact
-    statevector energies) from up to `starts` random starts in
+    statevector energies; during an optimization they come from
+    `exact.evaluator`, and the energy kept for a point is computed again by
+    `exact.expectation`) from up to `starts` random starts in
     [-width, width]; the number of starts used; and the point at which that
     energy is attained. Stops at the first start that comes within `tol` of
     `target`."""
     rng = np.random.default_rng(seed)
+    energy = evaluator(circ, hamiltonian, params)        # steers the optimizer; what is kept is computed by `expectation`
     best, point = math.inf, None
     for used in range(1, starts + 1):
         x0 = rng.uniform(-width, width, len(params))
-        result = reference_minimize(lambda th: expectation(circ, hamiltonian, th, params), x0)
-        if result.fun < best:
-            best, point = float(result.fun), np.array(result.x, dtype=float)
+        result = reference_minimize(energy, x0)
+        found = expectation(circ, hamiltonian, result.x, params)
+        if found < best:
+            best, point = float(found), np.array(result.x, dtype=float)
         if best - target <= tol:
             break
     return best, used, point
@@ -106,11 +110,12 @@ def reach_details(circ, hamiltonian, target: float, seed, starts: int = STARTS, 
     itself a success: only `reached` says that the target was attained."""
     rng = np.random.default_rng(seed)
     params = list(circ.parameters)
+    energy = evaluator(circ, hamiltonian)
     records = []
     for _ in range(starts):
         x0 = rng.uniform(-width, width, len(params))
-        result = reference_minimize(lambda th: expectation(circ, hamiltonian, th), x0)
-        gap = float(result.fun - target)
+        result = reference_minimize(energy, x0)
+        gap = float(expectation(circ, hamiltonian, result.x) - target)
         records.append(dict(gap=gap, reached=bool(gap <= tol), gradient=float(np.max(np.abs(result.jac))),
                             iterations=int(result.nit), message=str(result.message)))
     return records

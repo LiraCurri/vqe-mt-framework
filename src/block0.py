@@ -26,7 +26,7 @@ import numpy as np
 
 from . import faults, h2_properties, ising_properties, labels, measurement_faults, optimizer_faults, records, seeds, xxz_properties
 from .driver import ESTIMATOR_FAULTS, HAMILTONIAN_FAULTS, Subject, program, subject
-from .exact import expectation
+from .exact import evaluator, expectation
 from .h2 import h2_energies
 from .records import Identity
 from .subjects import sector_ground_energies
@@ -107,15 +107,16 @@ def depth_rule(sub: Subject, root: int, key: str, starts: int = DEPTH_STARTS) ->
     circ, hamiltonian = sub.circuit, sub.operators[0]
     rng = np.random.default_rng(seeds.derive(root, "depth-rule", key))
     gaps, gradients, iterations, messages, best, point = [], [], [], [], np.inf, None
+    energy = evaluator(circ, hamiltonian)                # steers the optimizer; the gap is computed by `expectation`
     for _ in range(starts):
-        result = labels.reference_minimize(lambda th: expectation(circ, hamiltonian, th),
-                                           rng.uniform(-DEPTH_WIDTH, DEPTH_WIDTH, circ.num_parameters))
-        gaps.append(float(result.fun - sub.ground_energy))
+        result = labels.reference_minimize(energy, rng.uniform(-DEPTH_WIDTH, DEPTH_WIDTH, circ.num_parameters))
+        found = expectation(circ, hamiltonian, result.x)
+        gaps.append(float(found - sub.ground_energy))
         gradients.append(float(np.max(np.abs(result.jac))))
         iterations.append(int(result.nit))
         messages.append(str(result.message))
-        if result.fun < best:
-            best, point = float(result.fun), np.array(result.x, dtype=float)
+        if found < best:
+            best, point = float(found), np.array(result.x, dtype=float)
     reached = sum(gap <= labels.TOL for gap in gaps)
     # per optimization: the gap to the ground energy, the largest component of the final gradient, the number of
     # iterations and the optimizer's own termination message; a normal termination is not by itself a success

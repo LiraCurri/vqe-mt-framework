@@ -212,6 +212,12 @@ def test_progress_is_printed_for_the_first_and_last_run_and_otherwise_at_interva
         progress(done, 5, None, "failed" if done == 2 else "stored")
     lines = out.getvalue().splitlines()
     assert len(lines) == 2 and lines[0].split()[:3] == ["1", "of", "5"] and "failed 1" in lines[1]
+    assert lines[0].endswith("remaining not estimated yet") and lines[1].endswith("remaining none")
+    out = io.StringIO()
+    progress = start.Progress(interval=0, out=out, window=5)
+    for done in range(1, 31):
+        progress(done, 1000, None, "stored")
+    assert "remaining about" in out.getvalue().splitlines()[-1] and "not estimated" not in out.getvalue().splitlines()[-1]
     assert start._duration(59) == "0m59s" and start._duration(3600 * 26 + 61) == "26h01m"
 
 
