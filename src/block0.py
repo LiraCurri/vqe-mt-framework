@@ -26,7 +26,7 @@ from dataclasses import asdict, dataclass, fields
 import numpy as np
 
 from . import faults, h2_properties, ising_properties, labels, measurement_faults, optimizer_faults, records, seeds, xxz_properties
-from .driver import ESTIMATOR_FAULTS, HAMILTONIAN_FAULTS, Subject, program, subject
+from .driver import ESTIMATOR_FAULTS, HAMILTONIAN_FAULTS, START_WIDTH, Subject, program, subject
 from .exact import expectation, value_and_gradient
 from .h2 import h2_energies
 from .records import Identity
@@ -100,17 +100,19 @@ def _integer(sequence) -> int:
     return int(sequence.generate_state(1)[0])
 
 
-def depth_rule(sub: Subject, root: int, key: str, starts: int = DEPTH_STARTS) -> tuple[dict, np.ndarray]:
+def depth_rule(sub: Subject, root: int, key: str, starts: int = DEPTH_STARTS, width: float = DEPTH_WIDTH) -> tuple[dict, np.ndarray]:
     """The depth rule on the circuit as specified: optimizations with the
-    reference optimizer from `starts` points drawn as in the primary
-    initialisation. Returns the outcome and the best point found. Reaching
-    the ground energy exhibits a solution; not reaching it proves nothing."""
+    reference optimizer from `starts` points drawn as in the initialisation
+    of the program, uniform in [-width, width] (the width of the settings of
+    the characterization, `depth_width`). Returns the outcome and the best
+    point found. Reaching the ground energy exhibits a solution; not
+    reaching it proves nothing."""
     circ, hamiltonian = sub.circuit, sub.operators[0]
     rng = np.random.default_rng(seeds.derive(root, "depth-rule", key))
     gaps, gradients, iterations, messages, best, point = [], [], [], [], np.inf, None
     energy = value_and_gradient(circ, hamiltonian)       # steers the optimizer; the gap is computed by `expectation`
     for _ in range(starts):
-        result = labels.reference_minimize(energy, rng.uniform(-DEPTH_WIDTH, DEPTH_WIDTH, circ.num_parameters))
+        result = labels.reference_minimize(energy, rng.uniform(-width, width, circ.num_parameters))
         found = expectation(circ, hamiltonian, result.x)
         gaps.append(float(found - sub.ground_energy))
         gradients.append(float(np.max(np.abs(result.jac))))
@@ -121,7 +123,7 @@ def depth_rule(sub: Subject, root: int, key: str, starts: int = DEPTH_STARTS) ->
     reached = sum(gap <= labels.TOL for gap in gaps)
     # per optimization: the gap to the ground energy, the largest component of the final gradient, the number of
     # iterations and the optimizer's own termination message; a normal termination is not by itself a success
-    outcome = dict(starts=starts, reached=reached, share=reached / starts, passes=bool(reached / starts >= DEPTH_SHARE),
+    outcome = dict(starts=starts, width=float(width), reached=reached, share=reached / starts, passes=bool(reached / starts >= DEPTH_SHARE),
                    gaps=gaps, gradients=gradients, iterations=iterations, messages=messages,
                    best_gap=float(best - sub.ground_energy))
     return outcome, point
@@ -133,31 +135,42 @@ def _subject(name: str, n_qubits: int, layers: int):
     return sub, characterization(sub)
 
 
-def _depth(name: str, n_qubits: int, layers: int, root: int):
-    """The depth rule on a source, computed once per process for each set of
-    settings of the reference optimizer."""
-    return _depth_with(name, n_qubits, layers, root, json.dumps(_reference(), sort_keys=True))
+def depth_width(settings: str) -> float:
+    """The width of the starts of the depth rule: that of the initial points
+    of the settings (`driver.START_WIDTH`), as the rule draws its starts as
+    the program draws its initial point."""
+    return float(START_WIDTH[settings])
+
+
+def _depth(name: str, n_qubits: int, layers: int, root: int, width: float = DEPTH_WIDTH):
+    """The depth rule on a source, computed once per process for each width
+    and each set of settings of the reference optimizer."""
+    return _depth_with(name, n_qubits, layers, root, float(width), json.dumps(_reference(), sort_keys=True))
 
 
 @functools.lru_cache(maxsize=None)
-def _depth_with(name: str, n_qubits: int, layers: int, root: int, reference: str):
-    return depth_rule(_subject(name, n_qubits, layers)[0], root, f"{name}-{n_qubits}q-{layers}l", DEPTH_STARTS)
+def _depth_with(name: str, n_qubits: int, layers: int, root: int, width: float, reference: str):
+    return depth_rule(_subject(name, n_qubits, layers)[0], root, f"{name}-{n_qubits}q-{layers}l", DEPTH_STARTS, width)
 
 
 def _source_point(identity: Identity, root: int, results) -> np.ndarray:
     """The best point of the depth rule for the source of `identity`: read
     from the stored characterization of the source if it was made with the
-    same seed root and the same settings of the reference optimizer, computed
-    otherwise. Both give the same point, since the rule is seeded and the
-    settings are the same. A stored source made otherwise is not used and
-    not changed."""
+    same seed root, the same settings of the reference optimizer and the same
+    width of the starts, computed otherwise. Both give the same point, since
+    the rule is seeded and the settings are the same. A stored source made
+    otherwise is not used and not changed. A record without the width was
+    made before the width was recorded, when it was 0.1 for every
+    characterization."""
+    width = depth_width(identity.settings)
     if results is not None:
         path = Identity(**{**asdict(identity), "run": SOURCE, "point": 0}).path(results)
         if path.exists():
             stored = load(path)
-            if stored.seeds.get("root") == int(root) and stored.notes.get("reference_optimizer") == _reference():
+            if (stored.seeds.get("root") == int(root) and stored.notes.get("reference_optimizer") == _reference()
+                    and stored.notes.get("depth_width", DEPTH_WIDTH) == width):
                 return stored.best_point
-    return _depth(identity.subject, identity.n_qubits, identity.layers, root)[1]
+    return _depth(identity.subject, identity.n_qubits, identity.layers, root, width)[1]
 
 
 def _reference() -> dict:
@@ -209,7 +222,7 @@ def characterize(identity: Identity, root: int, operator: str = "", arguments=No
     if operator == "":
         if identity.point != 0:
             raise ValueError("the source is characterized once per set, as point 0")
-        depth, ground_point = _depth(identity.subject, identity.n_qubits, identity.layers, root)
+        depth, ground_point = _depth(identity.subject, identity.n_qubits, identity.layers, root, depth_width(identity.settings))
     else:
         ground_point = _source_point(identity, root, results)
     source, hamiltonian = sub.circuit, sub.operators[0]
@@ -250,7 +263,7 @@ def characterize(identity: Identity, root: int, operator: str = "", arguments=No
                     reference=_plain(reference), labels=_plain(found), best_point=np.asarray(point, dtype=float),
                     seeds=dict(root=int(root), subject=key, labels=list(seed_label), depth_rule=["depth-rule", key]),
                     environment=records.environment(), wall_seconds=time.perf_counter() - began,
-                    notes=dict(notes or {}, reference_optimizer=_reference()))
+                    notes=dict(notes or {}, reference_optimizer=_reference(), depth_width=depth_width(identity.settings)))
     _check(result)
     if results is not None:
         save(result, results)

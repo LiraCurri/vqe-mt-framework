@@ -62,6 +62,10 @@ class Task:
         reader = {"fixed": fixed.load, "labels": block0.load}.get(self.kind, records.load)
         return reader(path).notes.get("task")
 
+    def described(self) -> dict:
+        """What the fingerprint is computed from."""
+        return self._described()
+
     @property
     def fingerprint(self) -> str:
         """A short text that changes whenever anything in the task changes.
@@ -71,6 +75,9 @@ class Task:
         values of its execution settings (initial box, step sizes), so that a
         record made under other values is refused, task by task, instead of
         being reused."""
+        return hashlib.sha256(json.dumps(self._described(), sort_keys=True, default=list).encode()).hexdigest()[:32]
+
+    def _described(self) -> dict:
         described = dict(identity=asdict(self.identity), root=self.root, operator=self.operator,
                          arguments="drawn" if self.arguments is None else self.arguments, relation=self.relation,
                          relation_arguments=self.relation_arguments, checkpoints=self.checkpoints, kind=self.kind,
@@ -78,9 +85,11 @@ class Task:
         if self.kind == "labels":               # named only where it applies: the texts of the other kinds stay as they are
             described["starts"] = self.starts
             described["reference"] = labels.REFERENCE
+            if block0.depth_width(self.identity.settings) != block0.DEPTH_WIDTH:
+                described["depth_width"] = block0.depth_width(self.identity.settings)    # named where it differs: 0.1 texts stay
         if self.kind == "run":
             described["execution"] = dict(driver.SETTINGS[self.identity.settings], optimizer=driver.optimizer_of(self.identity.settings))
-        return hashlib.sha256(json.dumps(described, sort_keys=True, default=list).encode()).hexdigest()[:32]
+        return described
 
 
 def _pairs(arguments):

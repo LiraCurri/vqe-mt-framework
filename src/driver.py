@@ -38,6 +38,7 @@ SETTINGS = {
     "candidate-2": dict(width=0.1, optimizer="spsa-2"),
     "candidate-3": dict(width=0.1, optimizer="spsa-3"),
     "candidate-4": dict(width=0.1, optimizer="spsa-4"),
+    "full-range-candidate-1": dict(width=float(np.pi), optimizer="spsa-1"),
 }
 START_WIDTH = {name: given["width"] for name, given in SETTINGS.items()}
 

@@ -316,7 +316,8 @@ def test_the_configurations_and_settings_names_are_pinned():
                               "spsa-2": dict(perturbation=0.2, target=np.pi / 10), "spsa-3": dict(perturbation=0.4, target=np.pi / 10),
                               "spsa-4": dict(perturbation=0.2, target=4 * np.pi / 10)}
     assert driver.SETTINGS == {"primary": dict(width=0.1, optimizer="spsa-0"), "full-range": dict(width=float(np.pi), optimizer="spsa-0"),
-                               **{f"candidate-{k}": dict(width=0.1, optimizer=f"spsa-{k}") for k in range(1, 5)}}
+                               **{f"candidate-{k}": dict(width=0.1, optimizer=f"spsa-{k}") for k in range(1, 5)},
+                               "full-range-candidate-1": dict(width=float(np.pi), optimizer="spsa-1")}
 
 
 def test_the_default_configuration_is_the_library_default():
@@ -351,3 +352,11 @@ def test_the_fingerprint_of_a_run_names_its_execution_settings():
     assert len({task.fingerprint for task in tasks.values()}) == len(driver.SETTINGS)
     fixed = campaign.fixed_evaluations("test", "4b", "ising", 4, 2, "shots", 256, range(1), dict(pilot=1, calibration=2, evaluation=3))
     assert all(task.kind != "run" for task in fixed), "the step sizes play no part in an evaluation at fixed parameters"
+
+
+def test_a_full_range_start_is_the_same_draw_at_the_larger_width():
+    """Option B on S2: the start of a point is the draw of candidate-1 scaled
+    from 0.1 to pi, with the same optimizer and shot seeds."""
+    narrow, wide = (driver.run(identity(subject="h2", layers=3, settings=s), ROOT) for s in ("candidate-1", "full-range-candidate-1"))
+    assert np.allclose(wide.theta[50], narrow.theta[50] * (np.pi / 0.1), rtol=0, atol=1e-12)
+    assert narrow.notes["optimizer"] == wide.notes["optimizer"] == driver.optimizer_of("candidate-1")

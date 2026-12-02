@@ -291,3 +291,51 @@ def test_the_depth_rule_is_not_reused_across_settings(monkeypatch):
     assert capped is not first and max(capped[0]["iterations"]) <= 5, "other settings, another computation"
     monkeypatch.undo()
     assert block0._depth("ising", 4, 1, ROOTS["evaluation"]) is first
+
+
+# ---------------------------------------------------------------- the width of the depth rule's starts
+def test_the_depth_rule_draws_its_starts_as_the_program_draws_its_initial_point():
+    assert block0.depth_width("primary") == block0.depth_width("candidate-1") == 0.1
+    assert block0.depth_width("full-range-candidate-1") == block0.depth_width("full-range") == float(np.pi)
+    sub = block0._subject("ising", 4, 1)[0]
+    narrow, _ = block0.depth_rule(sub, ROOTS["evaluation"], "ising-4q-1l", 2, 0.1)
+    wide, _ = block0.depth_rule(sub, ROOTS["evaluation"], "ising-4q-1l", 2, float(np.pi))
+    assert narrow["width"] == 0.1 and wide["width"] == float(np.pi) and narrow["gaps"] != wide["gaps"]
+
+
+def test_a_full_range_source_is_a_record_of_its_own(tmp_path):
+    narrow = cell(instances=[])
+    wide = campaign.characterizations("test", "ising", 4, 2, range(1), ROOTS, settings="full-range-candidate-1")
+    assert narrow[0].identity.path(tmp_path) != wide[0].identity.path(tmp_path), "beside the old one, never taken for it"
+    assert narrow[0].fingerprint != wide[0].fingerprint
+    assert execute(narrow + wide, tmp_path).complete
+    stored = {task.identity.settings: block0.load(task.identity.path(tmp_path)) for task in narrow + wide}
+    assert stored["primary"].notes["depth_width"] == 0.1 and stored["full-range-candidate-1"].notes["depth_width"] == float(np.pi)
+
+
+def test_the_source_point_is_read_only_at_the_same_width(tmp_path, monkeypatch):
+    tasks = cell(instances=[])
+    assert execute(tasks, tmp_path).complete
+    stored = block0.load(tasks[0].identity.path(tmp_path))
+    instance = dataclasses.replace(tasks[0].identity, run="A8", point=1)
+    marked = np.full_like(stored.best_point, 0.123)
+    real_load = block0.load
+
+    def given(notes):
+        monkeypatch.setattr(block0, "load", lambda path: dataclasses.replace(real_load(path), best_point=marked, notes=notes))
+
+    given(dict(stored.notes, depth_width=float(np.pi)))
+    assert not np.array_equal(block0._source_point(instance, ROOTS["evaluation"], tmp_path), marked), "another width: computed again"
+    given({key: value for key, value in stored.notes.items() if key != "depth_width"})
+    assert np.array_equal(block0._source_point(instance, ROOTS["evaluation"], tmp_path), marked), \
+        "a record without the width was made at 0.1"
+    given(stored.notes)
+    assert np.array_equal(block0._source_point(instance, ROOTS["evaluation"], tmp_path), marked)
+
+
+def test_the_width_is_named_in_a_fingerprint_only_where_it_differs():
+    """Characterizations at 0.1 keep the texts they had, so stored depth and
+    label records stay valid; a wider one is named."""
+    narrow = campaign.characterizations("test", "ising", 4, 2, range(1), ROOTS)[0]
+    wide = campaign.characterizations("test", "ising", 4, 2, range(1), ROOTS, settings="full-range-candidate-1")[0]
+    assert "depth_width" not in narrow.described() and wide.described()["depth_width"] == float(np.pi)
