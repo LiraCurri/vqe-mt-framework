@@ -25,8 +25,90 @@
    "set": "pilot",
    "points": {
     "first": 0,
-    "count": 1
-   }
+    "count": 40
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ]
   },
   {
    "plan": "characterizations",
@@ -69,8 +151,57 @@
    "set": "pilot",
    "points": {
     "first": 0,
-    "count": 1
-   }
+    "count": 40
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    }
+   ]
   },
   {
    "plan": "characterizations",
@@ -113,8 +244,57 @@
    "set": "pilot",
    "points": {
     "first": 0,
-    "count": 1
-   }
+    "count": 40
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    }
+   ]
   },
   {
    "plan": "characterizations",
@@ -146,8 +326,90 @@
    "set": "pilot",
    "points": {
     "first": 0,
-    "count": 1
-   }
+    "count": 40
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ]
   },
   {
    "plan": "characterizations",
@@ -190,8 +452,53 @@
    "set": "pilot",
    "points": {
     "first": 0,
-    "count": 1
-   }
+    "count": 40
+   },
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    }
+   ]
   },
   {
    "plan": "characterizations",

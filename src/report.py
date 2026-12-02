@@ -2,6 +2,7 @@
 
     python -m src.report --results <directory> --campaign <name> --out <directory> [--roles <roles.json>]
     python -m src.report ... --roles <roles.json> --configuration <configuration.json> --confirmatory
+    python -m src.report ... --eligibility <cells.json>
 
 Every table is written as a CSV file into the output directory, which must
 lie outside the repository. Nothing is executed: the tables are functions of
@@ -27,6 +28,9 @@ the stored files. The kinds of check are kept in separate tables:
   confirmatory.csv        the confirmatory tests, with adjusted p-values
   hypotheses.csv          the verdict per hypothesis
   descriptive.csv         descriptive comparisons: intervals, no verdicts
+  eligibility.csv         with --eligibility: for each of the 16 tests, the
+                          points with an eligible instance by the labels of
+                          Block 0 alone, and why the others are not eligible
 
 A rate over starting points carries an exact interval; a rate or a
 difference that pools several verdicts per point carries a percentile
@@ -279,6 +283,24 @@ def complete_campaign(store: Store, configuration, results, required: bool = Tru
     return differences
 
 
+def eligibility_table(labels_rows, given: dict) -> list[dict]:
+    """The rows of eligibility.csv. `given` names the cells of S1, S2 and S3
+    as [subject, n_qubits, layers], and the set ("set", default "pilot")."""
+    unknown = sorted(set(given) - {"S1", "S2", "S3", "set"})
+    if unknown:
+        raise ValueError(f"unknown keys {unknown} in the eligibility cells; the keys are S1, S2, S3 and set")
+    cells = {role: tuple(given[role]) for role in ("S1", "S2", "S3") if role in given}
+    rows = []
+    for entry in inference.eligibility(labels_rows, cells, given.get("set", "pilot")):
+        rows.append(dict(test=entry["test"], label_free=entry.get("label_free", False), cell=entry.get("cell"), points=entry.get("points"),
+                         points_eligible=entry.get("points_eligible"), points_first_group=entry.get("points_first_group"),
+                         points_second_group=entry.get("points_second_group"),
+                         eligible_by_operator=json.dumps(entry["eligible_by_operator"]) if "eligible_by_operator" in entry else None,
+                         not_eligible=json.dumps(entry["not_eligible"]) if "not_eligible" in entry else None,
+                         no_eligible_point=entry.get("no_eligible_point"), note=entry.get("note") or entry.get("reason")))
+    return rows
+
+
 def write(tables_by_name: dict, out) -> list[Path]:
     """Write each table as <name>.csv into `out`. An empty table is written
     with no rows, so that its absence is never mistaken for a missing run."""
@@ -305,6 +327,7 @@ def main(arguments=None) -> int:
     parser.add_argument("--roles", help="file naming the cells of the confirmatory tests (JSON)")
     parser.add_argument("--alpha", type=float, default=analysis.ALPHA, help="level of the verdicts (default 0.05)")
     parser.add_argument("--configuration", help="configuration of the campaign, to check the stored files against")
+    parser.add_argument("--eligibility", help="file naming the cells of S1, S2 and S3 whose labels decide eligibility (JSON)")
     parser.add_argument("--confirmatory", action="store_true",
                         help="the confirmatory analysis: refused unless the campaign is complete (needs --configuration and --roles)")
     given = parser.parse_args(arguments)
@@ -321,7 +344,10 @@ def main(arguments=None) -> int:
         if given.configuration:
             complete_campaign(store, given.configuration, given.results, required=given.confirmatory)
         roles = json.loads(Path(given.roles).read_text(encoding="utf-8")) if given.roles else None
-        written = write(tables(store, given.alpha, roles, confirmatory=given.confirmatory), out)
+        found = tables(store, given.alpha, roles, confirmatory=given.confirmatory)
+        if given.eligibility:
+            found["eligibility"] = eligibility_table(found["labels"], json.loads(Path(given.eligibility).read_text(encoding="utf-8")))
+        written = write(found, out)
     except (ValueError, KeyError, OSError) as error:
         print(f"no tables written: {error}", file=sys.stderr)
         return 2

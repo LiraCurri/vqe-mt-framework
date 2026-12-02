@@ -26,6 +26,7 @@ area under the ROC curve a percentile interval from resampled points. None
 of them enters the Holm family."""
 from __future__ import annotations
 
+import collections
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -195,6 +196,25 @@ def _label(flags: Flags, point, run, name):
     return None if labels is None else labels.get(name)
 
 
+# ---------------------------------------------------------------- eligibility, from the labels of Block 0 only
+# One definition per condition, used by the tests and by `eligibility`.
+def changes_function(labels) -> bool:
+    """H1, H7: the instance changes the energy function (exact calculation)."""
+    return bool(labels) and labels.get("function_changed") is True
+
+
+def reachable_minimum(labels) -> bool:
+    """H7, second group: the function changes and a point of the mutant
+    reaching E0 was exhibited."""
+    return changes_function(labels) and labels.get("minimum") == "reachable"
+
+
+def other_symmetry(labels, intended: float) -> bool:
+    """H4a and H10 (H4a): a proven symmetry value other than the intended one."""
+    proven = labels.get("proven_parity") if labels else None
+    return proven is not None and abs(proven - intended) > 1e-9
+
+
 # ---------------------------------------------------------------- the confirmatory family
 @dataclass
 class Planned:
@@ -223,8 +243,8 @@ def _runs_tests(subject: str, flags: Flags | None) -> list[Planned]:
     plans[0].d, plans[0].left_out = paired(flags, pooled, ("optimizer-shared", "final"), ("independent", "final"))
     plans[1].d, plans[1].left_out = paired(flags, pooled, ("optimizer-shared", "trajectory"), ("optimizer-shared", "final"))
     plans[2].d, plans[2].left_out = paired(flags, loop, ("optimizer-shared", "combined_time"), ("independent", "combined_time"))
-    changed = lambda point, run: _label(flags, point, run, "function_changed") is True                       # noqa: E731
-    reachable = lambda point, run: changed(point, run) and _label(flags, point, run, "minimum") == "reachable"   # noqa: E731
+    changed = lambda point, run: changes_function(flags.labels.get((point, run)))                     # noqa: E731
+    reachable = lambda point, run: reachable_minimum(flags.labels.get((point, run)))                   # noqa: E731
     plans[3].d, plans[3].left_out = between_groups(flags, flags.runs(("A4", "A5")), flags.runs(("A2", "A7", "C2")),
                                                    "independent", "final", changed, reachable)
     for plan in plans:
@@ -245,7 +265,7 @@ def _h1(subject: str, flags: Flags | None, fixed_rows) -> Planned:
         differences = []
         for run in flags.runs(ANSATZ):
             fixed_row, b = at_fixed.get((point, run)), flags.value(point, "optimizer-shared", run, "combined_time")
-            if _label(flags, point, run, "function_changed") is not True:
+            if not changes_function(flags.labels.get((point, run))):
                 continue                             # not eligible: the instance does not change the function, by Block 0
             if fixed_row is None or fixed_row["flags"]["energy"] is None or b is None:
                 flags.problems.append(f"H1 {subject}: {run} at point {point} lacks a verdict at fixed parameters or of the complete runs")
@@ -276,8 +296,7 @@ def _symmetry_against_energy(name: str, hypothesis: str, subject: str, flags: Fl
         return plan
 
     def eligible(point, run):
-        proven = _label(flags, point, run, "proven_parity")
-        return proven is not None and abs(proven - intended) > 1e-9
+        return other_symmetry(flags.labels.get((point, run)), intended)
     plan.d, plan.left_out = paired(flags, sorted(flags.operator), ("optimizer-shared", "symmetry"), ("optimizer-shared", "trajectory"), eligible)
     if not plan.d:
         plan.missing = "no point with an instance of proven symmetry value other than the intended one"
@@ -547,7 +566,7 @@ def _h1_shares(flags: Flags, fixed_rows, competitors):
         for run in flags.runs(ANSATZ):
             fixed_row = at_fixed.get((point, run))
             rival = [flags.value(point, design, run, rule) for design, rule in competitors]
-            if (_label(flags, point, run, "function_changed") is True and fixed_row is not None
+            if (changes_function(flags.labels.get((point, run))) and fixed_row is not None
                     and fixed_row["flags"]["energy"] is not None and None not in rival):
                 mine.append(float(fixed_row["flags"]["energy"]))
                 theirs.append(rival)
@@ -612,8 +631,7 @@ def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s
 
     def other_value(flags, intended):
         def eligible(point, run):
-            proven = _label(flags, point, run, "proven_parity")
-            return proven is not None and abs(proven - intended) > 1e-9
+            return other_symmetry(flags.labels.get((point, run)), intended)
         return eligible
 
     everything = lambda flags: sorted(flags.operator)                        # noqa: E731
@@ -768,4 +786,97 @@ def ablation_shortfalls(rows, designs=analysis.DESIGNS) -> list[dict]:
             if short:
                 worst = max(sorted(short), key=lambda run: short[run])
                 out.append(dict(design=design, rule=name, largest_shortfall=short[worst], at=worst, instances=len(short)))
+    return out
+
+
+# ---------------------------------------------------------------- eligibility of the confirmatory tests, before any run
+# Why an instance is not eligible, and on what that rests.
+NOT_CHANGED = "does not change the function (exact calculation)"
+OUT_OF_REACH = "minimum proven out of reach (proof)"
+NOT_SHOWN = "minimum not shown reachable (the search did not reach it; not a proof)"
+NO_VALUE = "no proven symmetry value (it depends on the parameters)"
+SAME_VALUE = "proven symmetry value equals the intended one (proof)"
+SHOWN_BY_PROOF = (NOT_CHANGED, OUT_OF_REACH, NO_VALUE, SAME_VALUE)
+
+# The tests whose population depends on labels, with the operators they draw on; every other test of the family uses
+# every instance it names, at every point where the instance is run.
+LABELLED = (("H1", ANSATZ), ("H7", ("A4", "A5", "A2", "A7", "C2")), ("H4a", None))
+LABEL_FREE = ("H2 S1", "H2 S2", "H3 S1", "H3 S2", "H5 S1", "H5 S2", "H8 S1 under noise", "H8 S1 without noise", "H10 (H2) S3", "H10 (H3) S3")
+
+
+def _why_not(test: str, operator: str, labels, intended=None) -> str | None:
+    """None if the instance is eligible for `test`, else the reason."""
+    if test == "H4a":
+        if other_symmetry(labels, intended):
+            return None
+        return NO_VALUE if labels.get("proven_parity") is None else SAME_VALUE
+    if not changes_function(labels):
+        return NOT_CHANGED
+    if test == "H7" and operator in ("A2", "A7", "C2"):
+        if reachable_minimum(labels):
+            return None
+        return OUT_OF_REACH if labels.get("minimum") == "restricted" else NOT_SHOWN
+    return None
+
+
+def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
+    """For each test of the family whose population depends on labels, from
+    the rows of the labels table (`report.labels_table`) alone: the points
+    with an eligible instance, the eligible instances by operator, and, for
+    the instances that are not eligible, the reasons. For H7 the points where
+    each group is represented and where both are. `cells` gives the subject,
+    size and depth of S1, S2 and S3. A test with no eligible point is
+    classed `impossible for these instances` when every reason rests on proof
+    or exact calculation, and `not shown` when a search left a minimum
+    unresolved: an unresolved minimum is not a proof of unreachability.
+    Refused if a point lacks the label of an instance the other points
+    have."""
+    tests = [("H1 S1", "H1", "S1", None), ("H1 S2", "H1", "S2", None), ("H7 S1", "H7", "S1", None), ("H7 S2", "H7", "S2", None),
+             ("H4a S1", "H4a", "S1", 1.0), ("H10 (H4a) S3", "H4a", "S3", -1.0)]
+    out = []
+    for name, test, role, intended in tests:
+        if role not in cells:
+            out.append(dict(test=name, available=False, reason=f"no cell given for {role}"))
+            continue
+        subject, n_qubits, layers = cells[role]
+        kept = [row for row in rows if row["subject"] == subject and row["n_qubits"] == n_qubits and row["layers"] == layers
+                and row["set"] == set_name and row["of"] == "circuit"]
+        operators = dict(LABELLED)[test] or sorted({row["operator"] for row in kept})
+        points = sorted({row["point"] for row in kept})
+        present = collections.defaultdict(set)
+        for row in kept:
+            present[row["point"]].add(row["operator"])
+        every = set().union(*present.values()) if present else set()
+        short = [point for point in points if present[point] != every]
+        if short:
+            raise ValueError(f"{name}: labels missing at {len(short)} points, the first {short[0]}: "
+                             f"{sorted(every - present[short[0]])}; a missing label is never counted as a reason")
+        eligible, reasons, by_point = collections.Counter(), collections.Counter(), collections.defaultdict(set)
+        for row in kept:
+            if row["operator"] not in operators:
+                continue
+            why = _why_not(test, row["operator"], row, intended)
+            if why is None:
+                eligible[row["operator"]] += 1
+                by_point[row["point"]].add(row["operator"])
+            else:
+                reasons[(row["operator"], why)] += 1
+        entry = dict(test=name, available=True, subject=role, cell=f"{subject} {n_qubits}q {layers}l", points=len(points),
+                     eligible_by_operator=dict(sorted(eligible.items())),
+                     not_eligible=[dict(operator=operator, reason=why, instances=count) for (operator, why), count in sorted(reasons.items())])
+        if test == "H7":
+            first = {point for point, found in by_point.items() if found & {"A4", "A5"}}
+            second = {point for point, found in by_point.items() if found & {"A2", "A7", "C2"}}
+            entry.update(points_first_group=len(first), points_second_group=len(second), points_eligible=len(first & second))
+        else:
+            entry["points_eligible"] = len(by_point)
+        if entry["points_eligible"] == 0:
+            grounds = {why for (_, why) in reasons}
+            entry["no_eligible_point"] = ("impossible for these instances (every reason rests on proof or exact calculation)"
+                                          if grounds and grounds <= set(SHOWN_BY_PROOF) else
+                                          "not shown: some instance was not shown eligible by the search; not a proof")
+        out.append(entry)
+    for name in LABEL_FREE:
+        out.append(dict(test=name, available=True, label_free=True,
+                        note="uses every instance it names at every point where it is run; no label decides it"))
     return out

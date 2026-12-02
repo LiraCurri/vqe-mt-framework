@@ -420,3 +420,90 @@ def test_largest_shortfall_of_a_rule_against_the_best_signal_of_each_operator():
     assert found["symmetry"]["largest_shortfall"] == 1.0 and found["symmetry"]["at"] == "A8" and found["symmetry"]["instances"] == 2
     assert found["trajectory"]["largest_shortfall"] == 1.0 and found["final"]["largest_shortfall"] == 0.75 and found["final"]["at"] == "M3"
     assert found["combined_observable"]["largest_shortfall"] == 1.0, "controls and valid pairs are not among the operators"
+
+
+# ---------------------------------------------------------------- eligibility before any run
+def label_row(point, operator, subject="ising", n_qubits=4, layers=2, set_name="pilot", **labels):
+    return dict(subject=subject, n_qubits=n_qubits, layers=layers, set=set_name, point=point, run=operator, of="circuit",
+                operator=operator, **labels)
+
+
+CELLS = {"S1": ("ising", 4, 2), "S2": ("h2", 4, 3), "S3": ("xxz", 6, 2)}
+
+
+def pilot_labels():
+    """Four points on each subject, with every reason represented."""
+    rows = []
+    for point in range(4):
+        rows += [label_row(point, "A1", function_changed=True, proven_parity=-1.0, minimum="restricted"),
+                 label_row(point, "A2", function_changed=True, proven_parity=None, minimum="reachable" if point < 2 else "unresolved"),
+                 label_row(point, "A4", function_changed=point != 3, proven_parity=1.0, minimum="reachable"),
+                 label_row(point, "A7", function_changed=True, proven_parity=1.0, minimum="restricted"),
+                 label_row(point, "C2", function_changed=False, proven_parity=1.0, minimum="reachable"),
+                 label_row(point, "I1", function_changed=True, proven_parity=0.0, minimum="restricted")]
+        rows += [label_row(point, "A4", "h2", 4, 3, function_changed=True, proven_parity=None, minimum="reachable"),
+                 label_row(point, "A5", "h2", 4, 3, function_changed=True, proven_parity=None, minimum="reachable"),
+                 label_row(point, "A2", "h2", 4, 3, function_changed=True, proven_parity=None, minimum="unresolved"),
+                 label_row(point, "A7", "h2", 4, 3, function_changed=True, proven_parity=None, minimum="restricted"),
+                 label_row(point, "C2", "h2", 4, 3, function_changed=True, proven_parity=None, minimum="unresolved")]
+        rows += [label_row(point, "A4", "xxz", 6, 2, function_changed=True, proven_parity=-1.0, minimum="reachable"),
+                 label_row(point, "I1", "xxz", 6, 2, function_changed=True, proven_parity=-1.0 if point % 2 else 1.0, minimum="restricted")]
+    rows.append(label_row(0, "A2", set_name="evaluation", function_changed=True, minimum="reachable"))     # another set: not counted
+    return rows
+
+
+def test_eligibility_counts_points_instances_and_reasons():
+    found = {entry["test"]: entry for entry in inf.eligibility(pilot_labels(), CELLS)}
+    h1 = found["H1 S1"]
+    assert h1["points"] == 4 and h1["points_eligible"] == 4 and h1["eligible_by_operator"] == {"A1": 4, "A2": 4, "A4": 3, "A7": 4}
+    assert {"operator": "A4", "reason": inf.NOT_CHANGED, "instances": 1} in h1["not_eligible"]
+    h7 = found["H7 S1"]
+    assert (h7["points_first_group"], h7["points_second_group"], h7["points_eligible"]) == (3, 2, 2), "both groups at the same point"
+    assert h7["eligible_by_operator"] == {"A2": 2, "A4": 3}
+    reasons = {(row["operator"], row["reason"]): row["instances"] for row in h7["not_eligible"]}
+    assert reasons == {("A2", inf.NOT_SHOWN): 2, ("A7", inf.OUT_OF_REACH): 4, ("C2", inf.NOT_CHANGED): 4, ("A4", inf.NOT_CHANGED): 1}
+    h4a = found["H4a S1"]
+    assert h4a["points_eligible"] == 4 and h4a["eligible_by_operator"] == {"A1": 4, "I1": 4}
+    assert {(row["operator"], row["reason"]) for row in h4a["not_eligible"]} == {("A2", inf.NO_VALUE), ("A4", inf.SAME_VALUE),
+                                                                                ("A7", inf.SAME_VALUE), ("C2", inf.SAME_VALUE)}
+    h10 = found["H10 (H4a) S3"]
+    assert h10["points_eligible"] == 2 and h10["eligible_by_operator"] == {"I1": 2}, "S3 intends -1"
+    assert "no_eligible_point" not in h1
+
+
+def test_a_test_without_eligible_points_is_classed_by_what_its_reasons_rest_on():
+    found = {entry["test"]: entry for entry in inf.eligibility(pilot_labels(), CELLS)}
+    s2 = found["H7 S2"]
+    assert s2["points_first_group"] == 4 and s2["points_eligible"] == 0
+    assert s2["no_eligible_point"].startswith("not shown"), "unresolved minima: the search did not show it; not a proof"
+    proven = [row for row in pilot_labels() if not (row["subject"] == "h2" and row["operator"] in ("A2", "C2"))]
+    s2 = {entry["test"]: entry for entry in inf.eligibility(proven, CELLS)}["H7 S2"]
+    assert s2["points_eligible"] == 0 and s2["no_eligible_point"].startswith("impossible for these instances")
+    assert {entry["test"]: entry for entry in inf.eligibility(pilot_labels(), CELLS)}["H4a S1"].get("no_eligible_point") is None
+
+
+def test_eligibility_names_the_sixteen_tests_of_the_family_and_refuses_missing_labels():
+    found = inf.eligibility(pilot_labels(), CELLS)
+    family = inf.confirmatory(strict=False, resamples=100)["tests"]
+    assert sorted(entry["test"] for entry in found) == sorted(family) and len(found) == 16
+    assert all(entry.get("label_free") for entry in found if entry["test"] in inf.LABEL_FREE)
+    short = [row for row in pilot_labels() if not (row["point"] == 2 and row["operator"] == "A7" and row["subject"] == "ising")]
+    with pytest.raises(ValueError, match="labels missing at 1 points, the first 2: \\['A7'\\]"):
+        inf.eligibility(short, CELLS)
+    assert {entry["test"]: entry for entry in inf.eligibility(pilot_labels(), {"S1": CELLS["S1"]})}["H1 S2"]["available"] is False
+
+
+def test_eligibility_and_the_tests_use_the_same_conditions(analysed):
+    """On the stored labels of the test campaign: the points the count calls
+    eligible for H1 are those at which the confirmatory test finds an
+    eligible instance."""
+    from src import report
+    store = an.Store(analysed, ac.NAME)
+    rows = report.labels_table(store)
+    cell = (ac.SUBJECT["subject"], ac.SUBJECT["n_qubits"], ac.SUBJECT["layers"])
+    entry = {e["test"]: e for e in inf.eligibility(rows, {"S1": cell}, "evaluation")}["H1 S1"]
+    flags = inf.Flags(an.regression_runs(store, RUNS))
+    by_tests = {point for point in flags.points for run in flags.runs(inf.ANSATZ) if inf.changes_function(flags.labels.get((point, run)))}
+    labelled = {row["point"] for row in rows if row["set"] == "evaluation" and row["of"] == "circuit" and row["subject"] == cell[0]
+                and row["operator"] in inf.ANSATZ and inf.changes_function(row)}
+    assert entry["points_eligible"] == len(labelled) == len(by_tests & labelled) > 0
