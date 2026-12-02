@@ -829,8 +829,8 @@ def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
     classed `impossible for these instances` when every reason rests on proof
     or exact calculation, and `not shown` when a search left a minimum
     unresolved: an unresolved minimum is not a proof of unreachability.
-    Refused if a point lacks the label of an instance the other points
-    have."""
+    Refused if a cell has no labels of instances, or if a point lacks the
+    label of an instance the other points have."""
     tests = [("H1 S1", "H1", "S1", None), ("H1 S2", "H1", "S2", None), ("H7 S1", "H7", "S1", None), ("H7 S2", "H7", "S2", None),
              ("H4a S1", "H4a", "S1", 1.0), ("H10 (H4a) S3", "H4a", "S3", -1.0)]
     out = []
@@ -843,6 +843,9 @@ def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
                 and row["set"] == set_name and row["of"] == "circuit"]
         operators = dict(LABELLED)[test] or sorted({row["operator"] for row in kept})
         points = sorted({row["point"] for row in kept})
+        if not points:
+            raise ValueError(f"{name}: no labels of instances of {subject} {n_qubits}q {layers}l in the set {set_name!r}; "
+                             "nothing is counted")
         present = collections.defaultdict(set)
         for row in kept:
             present[row["point"]].add(row["operator"])

@@ -507,3 +507,15 @@ def test_eligibility_and_the_tests_use_the_same_conditions(analysed):
     labelled = {row["point"] for row in rows if row["set"] == "evaluation" and row["of"] == "circuit" and row["subject"] == cell[0]
                 and row["operator"] in inf.ANSATZ and inf.changes_function(row)}
     assert entry["points_eligible"] == len(labelled) == len(by_tests & labelled) > 0
+
+
+def test_a_cell_without_labels_is_refused_not_classed():
+    """Before the labels exist, nothing may be said about a test: a cell
+    with only its source, or with nothing, stops the count."""
+    only_sources = [dict(row, of="source", operator="", run="source") for row in pilot_labels() if row["point"] == 0][:3]
+    with pytest.raises(ValueError, match="H1 S1: no labels of instances of ising 4q 2l in the set 'pilot'"):
+        inf.eligibility(only_sources, CELLS)
+    with pytest.raises(ValueError, match="no labels of instances"):
+        inf.eligibility([], CELLS)
+    with pytest.raises(ValueError, match="no labels of instances"):
+        inf.eligibility(pilot_labels(), CELLS, "evaluation")
