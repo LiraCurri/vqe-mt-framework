@@ -18,8 +18,12 @@ The rule (iteration k = 1, 2, ..., current point x, initial point x0):
                    accepted candidates
 
 This is the rule of the calibrated, first-order configuration used by
-`vqe.run_spsa`. A run with other settings (for example fixed step sizes
-without calibration) has a different trace and needs its own rule."""
+`vqe.run_spsa`. C and TARGET are those of the intended configuration (the
+settings of the cell, `driver.optimizer_of`), passed in by the caller; they
+are never read from the run, so a run whose program changed its own step
+sizes is compared with what a correct program does. A run with other
+settings (for example fixed step sizes without calibration) has a different
+trace and needs its own rule."""
 from __future__ import annotations
 
 import math
@@ -31,21 +35,21 @@ from .vqe import LAST_AVG, Run
 C, GAMMA, ALPHA, TARGET = 0.2, 0.101, 0.602, 2 * math.pi / 10
 
 
-def calibrated_learning_rate(calibration_energies) -> float:
+def calibrated_learning_rate(calibration_energies, perturbation: float = C, target: float = TARGET) -> float:
     """The value a that the rule prescribes, from the 50 calibration energies
     (25 pairs, plus then minus). Below 1e-10 the library uses TARGET itself.
     Raises ValueError when all pairs have equal energies."""
     energies = np.asarray(calibration_energies, dtype=float)
     if energies.shape != (50,) or not np.all(np.isfinite(energies)):
         raise ValueError("50 finite calibration energies are needed")
-    magnitude = np.mean(np.abs(energies[0::2] - energies[1::2]) / (2 * C))
+    magnitude = np.mean(np.abs(energies[0::2] - energies[1::2]) / (2 * perturbation))
     if magnitude <= 0:
         raise ValueError("calibration pairs have equal energies; the learning rate is undefined")
-    a = TARGET / magnitude
-    return TARGET if a < 1e-10 else float(a)
+    a = target / magnitude
+    return target if a < 1e-10 else float(a)
 
 
-def trace_consistency(run: Run, requested: int) -> dict:
+def trace_consistency(run: Run, requested: int, perturbation: float = C, target: float = TARGET) -> dict:
     """Largest deviation of the run from each part of the rule.
 
     perturbation  distance of the gradient points from the prescribed c_k
@@ -64,7 +68,7 @@ def trace_consistency(run: Run, requested: int) -> dict:
             and np.all(np.isfinite(run.x_final))):
         raise ValueError("the trace contains values that are not finite")
     x0 = run.theta[50]
-    a = calibrated_learning_rate(energy[:50])
+    a = calibrated_learning_rate(energy[:50], perturbation, target)
     tolerance = 2 * np.std(energy[51:76])
 
     plus, minus = run.theta[run.segment == "plus"], run.theta[run.segment == "minus"]
@@ -77,7 +81,7 @@ def trace_consistency(run: Run, requested: int) -> dict:
     current, e_current, kept = x0, energy[50], [x0]
     for k in range(1, len(run.accepted) + 1):
         i = k - 1
-        c_k, a_k = C / k ** GAMMA, a / k ** ALPHA
+        c_k, a_k = perturbation / k ** GAMMA, a / k ** ALPHA
         half = (plus[i] - minus[i]) / 2
         out["perturbation"] = max(out["perturbation"], float(np.max(np.abs(np.abs(half) - c_k))))
         out["start"] = max(out["start"], float(np.linalg.norm((plus[i] + minus[i]) / 2 - current)))

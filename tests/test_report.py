@@ -205,3 +205,25 @@ def test_the_pilot_budget_table_applies_the_rule(tables):
     expected = an.smallest_budget(rows)
     assert all(row["smallest_qualifying"] == expected and row["rule_share"] == 0.8 for row in rows)
     assert {row["mode"] for row in tables["budgets_pilot"]} == {"shots"}, "only cells with fault-free pilot runs"
+
+
+def test_the_selection_table_applies_the_rule_to_stored_runs(tmp_path):
+    from src import campaign as cp
+    roots = dict(pilot=31, calibration=32, evaluation=33)
+    tasks = []
+    for settings in ("primary", "candidate-2"):
+        tasks += cp.complete_runs("sel", "1b", "ising", 4, 1, "shots", 256, 6, range(3), roots, designs=(), valid_pairs=(),
+                                  set_name="pilot", checkpoints=(3,), settings=settings)
+    assert cp.execute(tasks, tmp_path).complete
+    store = an.Store(tmp_path, "sel")
+    rows = report.selection_table(store, dict(order=["primary", "candidate-2"], S1=["ising", 4, 1, [256]]))
+    chosen = [row for row in rows if row["selected"]]
+    assert len(chosen) == 1 and chosen[0]["subject"] == "S1" and chosen[0]["rule"] in ("a", "b", "c")
+    shares = {settings: {"S1": {256: an.budget_shares(store, next(c for c in store.cells() if c.settings == settings))}}
+              for settings in ("primary", "candidate-2")}
+    expected = an.select_configuration(shares, ("S1",))
+    assert (chosen[0]["configuration"], chosen[0]["rule"], chosen[0]["budget"]) == (expected["configuration"], expected["rule"],
+                                                                                   expected["choices"]["S1"]["budget"])
+    assert {row["optimizer"] for row in rows if not row["selected"]} == {"spsa-0", "spsa-2"}
+    with pytest.raises(ValueError, match="no fault-free pilot runs for candidate-1"):
+        report.selection_table(store, dict(order=["primary", "candidate-1"], S1=["ising", 4, 1, [256]]))

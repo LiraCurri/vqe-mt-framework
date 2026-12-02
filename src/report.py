@@ -3,6 +3,7 @@
     python -m src.report --results <directory> --campaign <name> --out <directory> [--roles <roles.json>]
     python -m src.report ... --roles <roles.json> --configuration <configuration.json> --confirmatory
     python -m src.report ... --eligibility <cells.json>
+    python -m src.report ... --selection <selection.json>
 
 Every table is written as a CSV file into the output directory, which must
 lie outside the repository. Nothing is executed: the tables are functions of
@@ -31,6 +32,9 @@ the stored files. The kinds of check are kept in separate tables:
   budgets_pilot.csv       fault-free pilot runs: share inside the correctness
                           region at each budget, and the smallest budget at
                           which it reaches 80% (rule of the primary budget)
+  selection.csv           with --selection: the rule of the SPSA configuration
+                          applied to the fault-free pilot runs of each
+                          candidate, and the configuration it selects
   eligibility.csv         with --eligibility: for each of the 16 tests, the
                           points with an eligible instance by the labels of
                           Block 0 alone, and why the others are not eligible
@@ -57,7 +61,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import analysis, block0, campaign, fixed, inference, records
+from . import analysis, block0, campaign, driver, fixed, inference, records
 from .analysis import Cell, Store, rate
 from .start import plan_tasks, read_configuration, results_directory
 
@@ -310,6 +314,46 @@ def eligibility_table(labels_rows, given: dict) -> list[dict]:
     return rows
 
 
+def selection_table(store: Store, given: dict) -> list[dict]:
+    """The rows of selection.csv. `given` names the configurations in their
+    order of priority ("order", settings names, the current one first), and
+    for each subject [subject, n_qubits, layers, [shots in their order]]."""
+    unknown = sorted(set(given) - {"order", "S1", "S2", "set"})
+    if unknown or "order" not in given:
+        raise ValueError("the selection file gives order, S1, S2 and optionally set")
+    subjects = [role for role in ("S1", "S2") if role in given]
+    cells = {(cell.settings, cell.subject, cell.n_qubits, cell.layers, cell.shots): cell for cell in store.cells()
+             if cell.mode == "shots" and block0.DESIGN not in _kinds(store, cell)}
+    shares = {}
+    for settings in given["order"]:
+        shares[settings] = {}
+        for role in subjects:
+            subject, n_qubits, layers, counts = given[role]
+            shares[settings][role] = {}
+            for shots in counts:
+                cell = cells.get((settings, subject, n_qubits, layers, shots))
+                rows = analysis.budget_shares(store, cell, given.get("set", "pilot")) if cell else []
+                if not rows:
+                    raise ValueError(f"no fault-free pilot runs for {settings}, {subject} {n_qubits}q {layers}l at {shots} shots")
+                shares[settings][role][shots] = rows
+    found = analysis.select_configuration(shares, subjects)
+    out = []
+    for settings, by_role in shares.items():
+        for role in subjects:
+            choice = found["all"][settings][role]
+            for shots, rows in by_role[role].items():
+                out.append(dict(configuration=settings, optimizer=driver.optimizer_of(settings)["name"], subject=role, shots=shots,
+                                smallest_qualifying=analysis.smallest_budget(rows),
+                                share_at_largest=max(rows, key=lambda row: row["budget"])["share"],
+                                chosen_for_this_configuration=shots == choice["shots"], selected=False))
+    for role in subjects:
+        choice = found["choices"][role]
+        out.append(dict(configuration=found["configuration"], optimizer=driver.optimizer_of(found["configuration"])["name"], subject=role,
+                        shots=choice["shots"], budget=choice["budget"], qualifies=choice["qualifies"], share_at_largest=choice["share"],
+                        rule=found["rule"], selected=True))
+    return out
+
+
 def write(tables_by_name: dict, out) -> list[Path]:
     """Write each table as <name>.csv into `out`. An empty table is written
     with no rows, so that its absence is never mistaken for a missing run."""
@@ -336,6 +380,7 @@ def main(arguments=None) -> int:
     parser.add_argument("--roles", help="file naming the cells of the confirmatory tests (JSON)")
     parser.add_argument("--alpha", type=float, default=analysis.ALPHA, help="level of the verdicts (default 0.05)")
     parser.add_argument("--configuration", help="configuration of the campaign, to check the stored files against")
+    parser.add_argument("--selection", help="file naming the candidate configurations and the cells the SPSA rule uses (JSON)")
     parser.add_argument("--eligibility", help="file naming the cells of S1, S2 and S3 whose labels decide eligibility (JSON)")
     parser.add_argument("--confirmatory", action="store_true",
                         help="the confirmatory analysis: refused unless the campaign is complete (needs --configuration and --roles)")
@@ -354,6 +399,8 @@ def main(arguments=None) -> int:
             complete_campaign(store, given.configuration, given.results, required=given.confirmatory)
         roles = json.loads(Path(given.roles).read_text(encoding="utf-8")) if given.roles else None
         found = tables(store, given.alpha, roles, confirmatory=given.confirmatory)
+        if given.selection:
+            found["selection"] = selection_table(store, json.loads(Path(given.selection).read_text(encoding="utf-8")))
         if given.eligibility:
             found["eligibility"] = eligibility_table(found["labels"], json.loads(Path(given.eligibility).read_text(encoding="utf-8")))
         written = write(found, out)

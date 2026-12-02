@@ -1,0 +1,28 @@
+{
+ "order": [
+  "primary",
+  "candidate-1",
+  "candidate-2",
+  "candidate-3",
+  "candidate-4"
+ ],
+ "S1": [
+  "ising",
+  4,
+  2,
+  [
+   2048
+  ]
+ ],
+ "S2": [
+  "h2",
+  4,
+  3,
+  [
+   2048,
+   8192,
+   32768
+  ]
+ ],
+ "set": "pilot"
+}

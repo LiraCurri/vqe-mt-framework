@@ -541,15 +541,17 @@ def run_relations(store: Store, cell: Cell, set_name: str = "evaluation") -> lis
         flags = dict(R7=bool(violation["R7"] > 0), R8=bool(violation["R8"] > 0), R9=bool(violation["R9"] > EXACT))
         rows.append(dict(point=identity.point, run=identity.run, operator=base.program["operator"],
                          fault_free=base.program["operator"] == "", violation=violation, flags=flags,
-                         conformance=conformance(base, cell.budget)))
+                         conformance=conformance(base, cell.budget, cell.settings)))
     return rows
 
 
-def conformance(record, requested: int) -> dict:
+def conformance(record, requested: int, settings: str) -> dict:
     """One recorded run against the rule of the optimizer: the deviation in
     each part of the rule, and whether any part deviates. Specification-
-    based: one run, no second execution."""
-    deviation = optimizer_checks.trace_consistency(as_run(record), requested)
+    based: one run, no second execution. The rule is that of the intended
+    configuration of `settings` (the cell's), never values the run recorded."""
+    intended = driver.optimizer_of(settings)
+    deviation = optimizer_checks.trace_consistency(as_run(record), requested, intended["perturbation"], intended["target"])
     parts = {part: bool(deviation[part] > EXACT) for part in PARTS}
     return dict(deviation={part: float(deviation[part]) for part in PARTS}, parts=parts, flagged=any(parts.values()))
 
@@ -561,7 +563,7 @@ def conformance_runs(store: Store, cell: Cell, set_name: str = "evaluation", des
     wanted = [i for i in store.identities(cell, set_name) if i.design in tuple(designs) + (records.SOURCE,)]
     for identity in sorted(wanted, key=lambda i: (i.point, i.design, i.run)):
         record = store.get(identity)
-        found = conformance(record, cell.budget)
+        found = conformance(record, cell.budget, cell.settings)
         rows.append(dict(point=identity.point, design=identity.design, run=identity.run, operator=record.program["operator"],
                          fault_free=record.program["operator"] == "", flagged=found["flagged"], parts=found["parts"]))
     return rows
@@ -598,6 +600,58 @@ def smallest_budget(rows: list[dict], share: float = BUDGET_SHARE):
     the region, or None (the rule of the primary budget)."""
     qualifying = [row["budget"] for row in rows if row["share"] >= share]
     return min(qualifying) if qualifying else None
+
+
+SHOT_GAIN = 0.10           # gain in the share at the largest budget that justifies a higher shot count
+
+
+def _at_largest(rows: list[dict]) -> float:
+    return max(rows, key=lambda row: row["budget"])["share"]
+
+
+def subject_choice(by_shots: dict) -> dict:
+    """For one configuration on one subject, from the budget shares at each
+    shot count (in the order of priority): the first shot count at which
+    the rule of the primary budget is met, with its smallest qualifying
+    budget; otherwise the lowest count, unless a higher count raises the
+    share at the largest budget by at least SHOT_GAIN, then the lowest such
+    count, at the largest budget."""
+    for shots, rows in by_shots.items():
+        budget = smallest_budget(rows)
+        if budget is not None:
+            return dict(shots=shots, budget=budget, qualifies=True, share=_at_largest(rows))
+    counts = list(by_shots)
+    base = _at_largest(by_shots[counts[0]])
+    chosen = next((shots for shots in counts[1:] if _at_largest(by_shots[shots]) - base >= SHOT_GAIN - 1e-12), counts[0])
+    rows = by_shots[chosen]
+    return dict(shots=chosen, budget=max(row["budget"] for row in rows), qualifies=False, share=_at_largest(rows))
+
+
+def select_configuration(shares: dict, subjects=("S1", "S2")) -> dict:
+    """The rule of the SPSA configuration (one for all subjects). `shares`
+    maps each configuration, in the order of priority with the current one
+    first, to {subject: {shots: budget-share rows}}.
+
+    (a) The first configuration that qualifies on every subject.
+    (b) Otherwise the first that qualifies on some subject and whose share at
+        the largest budget on each subject where it does not qualify is not
+        lower than the current configuration's there.
+    (c) Otherwise, whenever neither (a) nor (b) selects one, the current
+        configuration.
+    A subject where the selected configuration does not qualify runs at the
+    largest budget, as an incompletely converged regime."""
+    order = list(shares)
+    choices = {name: {subject: subject_choice(shares[name][subject]) for subject in subjects} for name in order}
+    current = choices[order[0]]
+    for name in order:
+        if all(choices[name][subject]["qualifies"] for subject in subjects):
+            return dict(rule="a", configuration=name, choices=choices[name], all=choices)
+    for name in order:
+        found = choices[name]
+        if any(found[s]["qualifies"] for s in subjects) and all(
+                found[s]["qualifies"] or found[s]["share"] >= current[s]["share"] - 1e-12 for s in subjects):
+            return dict(rule="b", configuration=name, choices=found, all=choices)
+    return dict(rule="c", configuration=order[0], choices=current, all=choices)
 
 
 # ================================================================ baselines from the literature

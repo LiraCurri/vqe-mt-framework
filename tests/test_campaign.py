@@ -417,12 +417,14 @@ def test_a_seed_root_of_another_campaign_in_the_same_results_is_refused(tmp_path
 
 def test_the_text_that_identifies_a_task_in_a_manifest_does_not_change_unnoticed():
     """Stored manifests hold these texts. If this test fails, the way a task
-    is described has changed, and `MANIFEST` needs a new number."""
+    is described has changed: a task stored under the old text is then made
+    for another definition and refused, task by task. The text of a complete
+    run names its resolved execution settings since 2 Dec."""
     run = cell(points=range(1))[5]
     evaluation = campaign.fixed_evaluations("test", "4b", "ising", 4, 1, "shots", 256, range(1), ROOTS,
                                             relations=[("R4", "R4", dict(perm=[1, 2, 3, 0]))], parameter_points=2)[2]
     assert campaign.MANIFEST == 1
-    assert (run.identity.run, run.fingerprint) == ("M1c", "fce847a202099f809e44b95ee75a8289")
+    assert (run.identity.run, run.fingerprint) == ("M1c", "8237cb1d3c8e49f660906a2fe49a8601")
     assert (evaluation.identity.run, evaluation.fingerprint) == ("FF+R4", "eda316cba3508402f8bd8bf2e8e25c47")
 
 

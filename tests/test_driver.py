@@ -305,3 +305,49 @@ def test_two_executions_of_the_unseeded_program_never_share_their_randomness():
     assert all(not np.array_equal(probes[0], other) for other in probes[1:])
     again = driver.run(follow_up("O8", "controlled", budget=4), ROOT, operator="O8", arguments={})
     assert tuple(again.seeds["execution"]) == executions[0] and np.array_equal(again.theta, runs[0].theta)
+
+
+# ---------------------------------------------------------------- configurations of the step sizes
+def test_the_configurations_and_settings_names_are_pinned():
+    """A name is never given other values: records and thresholds are kept
+    apart by name."""
+    from src import vqe
+    assert vqe.OPTIMIZERS == {"spsa-0": dict(perturbation=0.2, target=2 * np.pi / 10), "spsa-1": dict(perturbation=0.4, target=2 * np.pi / 10),
+                              "spsa-2": dict(perturbation=0.2, target=np.pi / 10), "spsa-3": dict(perturbation=0.4, target=np.pi / 10),
+                              "spsa-4": dict(perturbation=0.2, target=4 * np.pi / 10)}
+    assert driver.SETTINGS == {"primary": dict(width=0.1, optimizer="spsa-0"), "full-range": dict(width=float(np.pi), optimizer="spsa-0"),
+                               **{f"candidate-{k}": dict(width=0.1, optimizer=f"spsa-{k}") for k in range(1, 5)}}
+
+
+def test_the_default_configuration_is_the_library_default():
+    """spsa-0 passes the library's own defaults explicitly: the runs are those
+    a plain call of the calibration gives."""
+    from qiskit_algorithms.optimizers import SPSA
+    import inspect
+    defaults = inspect.signature(SPSA.calibrate).parameters
+    assert defaults["c"].default == 0.2 and defaults["target_magnitude"].default is None
+    from src import vqe
+    assert vqe.OPTIMIZERS["spsa-0"]["target"] == 2 * np.pi / 10, "the value the library puts in place of None"
+
+
+@pytest.mark.parametrize("settings,c", [("candidate-1", 0.4), ("candidate-2", 0.2), ("candidate-4", 0.2)])
+def test_a_candidate_changes_the_calibration_and_is_recorded(source, settings, c):
+    run = driver.run(identity(settings=settings), ROOT)
+    pairs = run.theta[:50]
+    assert np.allclose(np.abs(pairs[0::2] - run.theta[50]), c) and np.allclose(np.abs(pairs[1::2] - run.theta[50]), c), \
+        "the calibration pairs lie at plus and minus c"
+    assert run.notes["optimizer"] == driver.optimizer_of(settings)
+    assert np.array_equal(run.theta[50], source.theta[50]), "the same initial point"
+    assert not np.array_equal(run.theta, source.theta)
+    target = driver.optimizer_of(settings)["target"]
+    slope = np.mean(np.abs(run.energy[:50][0::2] - run.energy[:50][1::2]) / (2 * c))
+    assert run.learning_rate == pytest.approx(target / slope, rel=1e-12), "a = target / mean slope of the calibration pairs"
+
+
+def test_the_fingerprint_of_a_run_names_its_execution_settings():
+    from src import campaign
+    tasks = {s: campaign.complete_runs("test", "1b", "ising", 4, 2, "shots", 256, 4, range(1), dict(pilot=1, calibration=2, evaluation=3),
+                                       designs=(), valid_pairs=(), set_name="pilot", settings=s)[0] for s in driver.SETTINGS}
+    assert len({task.fingerprint for task in tasks.values()}) == len(driver.SETTINGS)
+    fixed = campaign.fixed_evaluations("test", "4b", "ising", 4, 2, "shots", 256, range(1), dict(pilot=1, calibration=2, evaluation=3))
+    assert all(task.kind != "run" for task in fixed), "the step sizes play no part in an evaluation at fixed parameters"

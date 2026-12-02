@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from qiskit.quantum_info import SparsePauliOp
 
-from . import faults, instances, measurement_faults, optimizer_faults, records, relations, seeds
+from . import faults, instances, measurement_faults, optimizer_faults, records, relations, seeds, vqe
 from .exact import expectation
 from .hamiltonian_relations import affine, change_basis, permute_terms, split_term
 from .h2 import REFERENCE_GATE as H2_REFERENCE_GATE
@@ -28,7 +28,25 @@ from .xxz_properties import PLACEMENT as XXZ_PLACEMENT
 BATCHES = 16
 NOISE = {"N1": N1, "N2": N2,
          "N1x2": NoiseModel(one_qubit=2 * N1.one_qubit, two_qubit=2 * N1.two_qubit, readout=2 * N1.readout)}
-START_WIDTH = {"primary": 0.1, "full-range": float(np.pi)}
+# Execution configurations by name: the box of the initial points and the
+# configuration of the step sizes (`vqe.OPTIMIZERS`). A name is part of every
+# identity and is never given other values (a test pins them).
+SETTINGS = {
+    "primary": dict(width=0.1, optimizer="spsa-0"),
+    "full-range": dict(width=float(np.pi), optimizer="spsa-0"),
+    "candidate-1": dict(width=0.1, optimizer="spsa-1"),
+    "candidate-2": dict(width=0.1, optimizer="spsa-2"),
+    "candidate-3": dict(width=0.1, optimizer="spsa-3"),
+    "candidate-4": dict(width=0.1, optimizer="spsa-4"),
+}
+START_WIDTH = {name: given["width"] for name, given in SETTINGS.items()}
+
+
+def optimizer_of(settings: str) -> dict:
+    """The intended configuration of the step sizes of a settings name: what
+    a correct program does, the specification the conformance check uses."""
+    name = SETTINGS[settings]["optimizer"]
+    return dict(name=name, **vqe.OPTIMIZERS[name])
 SOURCE = records.SOURCE
 ESTIMATOR_FAULTS = {"M4": "missing_basis_change", "M5": "reversed_qubits", "M6": "normalized_groups",
                     "M7": "group_counted_twice"}
@@ -241,7 +259,8 @@ def run(identity: Identity, root: int, operator: str = "", arguments=None, relat
         else:
             adjust = entry["adjust"]
     x0 = start_point(seeds.start_seed(root, key, identity.point), len(params), START_WIDTH[identity.settings])
-    trace = run_spsa(evaluator("run"), x0, identity.budget, optimizer_seed, *([adjust] if adjust else []))
+    trace = run_spsa(evaluator("run"), x0, identity.budget, optimizer_seed, adjust or vqe.unchanged,
+                     optimizer=SETTINGS[identity.settings]["optimizer"])
     performed = len(trace.accepted)
 
     def true(theta):
@@ -290,7 +309,7 @@ def run(identity: Identity, root: int, operator: str = "", arguments=None, relat
         checkpoint_budget_requested=requested, checkpoint_budget_performed=np.asarray(reached, dtype=int),
         checkpoint_theta=checkpoint_theta, checkpoint_values=checkpoint_values, checkpoint_true=checkpoint_true,
         extra_evaluations=extra_evaluations, extra_shots=extra_shots,
-        environment=records.environment(), wall_seconds=time.perf_counter() - began, notes=dict(notes or {}))
+        environment=records.environment(), wall_seconds=time.perf_counter() - began, notes=dict(notes or {}, optimizer=optimizer_of(identity.settings)))
     if results is not None:
         try:
             records.save(record, results)

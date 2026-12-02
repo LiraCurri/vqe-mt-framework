@@ -32,6 +32,22 @@ SETUP_EVALUATIONS = 76
 EVALUATIONS_PER_ITERATION = 3
 LAST_AVG = 5
 
+# The configurations of the step sizes, by name. Each gives two arguments of
+# the library's own calibration (`SPSA.calibrate`): the perturbation c, which
+# is not calibrated (c_k = c / k**0.101, also the size of the calibration
+# pairs), and the target of the first step, from which the learning rate is
+# calibrated (a = target / mean slope of the calibration pairs). Calibration,
+# blocking, the trust region and the return rule are the same in all of them.
+# A name is never given other values: records and thresholds are kept apart by
+# name, and a test pins the values.
+OPTIMIZERS = {
+    "spsa-0": dict(perturbation=0.2, target=2 * np.pi / 10),     # the library's defaults
+    "spsa-1": dict(perturbation=0.4, target=2 * np.pi / 10),
+    "spsa-2": dict(perturbation=0.2, target=np.pi / 10),
+    "spsa-3": dict(perturbation=0.4, target=np.pi / 10),
+    "spsa-4": dict(perturbation=0.2, target=4 * np.pi / 10),
+}
+
 
 def start_point(seed, n_params: int, width: float = 0.1) -> np.ndarray:
     """Initial parameter point, uniform in [-width, width]."""
@@ -89,11 +105,12 @@ def _library_seed(seed) -> int:
     return int(seed)
 
 
-def _unchanged(optimizer, settings):
+def unchanged(optimizer, settings):
+    """The settings as they are: a correct optimizer."""
     return optimizer, settings
 
 
-def run_spsa(evaluate, x0, maxiter: int, seed, adjust=_unchanged) -> Run:
+def run_spsa(evaluate, x0, maxiter: int, seed, adjust=unchanged, optimizer: str = "spsa-0") -> Run:
     """Minimize the first value of `evaluate` from `x0` with SPSA (calibrated
     step size, blocking, trust region, average of the last five points).
 
@@ -103,7 +120,9 @@ def run_spsa(evaluate, x0, maxiter: int, seed, adjust=_unchanged) -> Run:
     `adjust(optimizer, settings)` receives the optimizer class and its
     settings after calibration and returns the pair that is actually used.
     The default leaves them unchanged; `optimizer_faults` uses it to run an
-    optimizer with one fault."""
+    optimizer with one fault, which therefore acts on the values calibrated
+    under the configuration `optimizer` (a name in `OPTIMIZERS`)."""
+    chosen = OPTIMIZERS[optimizer]
     x0 = np.asarray(x0, dtype=float)
     thetas, values, accepted = [], [], []
 
@@ -119,7 +138,7 @@ def run_spsa(evaluate, x0, maxiter: int, seed, adjust=_unchanged) -> Run:
         accepted.append(bool(was_accepted))
 
     algorithm_globals.random_seed = _library_seed(seed)
-    learning_rate, perturbation = SPSA.calibrate(loss, x0)
+    learning_rate, perturbation = SPSA.calibrate(loss, x0, c=chosen["perturbation"], target_magnitude=chosen["target"])
     settings = dict(maxiter=maxiter, blocking=True, trust_region=True, last_avg=LAST_AVG,
                     resamplings=1, learning_rate=learning_rate, perturbation=perturbation)
     optimizer, settings = adjust(SPSA, settings)

@@ -30,7 +30,7 @@ IDS = sorted(k for k, v in FAULTS.items() if "adjust" in v)       # O1 to O7; O8
 
 
 @functools.lru_cache(maxsize=None)
-def run(mode, fault=None, maxiter=MAXITER, offset=0.0, repeat=0):
+def run(mode, fault=None, maxiter=MAXITER, offset=0.0, repeat=0, optimizer="spsa-0"):
     """A run from X0 with fixed seeds; `fault` is an identifier or None.
     Results are kept, so `repeat=1` is the way to execute the same run again."""
     ham = H if offset == 0.0 else affine(H, 1.0, offset)
@@ -41,8 +41,8 @@ def run(mode, fault=None, maxiter=MAXITER, offset=0.0, repeat=0):
     evaluate = evaluator(A, [ham, P], A.parameters, None if mode == "exact" else SHOTS, seed_of)
     seed = optimizer_seed(ROOT, SUBJECT, mode, POINT, "independent", SOURCE)
     if fault is None:
-        return run_spsa(evaluate, X0, maxiter, seed)
-    return run_spsa(evaluate, X0, maxiter, seed, adjust=FAULTS[fault]["adjust"])
+        return run_spsa(evaluate, X0, maxiter, seed, optimizer=optimizer)
+    return run_spsa(evaluate, X0, maxiter, seed, adjust=FAULTS[fault]["adjust"], optimizer=optimizer)
 
 
 def unseeded_run(mode, execution, maxiter=MAXITER, offset=0.0):
@@ -342,3 +342,66 @@ def test_catalogues():
     assert IDS == ["O1", "O2", "O3", "O4", "O5", "O6", "O7"]
     assert sorted(FAULTS) == IDS + ["O8"]
     assert sorted(CATALOGUE) == ["R7", "R8", "R9"]
+
+
+
+# ---------------------------------------------------------------- the rule of the intended configuration
+CANDIDATES = ["spsa-1", "spsa-2", "spsa-3", "spsa-4"]
+
+
+def rule_of(optimizer):
+    from src.vqe import OPTIMIZERS
+    return OPTIMIZERS[optimizer]["perturbation"], OPTIMIZERS[optimizer]["target"]
+
+
+@pytest.mark.parametrize("optimizer", CANDIDATES)
+def test_a_correct_run_of_each_candidate_follows_its_own_rule(optimizer):
+    found = trace_consistency(run("shots", None, optimizer=optimizer), MAXITER, *rule_of(optimizer))
+    assert all(found[part] < 1e-9 for part in PARTS)
+
+
+@pytest.mark.parametrize("optimizer", CANDIDATES)
+@pytest.mark.parametrize("fault", IDS)
+def test_each_fault_violates_its_part_of_the_rule_of_each_candidate(optimizer, fault):
+    """The fault acts on the values the candidate calibrates; the check takes
+    the rule from the intended configuration, so it sees the same parts
+    violated as under the default configuration."""
+    found = trace_consistency(run("shots", fault, optimizer=optimizer), MAXITER, *rule_of(optimizer))
+    for part in PARTS:
+        assert (found[part] > 1e-3) if part in VIOLATES[fault] else (found[part] < 1e-9), (optimizer, fault, part)
+
+
+@pytest.mark.parametrize("fault,factor,setting", [("O1", 3.0, "perturbation"), ("O5", 0.5, "learning_rate"), ("O6", 2.0, "learning_rate")])
+def test_a_fault_scales_the_intended_calibrated_value(fault, factor, setting):
+    """O1 triples the perturbation, O5 and O6 halve and double the learning
+    rate, relative to what the correct program of the same configuration
+    calibrates, under every configuration."""
+    for optimizer in ["spsa-0"] + CANDIDATES:
+        correct, faulty = run("shots", None, optimizer=optimizer), run("shots", fault, optimizer=optimizer)
+        assert getattr(faulty, setting) == pytest.approx(factor * getattr(correct, setting), rel=1e-12), optimizer
+        assert np.array_equal(faulty.theta[:SETUP_EVALUATIONS], correct.theta[:SETUP_EVALUATIONS]), "calibration untouched"
+
+
+def test_the_rule_is_that_of_the_intended_configuration_never_of_the_run():
+    """A correct run of one configuration, checked against another
+    configuration's rule, is found to deviate: the specification comes from
+    the configuration the cell intends, not from the run."""
+    correct_candidate = run("shots", None, optimizer="spsa-1")
+    assert trace_consistency(correct_candidate, MAXITER, *rule_of("spsa-0"))["perturbation"] > 1e-3
+    assert trace_consistency(run("shots", "O5"), MAXITER, *rule_of("spsa-0"))["step"] > 1e-3
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_a_fault_of_one_configuration_is_the_correct_run_of_another(mode):
+    """Halving or doubling the target halves or doubles the calibrated
+    learning rate and nothing else: O5 under spsa-0 is the correct run of
+    spsa-2, O6 under spsa-0 the correct run of spsa-4, to the last bit. A run
+    is a fault only against a specification, which is why the check takes the
+    rule from the intended configuration. O1 is not candidate 1: O1 triples
+    the perturbation after calibration, candidate 1 calibrates at 0.4 too."""
+    for fault, other in (("O5", "spsa-2"), ("O6", "spsa-4")):
+        faulty, correct = run(mode, fault), run(mode, None, optimizer=other)
+        assert np.array_equal(faulty.theta, correct.theta) and np.array_equal(faulty.values, correct.values)
+        assert all(value < 1e-9 for value in trace_consistency(faulty, MAXITER, *rule_of(other)).values())
+        assert trace_consistency(faulty, MAXITER, *rule_of("spsa-0"))["step"] > 1e-3
+    assert not np.array_equal(run(mode, "O1").theta, run(mode, None, optimizer="spsa-1").theta)

@@ -348,3 +348,62 @@ def test_the_smallest_budget_rule():
     assert an.smallest_budget(rows) == 120, "the smallest budget reaching the share, even if a larger one falls back"
     assert an.smallest_budget(rows, 0.85) == 400 and an.smallest_budget(rows, 0.95) is None
     assert an.BUDGET_SHARE == 0.8
+
+
+# ---------------------------------------------------------------- the rule of the SPSA configuration
+def shares_of(*by_budget, runs=30):
+    """Budget-share rows from counts inside at 60, 120, 200, 400, 800, 1600."""
+    return [dict(budget=b, share=k / runs, runs=runs, inside=k) for b, k in zip((60, 120, 200, 400, 800, 1600), by_budget)]
+
+
+NEVER = shares_of(0, 0, 0, 0, 0, 0)
+
+
+def candidates(**given):
+    """S1 at 2048 shots; S2 at 2048, 8192, 32768. Unnamed configurations never qualify."""
+    order = ["primary", "candidate-1", "candidate-2", "candidate-3", "candidate-4"]
+    out = {}
+    for name in order:
+        s1, s2 = given.get(name, (NEVER, (NEVER, NEVER, NEVER)))
+        out[name] = {"S1": {2048: s1}, "S2": dict(zip((2048, 8192, 32768), s2))}
+    return out
+
+
+def test_rule_a_takes_the_first_configuration_qualifying_on_both():
+    s1, s2 = shares_of(0, 5, 20, 24, 27, 28), shares_of(0, 0, 0, 10, 25, 26)
+    found = an.select_configuration(candidates(**{"candidate-2": (s1, (NEVER, s2, s2)), "candidate-3": (s1, (s2, s2, s2))}))
+    assert (found["rule"], found["configuration"]) == ("a", "candidate-2"), "the order decides, not the better result"
+    assert found["choices"]["S1"] == dict(shots=2048, budget=400, qualifies=True, share=28 / 30)
+    assert found["choices"]["S2"]["shots"] == 8192 and found["choices"]["S2"]["budget"] == 800, "the first qualifying shot count"
+
+
+def test_rule_b_and_the_case_where_one_subject_would_get_worse():
+    current_s1 = shares_of(0, 4, 7, 13, 16, 20)
+    good_s1, worse_s1 = shares_of(0, 10, 20, 25, 27, 28), shares_of(0, 1, 2, 4, 6, 8)
+    s2_qualifies = shares_of(0, 0, 10, 20, 25, 26)
+    # candidate 1 qualifies on S2 but makes S1 worse; candidate 3 qualifies on S1 and leaves S2 as it was
+    given = {"primary": (current_s1, (NEVER, NEVER, NEVER)), "candidate-1": (worse_s1, (s2_qualifies, NEVER, NEVER)),
+             "candidate-3": (good_s1, (NEVER, NEVER, NEVER))}
+    found = an.select_configuration(candidates(**given))
+    assert (found["rule"], found["configuration"]) == ("b", "candidate-3")
+    assert found["choices"]["S2"] == dict(shots=2048, budget=1600, qualifies=False, share=0.0), "S2 incompletely converged"
+    # the case found in review: the only configuration qualifying somewhere makes the other subject worse
+    del given["candidate-3"]
+    found = an.select_configuration(candidates(**given))
+    assert (found["rule"], found["configuration"]) == ("c", "primary"), "neither (a) nor (b): rule (c)"
+    assert found["choices"]["S1"]["budget"] == 1600 and not found["choices"]["S1"]["qualifies"]
+
+
+def test_rule_c_and_the_shot_count_when_s2_does_not_qualify():
+    low, plus_3, plus_2 = shares_of(0, 0, 0, 0, 0, 1), shares_of(0, 0, 0, 0, 2, 4), shares_of(0, 0, 0, 0, 2, 3)
+    found = an.select_configuration(candidates(primary=(NEVER, (low, plus_2, plus_3))))
+    assert found["rule"] == "c" and found["configuration"] == "primary"
+    assert found["choices"]["S2"]["shots"] == 32768, "the lowest higher count gaining at least 10 points (3 of 30)"
+    found = an.select_configuration(candidates(primary=(NEVER, (low, plus_2, plus_2))))
+    assert found["choices"]["S2"]["shots"] == 2048, "2 of 30 more is below 10 points: 2048 stays"
+    assert an.SHOT_GAIN == 0.10
+
+
+def test_a_budget_that_qualifies_then_falls_back_still_counts():
+    wobbly = shares_of(0, 0, 24, 22, 23, 25)
+    assert an.subject_choice({2048: wobbly}) == dict(shots=2048, budget=200, qualifies=True, share=25 / 30)
