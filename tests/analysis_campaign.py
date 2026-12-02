@@ -25,6 +25,7 @@ def tasks():
     second = dict(runs, **SECOND)
     at_fixed = dict(campaign=NAME, block="4b", mode="shots", shots=SHOTS, roots=ROOTS, parameter_points=5, **SUBJECT)
     return (complete_runs(points=range(CALIBRATION), set_name="calibration", **runs)
+            + complete_runs(points=range(3), set_name="pilot", designs=(), valid_pairs=(), **runs)
             + complete_runs(points=range(EVALUATION), instances=INSTANCES, **runs)
             + complete_runs(points=range(CALIBRATION), set_name="calibration", **noisy)
             + complete_runs(points=range(4), instances=NOISY_INSTANCES, **noisy)

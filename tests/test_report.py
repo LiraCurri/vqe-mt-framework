@@ -14,7 +14,8 @@ RUNS = an.Cell(ac.NAME, "1b", "ising", 4, 1, "shots", "", ac.BUDGET, ac.SHOTS)
 ROLES = dict(s1=RUNS, s1_noisy=dataclasses.replace(RUNS, mode="noisy", noise="N1"),
              s1_fixed=an.Cell(ac.NAME, "4b", "ising", 4, 1, "shots", "", 0, ac.SHOTS))
 NAMES = {"labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
-         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation"}
+         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
+         "budgets_pilot"}
 
 
 @pytest.fixture(scope="module")
@@ -196,3 +197,11 @@ def test_an_interval_without_width_is_marked_in_the_sensitivity_table(tables):
             else:
                 assert row[f"{side}_rate_low"] < row[f"{side}_rate_high"]
     assert marked > 0, "the valid pairs of the test campaign are flagged at no point by some rule"
+
+
+def test_the_pilot_budget_table_applies_the_rule(tables):
+    rows = pick(tables["budgets_pilot"], subject="ising", mode="shots")
+    assert [row["budget"] for row in rows] == [ac.CHECKPOINT, ac.BUDGET] and all(row["runs"] == 3 for row in rows)
+    expected = an.smallest_budget(rows)
+    assert all(row["smallest_qualifying"] == expected and row["rule_share"] == 0.8 for row in rows)
+    assert {row["mode"] for row in tables["budgets_pilot"]} == {"shots"}, "only cells with fault-free pilot runs"

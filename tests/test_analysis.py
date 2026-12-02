@@ -327,3 +327,24 @@ def test_scores_at_a_checkpoint_use_reported_values_and_need_the_checkpoint(stor
     assert an.calibration(store, RUNS, "independent").checkpoint_cut(ac.CHECKPOINT, 0.001) is None, "too few pairs for the level"
     exact = an.budget_runs(store, NOISY)
     assert {row["budget"] for row in exact} == {ac.CHECKPOINT, ac.BUDGET}
+
+
+# ---------------------------------------------------------------- the primary budget, from fault-free runs
+def test_the_share_inside_the_region_at_each_budget(store):
+    rows = an.budget_shares(store, RUNS, "evaluation")
+    width = an.correctness_tolerance(RUNS)
+    sources = [store.get(RUNS.identity("evaluation", point, "source", "source")) for point in range(ac.EVALUATION)]
+    assert [row["budget"] for row in rows] == [ac.CHECKPOINT, ac.BUDGET] and all(row["runs"] == ac.EVALUATION for row in rows)
+    early = sum(record.checkpoint_true[0, 0] - record.ground_energy <= width for record in sources)
+    late = sum(record.true_values[0] - record.ground_energy <= width for record in sources)
+    assert (rows[0]["inside"], rows[1]["inside"]) == (early, late) and rows[1]["share"] == late / ac.EVALUATION
+    assert rows[0]["tolerance"] == width
+    assert an.budget_shares(store, NOISY, "pilot") == [], "no pilot runs in that cell"
+    assert [row["runs"] for row in an.budget_shares(store, RUNS, "pilot")] == [3, 3]
+
+
+def test_the_smallest_budget_rule():
+    rows = [dict(budget=60, share=0.5), dict(budget=120, share=0.8), dict(budget=200, share=0.75), dict(budget=400, share=0.9)]
+    assert an.smallest_budget(rows) == 120, "the smallest budget reaching the share, even if a larger one falls back"
+    assert an.smallest_budget(rows, 0.85) == 400 and an.smallest_budget(rows, 0.95) is None
+    assert an.BUDGET_SHARE == 0.8

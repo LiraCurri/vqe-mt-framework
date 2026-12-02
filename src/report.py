@@ -28,6 +28,9 @@ the stored files. The kinds of check are kept in separate tables:
   confirmatory.csv        the confirmatory tests, with adjusted p-values
   hypotheses.csv          the verdict per hypothesis
   descriptive.csv         descriptive comparisons: intervals, no verdicts
+  budgets_pilot.csv       fault-free pilot runs: share inside the correctness
+                          region at each budget, and the smallest budget at
+                          which it reaches 80% (rule of the primary budget)
   eligibility.csv         with --eligibility: for each of the 16 tests, the
                           points with an eligible instance by the labels of
                           Block 0 alone, and why the others are not eligible
@@ -108,8 +111,14 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
     tests are computed in the strict mode of `inference.confirmatory`."""
     out = collections.OrderedDict((name, []) for name in (
         "labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
-        "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation"))
+        "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
+        "budgets_pilot"))
     out["labels"] = labels_table(store)
+    for cell in store.cells():
+        shares = analysis.budget_shares(store, cell) if block0.DESIGN not in _kinds(store, cell) else []
+        chosen = analysis.smallest_budget(shares) if shares else None
+        for row in shares:
+            out["budgets_pilot"].append(dict(_cell(cell), **row, smallest_qualifying=chosen, rule_share=analysis.BUDGET_SHARE))
     for cell in store.cells():
         kinds, head = _kinds(store, cell), _cell(cell)
         if block0.DESIGN in kinds:

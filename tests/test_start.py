@@ -130,7 +130,7 @@ def test_listing_executes_and_writes_nothing(tmp_path):
     assert not results.exists()
     lines = out.getvalue().splitlines()
     assert len(lines) == 5 and lines[-1].startswith(f"all cells: {sum(RUNS)} runs, 0 files present") and lines[-1].endswith(f"{sum(RUNS)} without a file")
-    assert "complete_runs 1b ising 4q 1l shots" in lines[0] and "calibration" in lines[1], "the cell is named with its size and depth"
+    assert "complete_runs 1b ising 4q 1l shots 256 shots" in lines[0] and "calibration" in lines[1], "the cell is named with its size and depth"
 
 
 @pytest.fixture(scope="module")

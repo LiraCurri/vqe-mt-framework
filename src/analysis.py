@@ -26,6 +26,7 @@ starting point in `point`, so that rates and tests can be formed over
 starting points."""
 from __future__ import annotations
 
+import collections
 import functools
 import json
 import math
@@ -564,6 +565,39 @@ def conformance_runs(store: Store, cell: Cell, set_name: str = "evaluation", des
         rows.append(dict(point=identity.point, design=identity.design, run=identity.run, operator=record.program["operator"],
                          fault_free=record.program["operator"] == "", flagged=found["flagged"], parts=found["parts"]))
     return rows
+
+
+# ================================================================ the primary budget, from fault-free pilot runs
+BUDGET_SHARE = 0.8          # share of fault-free pilot runs that must end inside the correctness region
+
+
+def budget_shares(store: Store, cell: Cell, set_name: str = "pilot") -> list[dict]:
+    """For the budget of the cell and every checkpoint budget below it: the
+    share of fault-free runs (the source runs of the set) whose true energy
+    at the returned point lies inside the correctness region. A checkpoint
+    is what a run of that budget returns (a test of the driver), so one run
+    gives every budget. Ground truth; no verdict of a test is involved."""
+    width = correctness_tolerance(cell)
+    runs = [store.get(identity) for identity in sorted(store.identities(cell, set_name), key=lambda i: i.point)
+            if identity.design == records.SOURCE]
+    if not runs:
+        return []
+    at = collections.defaultdict(list)
+    for record in runs:
+        for index, budget in enumerate(int(b) for b in record.checkpoint_budget_requested):
+            at[budget].append(float(record.checkpoint_true[index, 0] - record.ground_energy))
+        at[cell.budget].append(float(record.true_values[0] - record.ground_energy))
+    if any(len(gaps) != len(runs) for gaps in at.values()):
+        raise ValueError("the runs of the cell do not all have the same checkpoints")
+    return [dict(budget=budget, runs=len(gaps), inside=sum(gap <= width for gap in gaps), share=sum(gap <= width for gap in gaps) / len(gaps),
+                 median_gap=float(np.median(gaps)), tolerance=width) for budget, gaps in sorted(at.items())]
+
+
+def smallest_budget(rows: list[dict], share: float = BUDGET_SHARE):
+    """The smallest budget at which at least `share` of the runs end inside
+    the region, or None (the rule of the primary budget)."""
+    qualifying = [row["budget"] for row in rows if row["share"] >= share]
+    return min(qualifying) if qualifying else None
 
 
 # ================================================================ baselines from the literature
