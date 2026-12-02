@@ -35,7 +35,7 @@ import math
 import numpy as np
 from scipy.optimize import minimize
 
-from .exact import evaluator, expectation
+from .exact import expectation, value_and_gradient
 
 POINTS, STARTS, TOL = 20, 20, 1e-6
 
@@ -64,37 +64,41 @@ def parity_behaviour(mutant, symmetry, params, seed, points: int = POINTS) -> tu
     return "varies", low, high
 
 
-# The reference optimizer used to establish what a circuit can reach. Its
-# stopping tolerances are set far below TOL, which reduces early stops.
-# Failure to reach a target remains inconclusive. Gradients are central
-# finite differences.
-# The limits are set so that an optimization ends by its convergence test in
-# the cases met so far; an optimization that a limit ends says so in its
-# message, which the depth rule records. maxfun is set above what maxiter
-# allows at the sizes of the study (central differences: about 2p + 1
-# evaluations per iteration at p parameters), so that the iteration limit,
-# not the number of parameters, bounds an optimization.
-REFERENCE = dict(method="L-BFGS-B", jac="3-point",
-                 options=dict(ftol=1e-14, gtol=1e-9, maxiter=20000, maxfun=10_000_000, maxls=50))
+# The reference optimizer used to establish what a circuit can reach.
+# Failure to reach a target remains inconclusive. Gradients are exact
+# (`exact.value_and_gradient`, adjoint method); a circuit without an exact
+# gradient is refused. ftol = 0 lets the relative-reduction test stop an
+# optimization only when an iteration gains nothing at machine precision: a
+# positive ftol stopped optimizations on slow descents above the target. The
+# iteration limit is set far above the counts met at the sizes of the study;
+# an optimization that a limit ends says so in its message, which the depth
+# rule records. An iteration costs about one evaluation of value and
+# gradient, so maxfun does not bind before maxiter.
+REFERENCE = dict(method="L-BFGS-B", jac="exact",
+                 options=dict(ftol=0.0, gtol=1e-9, maxiter=200_000, maxfun=10_000_000, maxls=50))
 
 
 def reference_minimize(function, x0):
-    """Minimize `function` from `x0` with the reference optimizer. Returns
-    the SciPy result (`fun`, `x`, `jac`, `message`, `nit`, `success`)."""
-    return minimize(function, np.asarray(x0, dtype=float), **REFERENCE)
+    """Minimize from `x0` with the reference optimizer, `function` giving
+    the value and its gradient (`exact.value_and_gradient`). Returns the
+    SciPy result (`fun`, `x`, `jac`, `message`, `nit`, `success`)."""
+    if REFERENCE["jac"] != "exact":
+        raise ValueError("the reference optimizer takes exact gradients")
+    return minimize(function, np.asarray(x0, dtype=float), method=REFERENCE["method"], jac=True,
+                    options=REFERENCE["options"])
 
 
 def best_energy(circ, hamiltonian, params, seed, target: float, starts: int = STARTS,
                 tol: float = TOL, width: float = math.pi) -> tuple[float, int, np.ndarray]:
     """Lowest exact energy found by the reference optimizer (exact
     statevector energies; during an optimization they come from
-    `exact.evaluator`, and the energy kept for a point is computed again by
+    `exact.value_and_gradient`, and the energy kept for a point is computed again by
     `exact.expectation`) from up to `starts` random starts in
     [-width, width]; the number of starts used; and the point at which that
     energy is attained. Stops at the first start that comes within `tol` of
     `target`."""
     rng = np.random.default_rng(seed)
-    energy = evaluator(circ, hamiltonian, params)        # steers the optimizer; what is kept is computed by `expectation`
+    energy = value_and_gradient(circ, hamiltonian, params)    # steers the optimizer; what is kept is computed by `expectation`
     best, point = math.inf, None
     for used in range(1, starts + 1):
         x0 = rng.uniform(-width, width, len(params))
@@ -116,7 +120,7 @@ def reach_details(circ, hamiltonian, target: float, seed, starts: int = STARTS, 
     itself a success: only `reached` says that the target was attained."""
     rng = np.random.default_rng(seed)
     params = list(circ.parameters)
-    energy = evaluator(circ, hamiltonian)
+    energy = value_and_gradient(circ, hamiltonian)
     records = []
     for _ in range(starts):
         x0 = rng.uniform(-width, width, len(params))

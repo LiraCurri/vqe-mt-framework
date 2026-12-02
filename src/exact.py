@@ -4,9 +4,10 @@ exact and sampled evaluation.
 `expectation` is the reference: it binds the circuit and lets the library
 compute the state. `evaluator` returns a function that gives the same value
 for the same circuit and operator and is prepared once for many parameter
-points; it is used where one circuit is evaluated very many times (the
-reference optimizations). A test compares the two on every subject and on
-instances of every circuit fault."""
+points; `value_and_gradient` gives that value with its exact gradient. They
+are used where one circuit is evaluated very many times (the reference
+optimizations). Tests compare them with `expectation` and with central
+differences on every subject and on instances of every circuit fault."""
 from __future__ import annotations
 
 import numpy as np
@@ -88,6 +89,64 @@ def _affine(value, positions: dict):
     return positions[names[0]], float(slope.real), float(constant.real)
 
 
+def _steps(circ: QuantumCircuit, params: list):
+    """The gates of `circ` as steps on a state vector, or None if a gate
+    depends on the parameters in a way other than a rotation about a Pauli
+    axis whose angle is a number or of first degree in one parameter."""
+    positions = {p: i for i, p in enumerate(params)}
+    n = circ.num_qubits
+    steps = []
+    for instruction in circ.data:
+        gate, qubits = instruction.operation, [circ.find_bit(q).index for q in instruction.qubits]
+        if gate.name == "barrier":
+            continue
+        if gate.name in ROTATIONS and len(gate.params) == 1:
+            angle = _affine(gate.params[0], positions)
+            if angle is None:
+                return None
+            steps.append(("rotation", *_pauli_action(n, ROTATIONS[gate.name], qubits), angle))
+        elif any(isinstance(v, ParameterExpression) and v.parameters for v in gate.params) or instruction.clbits:
+            return None
+        else:
+            k, data = len(qubits), Operator(gate).data
+            if np.count_nonzero(data - np.diag(np.diag(data))) == 0:    # a diagonal gate multiplies each amplitude
+                index = np.arange(2 ** n)
+                local = sum(((index >> q) & 1) << m for m, q in enumerate(qubits))
+                steps.append(("diagonal", np.diag(data)[local]))
+            else:
+                axes = [n - 1 - q for q in reversed(qubits)]         # tensor axis of each gate index, most significant first
+                steps.append(("matrix", data.reshape([2] * (2 * k)), data.conj().T.reshape([2] * (2 * k)), axes, k))
+    return steps
+
+
+def _apply(psi, step, theta, n: int, inverse: bool = False):
+    """The step, or its inverse, applied to a state vector."""
+    if step[0] == "rotation":
+        _, source, phase, (position, factor, constant) = step
+        half = (constant if position is None else factor * theta[position] + constant) / 2
+        if inverse:
+            half = -half
+        return np.cos(half) * psi - 1j * np.sin(half) * (phase * psi[source])
+    if step[0] == "diagonal":
+        return (np.conj(step[1]) if inverse else step[1]) * psi
+    _, tensor, adjoint, axes, k = step
+    moved = np.tensordot(adjoint if inverse else tensor, psi.reshape([2] * n), axes=(list(range(k, 2 * k)), axes))
+    return np.moveaxis(moved, list(range(k)), axes).reshape(-1)
+
+
+def _fixed_part(steps, n: int):
+    """The state after the gates before the first one that depends on theta,
+    which act once, and the steps that follow."""
+    fixed = 0
+    while fixed < len(steps) and (steps[fixed][0] != "rotation" or steps[fixed][3][0] is None):
+        fixed += 1
+    start = np.zeros(2 ** n, dtype=complex)
+    start[0] = 1.0
+    for step in steps[:fixed]:
+        start = _apply(start, step, None, n)
+    return start, steps[fixed:]
+
+
 def evaluator(circ: QuantumCircuit, op: SparsePauliOp, params=None):
     """A function of theta that returns <psi(theta)| op |psi(theta)>, the
     value `expectation(circ, op, theta, params)` gives, prepared once.
@@ -99,52 +158,11 @@ def evaluator(circ: QuantumCircuit, op: SparsePauliOp, params=None):
     params = list(circ.parameters) if params is None else list(params)
     if not set(circ.parameters) <= set(params):
         raise ValueError("circuit has parameters that params does not cover")
-    positions = {p: i for i, p in enumerate(params)}
-    n = circ.num_qubits
-    steps = []
-    for instruction in circ.data:
-        gate, qubits = instruction.operation, [circ.find_bit(q).index for q in instruction.qubits]
-        if gate.name == "barrier":
-            continue
-        if gate.name in ROTATIONS and len(gate.params) == 1:
-            angle = _affine(gate.params[0], positions)
-            if angle is None:
-                return lambda theta: expectation(circ, op, theta, params)
-            steps.append(("rotation", *_pauli_action(n, ROTATIONS[gate.name], qubits), angle))
-        elif any(isinstance(v, ParameterExpression) and v.parameters for v in gate.params) or instruction.clbits:
-            return lambda theta: expectation(circ, op, theta, params)
-        else:
-            k, data = len(qubits), Operator(gate).data
-            if np.count_nonzero(data - np.diag(np.diag(data))) == 0:    # a diagonal gate multiplies each amplitude
-                index = np.arange(2 ** n)
-                local = sum(((index >> q) & 1) << m for m, q in enumerate(qubits))
-                steps.append(("diagonal", np.diag(data)[local]))
-            else:
-                axes = [n - 1 - q for q in reversed(qubits)]         # tensor axis of each gate index, most significant first
-                steps.append(("matrix", data.reshape([2] * (2 * k)), axes, k))
-    matrix = op.to_matrix()
-    count = len(params)
-
-    def apply(psi, step, theta):
-        if step[0] == "rotation":
-            _, source, phase, (position, factor, constant) = step
-            half = (constant if position is None else factor * theta[position] + constant) / 2
-            return np.cos(half) * psi - 1j * np.sin(half) * (phase * psi[source])
-        if step[0] == "diagonal":
-            return step[1] * psi
-        _, tensor, axes, k = step
-        moved = np.tensordot(tensor, psi.reshape([2] * n), axes=(list(range(k, 2 * k)), axes))
-        return np.moveaxis(moved, list(range(k)), axes).reshape(-1)
-
-    # the gates before the first one that depends on theta act once, here
-    fixed = 0
-    while fixed < len(steps) and (steps[fixed][0] != "rotation" or steps[fixed][3][0] is None):
-        fixed += 1
-    start = np.zeros(2 ** n, dtype=complex)
-    start[0] = 1.0
-    for step in steps[:fixed]:
-        start = apply(start, step, None)
-    rest = steps[fixed:]
+    steps = _steps(circ, params)
+    if steps is None:
+        return lambda theta: expectation(circ, op, theta, params)
+    n, matrix, count = circ.num_qubits, op.to_matrix(), len(params)
+    start, rest = _fixed_part(steps, n)
 
     def value(theta) -> float:
         theta = np.asarray(theta, dtype=float)
@@ -152,6 +170,45 @@ def evaluator(circ: QuantumCircuit, op: SparsePauliOp, params=None):
             raise ValueError("theta and params differ in length")
         psi = start
         for step in rest:
-            psi = apply(psi, step, theta)
+            psi = _apply(psi, step, theta, n)
         return float(np.real(np.vdot(psi, matrix @ psi)))
     return value
+
+
+def value_and_gradient(circ: QuantumCircuit, op: SparsePauliOp, params=None):
+    """A function of theta that returns the value of `evaluator` and its
+    exact gradient with respect to theta, by the adjoint method: the state is
+    prepared once, then the gates are undone in reverse order, each rotation
+    contributing 2 Re <lambda| -i/2 P |psi> times the factor of its angle,
+    where lambda is op psi carried back to the same gate. The cost does not
+    grow with the number of parameters beyond one backward pass.
+
+    Refuses a circuit `evaluator` would not prepare: the gradient then has
+    no exact form here, and no other method is put in its place."""
+    params = list(circ.parameters) if params is None else list(params)
+    if not set(circ.parameters) <= set(params):
+        raise ValueError("circuit has parameters that params does not cover")
+    steps = _steps(circ, params)
+    if steps is None:
+        raise ValueError("a gate depends on the parameters in a way that has no exact gradient here")
+    n, matrix, count = circ.num_qubits, op.to_matrix(), len(params)
+    start, rest = _fixed_part(steps, n)
+
+    def both(theta) -> tuple[float, np.ndarray]:
+        theta = np.asarray(theta, dtype=float)
+        if theta.shape != (count,):
+            raise ValueError("theta and params differ in length")
+        psi = start
+        for step in rest:
+            psi = _apply(psi, step, theta, n)
+        lam = matrix @ psi
+        energy = float(np.real(np.vdot(psi, lam)))
+        gradient = np.zeros(count)
+        for step in reversed(rest):                       # psi and lam as they are just after the step
+            if step[0] == "rotation":
+                _, source, phase, (position, factor, _) = step
+                if position is not None:
+                    gradient[position] += factor * float(np.real(np.vdot(lam, -1j * (phase * psi[source]))))
+            psi, lam = _apply(psi, step, theta, n, inverse=True), _apply(lam, step, theta, n, inverse=True)
+        return energy, gradient
+    return both

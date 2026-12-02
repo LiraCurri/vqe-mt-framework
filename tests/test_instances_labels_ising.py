@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from src import faults, instances, labels
-from src.exact import expectation
+from src.exact import expectation, value_and_gradient
 from src.ising_properties import (chain_ground_energy, cut_bonds, proven_bound,
                                   proven_parity)
 from src.subjects import (ising_ansatz, ising_hamiltonian, ising_parity,
@@ -225,11 +225,27 @@ def test_one_layer_never_reaches_the_ground_energy_and_three_do():
 
 
 def test_reference_optimizer_settings_are_explicit():
-    assert labels.REFERENCE["method"] == "L-BFGS-B" and labels.REFERENCE["jac"] == "3-point"
+    assert labels.REFERENCE["method"] == "L-BFGS-B" and labels.REFERENCE["jac"] == "exact"
     options = labels.REFERENCE["options"]
-    assert options == dict(ftol=1e-14, gtol=1e-9, maxiter=20000, maxfun=10_000_000, maxls=50)
-    assert options["maxfun"] > options["maxiter"] * (2 * 200 + 1), "the iteration limit binds first up to 200 parameters"
-    assert options["gtol"] < labels.TOL and options["ftol"] < labels.TOL
+    assert options == dict(ftol=0.0, gtol=1e-9, maxiter=200_000, maxfun=10_000_000, maxls=50)
+    assert options["maxfun"] >= 20 * options["maxiter"], "an iteration costs about one evaluation: the iteration limit binds first"
+    assert options["gtol"] < labels.TOL
+
+
+def test_the_reference_optimizer_uses_the_exact_gradient_it_is_given(monkeypatch):
+    sub_circuit, hamiltonian = ising_ansatz(N, 2), H
+    calls = []
+    both = value_and_gradient(sub_circuit, hamiltonian)
+
+    def counted(theta):
+        calls.append(1)
+        return both(theta)
+    result = labels.reference_minimize(counted, np.full(sub_circuit.num_parameters, 0.05))
+    assert result.nfev == len(calls) and result.jac.shape == (sub_circuit.num_parameters,)
+    assert result.fun - E["E0"] < 1e-9 and "CONVERGENCE" in str(result.message)
+    monkeypatch.setattr(labels, "REFERENCE", dict(labels.REFERENCE, jac="3-point"))
+    with pytest.raises(ValueError, match="exact gradients"):
+        labels.reference_minimize(counted, np.zeros(sub_circuit.num_parameters))
 
 
 def test_two_layers_reach_the_ground_energy_with_the_reference_optimizer():

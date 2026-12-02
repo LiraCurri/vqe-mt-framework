@@ -27,7 +27,7 @@ import numpy as np
 
 from . import faults, h2_properties, ising_properties, labels, measurement_faults, optimizer_faults, records, seeds, xxz_properties
 from .driver import ESTIMATOR_FAULTS, HAMILTONIAN_FAULTS, Subject, program, subject
-from .exact import evaluator, expectation
+from .exact import expectation, value_and_gradient
 from .h2 import h2_energies
 from .records import Identity
 from .subjects import sector_ground_energies
@@ -108,7 +108,7 @@ def depth_rule(sub: Subject, root: int, key: str, starts: int = DEPTH_STARTS) ->
     circ, hamiltonian = sub.circuit, sub.operators[0]
     rng = np.random.default_rng(seeds.derive(root, "depth-rule", key))
     gaps, gradients, iterations, messages, best, point = [], [], [], [], np.inf, None
-    energy = evaluator(circ, hamiltonian)                # steers the optimizer; the gap is computed by `expectation`
+    energy = value_and_gradient(circ, hamiltonian)       # steers the optimizer; the gap is computed by `expectation`
     for _ in range(starts):
         result = labels.reference_minimize(energy, rng.uniform(-DEPTH_WIDTH, DEPTH_WIDTH, circ.num_parameters))
         found = expectation(circ, hamiltonian, result.x)
