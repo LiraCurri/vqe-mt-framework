@@ -138,9 +138,9 @@ def family(analysed):
                             s1_fixed=an.regression_fixed(store, FIXED), resamples=2000, strict=False)
 
 
-def test_family_lists_all_sixteen_tests_and_corrects_over_those_that_can_be_computed(family):
+def test_family_lists_all_fifteen_tests_and_corrects_over_those_that_can_be_computed(family):
     tests = family["tests"]
-    assert len(tests) == 16 and family["planned"] == 16 and not family["complete"]
+    assert len(tests) == 15 and family["planned"] == 15 and not family["complete"] and "H7 S2" not in tests
     available = sorted(name for name, test in tests.items() if test["available"])
     assert available == ["H1 S1", "H2 S1", "H3 S1", "H4a S1", "H5 S1", "H8 S1 under noise"] and family["family"] == 6
     assert all(test["reason"] for test in tests.values() if not test["available"])
@@ -185,9 +185,9 @@ def everything(**changes):
     return {**rows, **changes}
 
 
-def test_a_complete_campaign_gets_all_sixteen_tests_and_is_confirmatory():
+def test_a_complete_campaign_gets_all_fifteen_tests_and_is_confirmatory():
     family = inf.confirmatory(resamples=500, **everything())
-    assert family["complete"] and family["confirmatory"] and family["family"] == 16 and family["problems"] == []
+    assert family["complete"] and family["confirmatory"] and family["family"] == 15 and family["problems"] == []
     assert all(test["available"] for test in family["tests"].values())
     assert all(isinstance(entry["supported"], bool) for entry in family["hypotheses"].values())
 
@@ -482,10 +482,11 @@ def test_a_test_without_eligible_points_is_classed_by_what_its_reasons_rest_on()
     assert {entry["test"]: entry for entry in inf.eligibility(pilot_labels(), CELLS)}["H4a S1"].get("no_eligible_point") is None
 
 
-def test_eligibility_names_the_sixteen_tests_of_the_family_and_refuses_missing_labels():
+def test_eligibility_names_the_fifteen_tests_of_the_family_and_h7_on_s2_and_refuses_missing_labels():
     found = inf.eligibility(pilot_labels(), CELLS)
     family = inf.confirmatory(strict=False, resamples=100)["tests"]
-    assert sorted(entry["test"] for entry in found) == sorted(family) and len(found) == 16
+    assert sorted(entry["test"] for entry in found) == sorted(list(family) + ["H7 S2"]) and len(found) == 16
+    assert [entry["test"] for entry in found if not entry["confirmatory"]] == ["H7 S2"]
     assert all(entry.get("label_free") for entry in found if entry["test"] in inf.LABEL_FREE)
     short = [row for row in pilot_labels() if not (row["point"] == 2 and row["operator"] == "A7" and row["subject"] == "ising")]
     with pytest.raises(ValueError, match="labels missing at 1 points, the first 2: \\['A7'\\]"):
@@ -519,3 +520,14 @@ def test_a_cell_without_labels_is_refused_not_classed():
         inf.eligibility([], CELLS)
     with pytest.raises(ValueError, match="no labels of instances"):
         inf.eligibility(pilot_labels(), CELLS, "evaluation")
+
+
+def test_h7_on_s2_is_descriptive_and_computed_as_the_test_on_s1():
+    rows = everything()
+    family = inf.confirmatory(resamples=300, **rows)
+    assert "H7 S2" not in family["tests"] and family["hypotheses"]["H7"]["tests"] == 1
+    entry = by_name(inf.descriptive(resamples=300, **rows))["H7 S2"]
+    d, left_out = inf._h7_values(inf.Flags(rows["s2"]))
+    assert entry["available"] and entry["hypothesis"] == "H7" and entry["points_left_out"] == left_out
+    assert entry["estimate"] == pytest.approx(np.mean(d)) and entry["points"] == len(d)
+    assert not {"p", "adjusted_p", "rejected"} & set(entry)

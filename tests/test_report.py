@@ -29,7 +29,7 @@ def pick(rows, **wanted):
 
 def test_every_kind_of_check_has_its_own_table_with_rows(tables):
     assert set(tables) == NAMES | {"confirmatory", "hypotheses", "descriptive"} and all(len(rows) > 0 for rows in tables.values())
-    assert len(tables["confirmatory"]) == 16 and len(tables["hypotheses"]) == 8
+    assert len(tables["confirmatory"]) == 15 and len(tables["hypotheses"]) == 8
 
 
 def test_rows_of_the_tables_say_what_the_verdicts_said(tables):
@@ -227,3 +227,38 @@ def test_the_selection_table_applies_the_rule_to_stored_runs(tmp_path):
     assert {row["optimizer"] for row in rows if not row["selected"]} == {"spsa-0", "spsa-2"}
     with pytest.raises(ValueError, match="no fault-free pilot runs for candidate-1"):
         report.selection_table(store, dict(order=["primary", "candidate-1"], S1=["ising", 4, 1, [256]]))
+
+
+def test_the_budget_rule_is_applied_to_shot_based_runs_of_s1_and_s2_only(tmp_path):
+    from src import campaign as cp
+    roots = dict(pilot=41, calibration=42, evaluation=43)
+    tasks = []
+    for subject, n, mode in (("ising", 4, "shots"), ("ising", 4, "noisy"), ("xxz", 6, "shots")):
+        tasks += cp.complete_runs("tim", "1b", subject, n, 1, mode, 256, 6, range(2), roots, designs=(), valid_pairs=(),
+                                  set_name="pilot", checkpoints=(3,), noise="N1" if mode == "noisy" else "")
+    assert cp.execute(tasks, tmp_path).complete
+    store = an.Store(tmp_path, "tim")
+    assert {(row["subject"], row["mode"]) for row in report.budget_table(store)} == {("ising", "shots")}
+    timing = report.timing_table(store)
+    assert {(row["subject"], row["mode"]) for row in timing} == {("ising", "shots"), ("ising", "noisy"), ("xxz", "shots")}
+    assert all(row["runs"] == 2 and row["mean_seconds"] > 0 and row["evaluations_per_run"] > 6 for row in timing)
+    out = tmp_path / "tables"
+    assert report.main(["--results", str(tmp_path), "--campaign", "tim", "--out", str(out), "--timing"]) == 0
+    assert sorted(path.name for path in out.iterdir()) == ["budgets_pilot.csv", "timing.csv"]
+    assert report.main(["--results", str(tmp_path), "--campaign", "tim", "--out", str(out), "--timing",
+                        "--selection", str(tmp_path / "x.json")]) == 2
+
+
+def test_the_timing_configuration_is_the_decided_one():
+    from src import start
+    configuration, _ = start.read_configuration(REPOSITORY / "configurations" / "timing.json")
+    assert configuration["roots"] == dict(pilot=20261204, calibration=20261205, evaluation=20261206)
+    cells = configuration["cells"]
+    assert all(c["set"] == "pilot" and c["settings"] == "candidate-1" and c["budget"] == 1600 and c["shots"] == 2048
+               and c["designs"] == [] and c["checkpoints"] == [60, 120, 200, 400, 800] for c in cells)
+    rule = [(c["subject"], c["n_qubits"], c["layers"], c["points"]["count"]) for c in cells if c["mode"] == "shots" and c["subject"] == "ising"]
+    assert rule == [("ising", 6, 3, 30), ("ising", 8, 4, 30)]
+    timing = {(c["subject"], c["n_qubits"], c["layers"], c["mode"]) for c in cells if c["points"]["count"] == 5}
+    assert timing == {("xxz", 6, 2, "shots"), ("ising", 4, 2, "noisy"), ("h2", 4, 3, "noisy"), ("ising", 6, 3, "noisy"),
+                      ("ising", 8, 4, "noisy"), ("xxz", 6, 2, "noisy")}
+    assert all(c.get("noise") == "N1" for c in cells if c["mode"] == "noisy")

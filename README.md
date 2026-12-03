@@ -1,44 +1,71 @@
-# vqe-mt-framework
+# Which check exposes which fault in a VQE program
 
-Code for a study of which checks expose which faults in
-Variational Quantum Eigensolver (VQE) programs.
+Code and tests of a study on testing variational quantum eigensolver (VQE)
+programs, by Elira Shaska (Oakland University). The study injects faults
+into VQE programs, at the ansatz circuit, the reference state, the
+measurement path and the classical optimizer, and compares the checks that
+can expose them: comparisons of complete runs with a trusted version,
+checks at fixed parameters, metamorphic relations, known values such as a
+conserved symmetry, and baselines from the literature.
+
+**Status:** the configuration of the study is not yet frozen.
 
 ## Contents
 
-- `src/subjects.py`               Ising chain: Hamiltonian, symmetry operator, ansatz, exact reference energies
-- `src/h2.py`                     hydrogen molecule: Hamiltonian, symmetry operators, reference state, ansatz
-- `src/xxz.py`                    XXZ chain: Hamiltonian, symmetry operators, reference state, ansatz
-- `src/exact.py`                  exact expectation values
-- `src/sampling.py`               expectation values estimated from measurement shots
-- `src/noise.py`                  gate and readout noise for the measurement path
-- `src/seeds.py`                  derivation of all random seeds
-- `src/vqe.py`                    one VQE run (SPSA) with every energy evaluation recorded
-- `src/faults.py`                 fault operators on the ansatz and the initial state, and controls
-- `src/measurement_faults.py`     fault operators on the Hamiltonian and the measurement path
-- `src/optimizer_faults.py`       fault operators on the optimizer loop
-- `src/relations.py`              valid relations on the circuit
-- `src/hamiltonian_relations.py`  valid relations on the Hamiltonian
-- `src/optimizer_relations.py`    valid relations between complete runs
-- `src/optimizer_checks.py`       consistency of a recorded run with the SPSA update rule
-- `src/instances.py`              placement of fault instances
-- `src/labels.py`                 properties of each fault instance, by bound or by exhibited point
-- `src/ising_properties.py`       properties of the fault operators on the Ising chain
-- `src/h2_properties.py`          properties of the fault operators on the hydrogen molecule
-- `src/xxz_properties.py`         properties of the fault operators on the XXZ chain
-- `src/signals.py`                signals of a two-run comparison, fixed-parameter statistics, decision threshold
-- `src/tolerance.py`              decision rules whose tolerance comes from the program under test
-- `src/baselines.py`              checks taken from the literature, used as baselines
-- `tests/`                        checks that the stated properties of the subjects, faults,
-                                  relations, sampling, noise, seeds, runs,signals, decision rules and baselines hold".
+- `src/` the programs under test and everything needed to run and analyse them
+  - subjects: `subjects.py` (transverse-field Ising chain), `h2.py` (H2 molecule), `xxz.py` (XXZ chain)
+  - VQE and its execution: `vqe.py`, `driver.py`, `sampling.py`, `noise.py`, `exact.py`
+  - faults and controls: `faults.py`, `measurement_faults.py`, `optimizer_faults.py`, `instances.py`
+  - relations and checks: `relations.py`, `hamiltonian_relations.py`, `optimizer_relations.py`, `optimizer_checks.py`, `signals.py`, `tolerance.py`, `baselines.py`
+  - exact characterization of every fault instance: `labels.py`, `block0.py`, and the `*_properties.py` files
+  - campaigns, records and analysis: `campaign.py`, `start.py`, `records.py`, `seeds.py`, `fixed.py`, `analysis.py`, `inference.py`, `report.py`
+- `tests/` checks of the code, including the exact propositions the study relies on
+- `configurations/` the campaigns, one JSON file each
 
-## Setup
+## Requirements
 
-Python 3.12. To run the tests:
+Python 3.11 or later and the packages in `requirements.txt`:
 
-    pip install qiskit==2.5.2 qiskit-aer==0.17.2 qiskit-algorithms==0.4.0 numpy scipy pytest
+    python -m pip install -r requirements.txt
 
-`requirements.txt` lists the full environment used on Windows.
+Every stored result records the code version, the Python version, the
+versions of these packages and the machine it was computed on.
 
-## Running the tests
+## Tests
 
     python -m pytest
+
+## Running a campaign
+
+A campaign is described by a configuration file: its name, one seed root
+for each set of starting points (pilot, calibration, evaluation) and the
+cells to run. To list the runs of a campaign without executing anything:
+
+    python -m src.start configurations/<file>.json --results <directory> --list
+
+To start it, or to continue it after an interruption:
+
+    python -m src.start configurations/<file>.json --results <directory> --workers 8
+
+The results directory must lie outside the repository and outside any
+synchronized folder. Every run is stored once, in a file named by its
+identity; a run that is already stored is not repeated. The code must be
+committed, and a campaign is continued only with the code version it was
+started with. The configuration each campaign was started with is kept
+beside its results.
+
+## Tables
+
+    python -m src.report --results <directory> --campaign <name> --out <directory>
+
+The tables are recomputed from the stored files; nothing is executed. The
+docstring of `src/report.py` lists every table and the options.
+
+## Reproducibility
+
+Every random choice (starting points, optimizer streams, measurement
+outcomes) is derived from the seed root of its set and the identity of the
+run, so a run can be repeated on its own. Runs in shot-based and noisy mode
+are reproduced exactly on the same software versions. Long exact
+optimizations may differ in the last digits between machines; the exact
+characterization of the study is therefore computed on a single machine.

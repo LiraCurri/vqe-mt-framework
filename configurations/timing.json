@@ -1,0 +1,215 @@
+{
+ "campaign": "timing",
+ "roots": {
+  "pilot": 20261204,
+  "calibration": 20261205,
+  "evaluation": 20261206
+ },
+ "cells": [
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "shots",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "shots",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "shots",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "noisy",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "shots": 2048,
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "noisy",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "shots": 2048,
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "noisy",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "shots": 2048,
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "noisy",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "shots": 2048,
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "mode": "noisy",
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 5
+   },
+   "designs": [],
+   "valid_pairs": [],
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "shots": 2048,
+   "settings": "candidate-1",
+   "noise": "N1"
+  }
+ ]
+}
