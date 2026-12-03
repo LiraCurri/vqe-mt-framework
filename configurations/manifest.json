@@ -1,0 +1,139 @@
+{
+ "campaign": "study",
+ "configuration": "configurations/production.json",
+ "configuration_sha256": "e062767ae5cee84d0fae63e4947a1b12c955e828fd6d4dc57fa58acfc865aee5",
+ "roles": {
+  "s1": {
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "noise": "",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s1_noisy": {
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "noise": "N1",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s1_fixed": {
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "noise": "",
+   "budget": 0,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s2": {
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "noise": "",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s2_fixed": {
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "noise": "",
+   "budget": 0,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s3": {
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "noise": "",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s3_noisy": {
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "noise": "N1",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s2_noisy": {
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "noise": "N1",
+   "budget": 1600,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s1_fixed_noisy": {
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "noise": "N1",
+   "budget": 0,
+   "shots": 2048,
+   "settings": "candidate-1"
+  },
+  "s2_fixed_noisy": {
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "noise": "N1",
+   "budget": 0,
+   "shots": 2048,
+   "settings": "candidate-1"
+  }
+ },
+ "confirmatory_tests": [
+  "H1 S1",
+  "H1 S2",
+  "H2 S1",
+  "H2 S2",
+  "H3 S1",
+  "H3 S2",
+  "H4a S1",
+  "H5 S1",
+  "H5 S2",
+  "H8 S1 under noise",
+  "H8 S1 without noise",
+  "H10 (H3) S3"
+ ],
+ "descriptive_tests": [
+  "H10 (H2) S3",
+  "H10 (H4a) S3",
+  "H7 S1"
+ ],
+ "level": 0.05,
+ "resamples": 20000,
+ "seed": 20261130
+}
