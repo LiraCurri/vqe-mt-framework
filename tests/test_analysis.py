@@ -151,7 +151,7 @@ def test_exact_runs_report_differences_and_no_rate(store):
 # ---------------------------------------------------------------- regression, fixed parameters
 def test_regression_at_fixed_parameters(store):
     rows = by(an.regression_fixed(store, FIXED), "run")
-    assert set(rows) == {"FF+R0", "A4", "M3", "M6", "M7(group=0)"} and all(len(group) == 5 for group in rows.values())
+    assert set(rows) == {"FF+R0", "A4", "M3", "M6", "M7(group=0)", "M1(term=3)", "M2(term=0)"} and all(len(group) == 5 for group in rows.values())
     assert all(row["valid"] for row in rows["FF+R0"]) and share(rows["FF+R0"], "energy") <= 0.2
     assert share(rows["M3"], "energy") == 1.0 and share(rows["M6"], "energy") == 1.0
     assert share(rows["A4"], "distribution") == 1.0 and all(row["distribution_applies"] for row in rows["A4"]), "the circuit differs"
@@ -169,7 +169,7 @@ def metamorphic(store):
 
 
 def test_metamorphic_rows_compare_a_program_with_itself(metamorphic):
-    assert len(metamorphic) == 5 * 5 * (1 + len(ac.RELATIONS)) and all(row["applicable"] for row in metamorphic)
+    assert len(metamorphic) == 5 * (1 + len(ac.PROGRAMS)) * (1 + len(ac.RELATIONS)) and all(row["applicable"] for row in metamorphic)
     assert all(row["shots"] == 2 * 5 * 2 * ac.SHOTS for row in metamorphic if row["relation"] != "R6a")
     groups = by(metamorphic, "program", "relation")
     assert all(row["fault_free"] == (row["program"] == "FF") for row in metamorphic)
@@ -218,7 +218,7 @@ def test_under_noise_the_value_is_the_one_of_the_specified_circuit(store):
 
 def test_energy_at_the_zero_point_against_the_specified_energy(store):
     rows = by(an.known_zero_point(store, FIXED), "run")
-    assert set(rows) == {"FF", "A4", "M3", "M6", "M7(group=0)"}, "evaluations under a relation are not tested"
+    assert set(rows) == {"FF", "A4", "M3", "M6", "M7(group=0)", "M1(term=3)", "M2(term=0)"}, "evaluations under a relation are not tested"
     assert rows["FF"][0]["expected"] == pytest.approx(-4.0)
     assert an.rate(rows["M3"])["rate"] == 1.0 and an.rate(rows["M6"])["rate"] == 1.0 and an.rate(rows["FF"])["rate"] <= 0.2
     assert an.known_zero_point(store, FIXED_NOISY) == []

@@ -43,6 +43,8 @@ the stored files. The kinds of check are kept in separate tables:
                           signal, beside the valid-pair thresholds
   initialization.csv      Block 3: full-range against primary initial points
                           at the same points, paired; converged fault-free runs
+  spectrum.csv            spectrum check (exact): lowest eigenvalue of the
+                          Hamiltonian built under M1, M2, M3 against E0
   timing.csv              with --timing, and then with budgets_pilot.csv
                           only: wall time of the complete runs per cell
   selection.csv           with --selection: the rule of the SPSA configuration
@@ -144,7 +146,7 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
     out = collections.OrderedDict((name, []) for name in (
         "labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
-        "budgets_pilot", "controlled", "initialization"))
+        "budgets_pilot", "controlled", "initialization", "spectrum"))
     out["labels"] = labels_table(store)
     out["budgets_pilot"] = budget_table(store)
     for cell in store.cells():
@@ -266,6 +268,7 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
             low, high = entry.pop("interval")
             out["areas"].append(dict(head, **entry, area_low=low, area_high=high))
     out["initialization"] = initialization_table(store, alpha, resamples)
+    out["spectrum"] = spectrum_table(store)
     if roles is not None:
         unknown = sorted(set(roles) - set(ROLES + DESCRIPTIVE_ROLES))
         if unknown:
@@ -490,6 +493,39 @@ def analysis_provenance(frozen_commit, departure, manifest_path) -> dict:
                 departure=text, departure_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
                 manifest=str(Path(manifest_path).resolve()), manifest_sha256=freeze.sha256(manifest_path),
                 written_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
+
+
+SPECTRUM_FAULTS = {"M1": "flip_sign", "M2": "drop_term", "M3": "absolute_coefficients"}
+
+
+def spectrum_table(store: Store) -> list[dict]:
+    """The spectrum check (after MetaMorphQ) for every instance of M1, M2
+    and M3 evaluated at fixed parameters: the lowest eigenvalue of the
+    Hamiltonian the faulty program builds against the ground energy of the
+    intended one, by exact diagonalization. No execution: the instance is
+    read from its stored record, the operator built from its definition."""
+    from . import baselines, measurement_faults
+    found = {}
+    for identity in store.paths:
+        if store.kinds[identity] != fixed.KIND or identity.set != "evaluation" or "+" in identity.run:
+            continue
+        key = (identity.subject, identity.n_qubits, identity.layers, identity.run)
+        if key in found:
+            continue
+        program = store.get(identity).program
+        if program["operator"] in SPECTRUM_FAULTS:
+            found[key] = program
+    rows = []
+    for (subject, n_qubits, layers, run), program in sorted(found.items()):
+        sub = driver.subject(subject, n_qubits, layers)
+        operation = getattr(measurement_faults, SPECTRUM_FAULTS[program["operator"]])
+        arguments = dict(program.get("arguments") or {})
+        built = operation(sub.operators[0], **arguments)
+        check = baselines.spectrum_check(built, sub.ground_energy)
+        rows.append(dict(subject=subject, n_qubits=n_qubits, layers=layers, run=run, operator=program["operator"],
+                         ground_energy=sub.ground_energy, lowest_of_built=check["lowest"], difference=check["difference"],
+                         flagged=check["flagged"]))
+    return rows
 
 
 def budget_rule_applies(cell: Cell) -> bool:

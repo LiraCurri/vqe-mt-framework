@@ -165,3 +165,13 @@ def test_a_confirmatory_analysis_records_its_commit_and_refuses_another(monkeypa
     monkeypatch.setattr(records, "_commit", lambda: "abc+modified")
     with pytest.raises(ValueError, match="nothing modified"):
         report.analysis_provenance("abc", None, manifest)
+
+
+def test_the_hash_does_not_depend_on_line_endings(tmp_path):
+    lf, crlf = tmp_path / "lf.json", tmp_path / "crlf.json"
+    text = CONFIGURATION.read_bytes().replace(b"\r\n", b"\n")
+    lf.write_bytes(text)
+    crlf.write_bytes(text.replace(b"\n", b"\r\n"))
+    assert freeze.sha256(lf) == freeze.sha256(crlf) == freeze.sha256(CONFIGURATION)
+    crlf.write_bytes(text.replace(b"\n", b"\r\n").replace(b"1600", b"1601", 1))
+    assert freeze.sha256(crlf) != freeze.sha256(lf), "a changed character is still a changed file"

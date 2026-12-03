@@ -3,6 +3,7 @@ import csv
 import dataclasses
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import analysis_campaign as ac
@@ -15,7 +16,7 @@ ROLES = dict(s1=RUNS, s1_noisy=dataclasses.replace(RUNS, mode="noisy", noise="N1
              s1_fixed=an.Cell(ac.NAME, "4b", "ising", 4, 1, "shots", "", 0, ac.SHOTS))
 NAMES = {"labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
          "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
-         "budgets_pilot", "controlled", "initialization"}
+         "budgets_pilot", "controlled", "initialization", "spectrum"}
 
 
 @pytest.fixture(scope="module")
@@ -292,3 +293,24 @@ def test_block_1a_has_threshold_sensitivity_and_roc_areas(tables):
     assert next(row for row in fixed_rows if row["alpha"] == 0.01)["fault_rate"] is None, "40 calibration points cannot give the 1% level"
     areas = {row["signal"]: row for row in tables["areas"] if row["design"] == "fixed"}
     assert "energy" in areas and areas["energy"]["area_low"] <= areas["energy"]["area"] <= areas["energy"]["area_high"]
+
+
+def test_the_spectrum_check_diagonalizes_the_built_hamiltonian(tables, analysed):
+    """Through the stored records: the instance arguments are read back from the files and the operator rebuilt."""
+    from src import driver, measurement_faults
+    rows = {row["run"]: row for row in tables["spectrum"]}
+    assert set(rows) == {"M3", "M1(term=3)", "M2(term=0)"}, "only M1, M2 and M3 build another Hamiltonian"
+    store = an.Store(analysed, ac.NAME)
+    stored = {identity.run: store.get(identity).program for identity in store.paths
+              if store.kinds[identity] == "fixed" and identity.run in rows}
+    assert stored["M1(term=3)"]["arguments"] == {"term": 3} and stored["M2(term=0)"]["arguments"] == {"term": 0}
+    sub = driver.subject("ising", 4, 1)
+    expected = {"M3": measurement_faults.absolute_coefficients(sub.operators[0]),
+                "M1(term=3)": measurement_faults.flip_sign(sub.operators[0], term=3),
+                "M2(term=0)": measurement_faults.drop_term(sub.operators[0], term=0)}
+    for run, built in expected.items():
+        lowest = float(np.linalg.eigvalsh(built.to_matrix())[0])
+        assert rows[run]["lowest_of_built"] == pytest.approx(lowest) and rows[run]["ground_energy"] == pytest.approx(sub.ground_energy)
+        assert rows[run]["flagged"] == (abs(lowest - sub.ground_energy) > 1e-9)
+    assert not rows["M1(term=3)"]["flagged"] and not rows["M3"]["flagged"], "on S1 neither changes the lowest eigenvalue (P11, P12)"
+    assert rows["M2(term=0)"]["flagged"], "dropping a coupling term changes it"

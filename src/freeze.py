@@ -77,7 +77,9 @@ def _instance(item) -> tuple:
 
 
 def sha256(path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """SHA-256 of a text file with its line endings taken as LF, so that a
+    checkout that writes CRLF (Git on Windows) gives the same value."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _family(leave_out) -> tuple[list, list]:

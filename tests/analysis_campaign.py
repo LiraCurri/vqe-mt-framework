@@ -15,7 +15,8 @@ INSTANCES = [("A1", "A1", None), ("A4", "A4", None), ("M1(term=0)", "M1", dict(t
 NOISY_INSTANCES = [("A1", "A1", None), ("A6", "A6", None), ("C1", "C1", None)]
 CONTROLLED_INSTANCES = [("A1", "A1", None), ("A6", "A6", None), ("C1", "C1", None), ("O4", "O4", {}), ("O8", "O8", {})]
 FULL_RANGE_INSTANCES = [("A1", "A1", None), ("O3", "O3", {})]
-PROGRAMS = [("A4", "A4", None), ("M3", "M3", {}), ("M6", "M6", {}), ("M7(group=0)", "M7", dict(group=0))]
+PROGRAMS = [("A4", "A4", None), ("M3", "M3", {}), ("M6", "M6", {}), ("M7(group=0)", "M7", dict(group=0)),
+            ("M1(term=3)", "M1", dict(term=3)), ("M2(term=0)", "M2", dict(term=0))]
 RELATIONS = [("R9", "R9", dict(b=1.0)), ("R5(a=-1)", "R5", dict(a=-1.0)), ("R6a", "R6a", dict(order=[6, 5, 4, 3, 2, 1, 0])),
              ("R4", "R4", dict(perm=[1, 2, 3, 0])), ("NEG", "NEG", {})]
 NOISY_RELATIONS = [("R2", "R2", {}), ("RC", "RC", {}), ("R4", "R4", dict(perm=[1, 2, 3, 0]))]
