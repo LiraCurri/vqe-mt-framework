@@ -1,0 +1,21 @@
+{
+ "set": "pilot",
+ "evaluation": [
+  0,
+  29
+ ],
+ "calibration": [
+  40,
+  118
+ ],
+ "labels": {
+  "results": "C:/vqe_pilot2",
+  "campaign": "pilot"
+ },
+ "planned": {
+  "S1": 200,
+  "S2": 200,
+  "S3": 100,
+  "S3_H4a": 50
+ }
+}

@@ -110,6 +110,129 @@ class Store:
         return sorted({i.point for i in self.identities(cell, set_name, design)})
 
 
+@dataclass(frozen=True)
+class PilotSplit:
+    """A campaign on the pilot set analysed as a study: the points from
+    `evaluation[0]` to `evaluation[1]` play the evaluation set, those from
+    `calibration[0]` to `calibration[1]` the calibration set (both bounds
+    included, the two ranges disjoint). Pilot points only; the roots of the
+    calibration and evaluation sets are not used."""
+    evaluation: tuple
+    calibration: tuple
+    set_name: str = "pilot"
+
+    def __post_init__(self):
+        for name in ("evaluation", "calibration"):
+            bounds = getattr(self, name)
+            if (len(bounds) != 2 or not all(isinstance(b, int) and not isinstance(b, bool) for b in bounds)
+                    or bounds[0] < 0 or bounds[0] > bounds[1]):
+                raise ValueError(f"{name} is given as [first, last], whole numbers, first not above last; got {bounds!r}")
+        (a, b), (c, d) = self.evaluation, self.calibration
+        if not (b < c or d < a):
+            raise ValueError("the evaluation and calibration points of a pilot split overlap")
+
+    def role(self, point: int):
+        for name in ("evaluation", "calibration"):
+            first, last = getattr(self, name)
+            if first <= point <= last:
+                return name
+        return None
+
+
+CALIBRATION_RUNS = (records.SOURCE, "R0", "FF", "FF+R0")   # the only runs a calibration point may hold
+
+
+def pilot_view(store: Store, split: PilotSplit, labels_from: Store | None = None) -> Store:
+    """The stored pilot campaign seen as calibration and evaluation sets, so
+    that every analysis applies to it unchanged. Refused if the campaign
+    holds another set, or if a calibration point holds anything but source
+    runs and their reruns. Points outside both ranges are left out.
+
+    With `labels_from`, the labels of the exact characterization stored in
+    another campaign on the same pilot points are used, after checks: the
+    same seed root as the runs; the current settings of the reference
+    optimizer and the width of the starts of the runs' settings; and, for
+    every instance that has both, the same operator and the same instance
+    arguments (the drawn positions) in the run and in the label. A label
+    that fails a check refuses the view; it is never replaced."""
+    view = object.__new__(Store)
+    view.results, view.campaign, view.paths, view.kinds = store.results, store.campaign, {}, {}
+    view.split, view.left_out = split, 0
+    for identity, path in store.paths.items():
+        if identity.set != split.set_name:
+            raise ValueError(f"a pilot view takes runs of the {split.set_name} set only; {path} is of the {identity.set} set")
+        role = split.role(identity.point)
+        if role is None:
+            view.left_out += 1
+            continue
+        if role == "calibration" and store.kinds[identity] != block0.KIND and identity.run not in CALIBRATION_RUNS:
+            raise ValueError(f"calibration point {identity.point} holds {identity.run!r}; it may hold source runs and reruns only")
+        view.paths[Identity(**{**asdict(identity), "set": role})] = path
+        view.kinds[Identity(**{**asdict(identity), "set": role})] = store.kinds[identity]
+    if labels_from is not None:
+        _import_labels(view, labels_from, split)
+        _check_labels(view)
+    return view
+
+
+def _import_labels(view: Store, source: Store, split: PilotSplit) -> None:
+    settings_of = collections.defaultdict(set)
+    for identity in view.paths:
+        if view.kinds[identity] != block0.KIND:
+            settings_of[(identity.subject, identity.n_qubits, identity.layers)].add(identity.settings)
+    reference = block0._reference()
+    for identity, path in source.paths.items():
+        if source.kinds[identity] != block0.KIND or identity.set != split.set_name or identity.run == block0.SOURCE:
+            continue
+        stored = source.get(identity)
+        if split.role(identity.point) != "evaluation" and stored.of != "measurement":
+            continue
+        if stored.notes.get("reference_optimizer") != reference:
+            raise ValueError(f"{path} was made with other settings of the reference optimizer; its labels are not used")
+        for settings in sorted(settings_of.get((identity.subject, identity.n_qubits, identity.layers), ())):
+            if stored.notes.get("depth_width", block0.DEPTH_WIDTH) != block0.depth_width(settings):
+                raise ValueError(f"{path} was made with starts of another width than the runs of {settings!r}")
+            moved = Identity(**{**asdict(identity), "campaign": view.campaign, "set": "evaluation", "settings": settings})
+            if moved in view.paths:
+                raise ValueError(f"labels for {moved.path('.').as_posix()} are stored in both campaigns")
+            view.paths[moved], view.kinds[moved] = path, block0.KIND
+
+
+def _same(first, second) -> bool:
+    return json.dumps(block0._plain(first), sort_keys=True) == json.dumps(block0._plain(second), sort_keys=True)
+
+
+def _check_labels(view: Store) -> None:
+    """Every instance that has a label: same root, operator and instance
+    arguments in its run (or evaluation) and in the label."""
+    for identity in view.paths:
+        if view.kinds[identity] == block0.KIND or identity.set != "evaluation" or identity.run in CALIBRATION_RUNS:
+            continue
+        run = identity.run.split("+")[0] if view.kinds[identity] == fixed.KIND else identity.run
+        if run in ("FF", "R0", "R2", "R4") or "+" in identity.run:
+            continue
+        cell = Cell(**{name: getattr(identity, name) for name in Cell.__dataclass_fields__})
+        found = _stored_label(view, cell, identity.point, run)
+        if found is None:
+            continue
+        stored, label = view.get(identity), view.get(found)
+        if stored.seeds.get("root") != label.seeds.get("root"):
+            raise ValueError(f"the label of {run} at point {identity.point} was made with another seed root than its run")
+        if stored.program["operator"] != label.program["operator"] or not _same(stored.program["arguments"], label.program["arguments"]):
+            raise ValueError(f"the label of {run} at point {identity.point} describes another instance than its run: "
+                             f"{label.program} against {stored.program['operator']} {stored.program['arguments']}")
+
+
+def _stored_label(store: Store, cell: Cell, point: int, run: str):
+    base = dict(campaign=cell.campaign, block="0", subject=cell.subject, n_qubits=cell.n_qubits, layers=cell.layers,
+                mode="exact", noise="", design=block0.DESIGN, set="evaluation", run=run, budget=0, shots=0, settings=cell.settings)
+    for at in (point, 0):
+        identity = Identity(point=at, **base)
+        if identity in store and (at == point or store.get(identity).of == "measurement"):
+            return identity
+    return None
+
+
 @functools.lru_cache(maxsize=4096)
 def _load(kind: str, path: str):
     return {records.KIND: records.load, fixed.KIND: fixed.load, block0.KIND: block0.load}[kind](path)

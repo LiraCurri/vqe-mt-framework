@@ -30,7 +30,7 @@ import collections
 from dataclasses import dataclass, field
 
 import numpy as np
-from scipy.stats import beta
+from scipy.stats import beta, norm
 
 from . import analysis
 
@@ -44,7 +44,8 @@ CIRCUIT = ANSATZ + ("C1", "C2", "I1")       # instances that have labels of the 
 COST_SHARE = 1 / 20                 # H1: the fixed-parameter verdict may cost at most this share of a pair of runs
 CONTROLS = ("C1", "C2")             # matched controls: reported apart, not pooled with the faults
 APART = ("O8",)                     # its random stream is by definition not shared: reported apart
-PLANNED = 16
+PLANNED = 15
+DESCRIPTIVE_TESTS = ("H7 S2",)    # computed as in the family, reported with an interval and no verdict
 HYPOTHESES = ("H1", "H2", "H3", "H4a", "H5", "H7", "H8", "H10")     # the confirmatory hypotheses, in their order
 
 
@@ -243,14 +244,19 @@ def _runs_tests(subject: str, flags: Flags | None) -> list[Planned]:
     plans[0].d, plans[0].left_out = paired(flags, pooled, ("optimizer-shared", "final"), ("independent", "final"))
     plans[1].d, plans[1].left_out = paired(flags, pooled, ("optimizer-shared", "trajectory"), ("optimizer-shared", "final"))
     plans[2].d, plans[2].left_out = paired(flags, loop, ("optimizer-shared", "combined_time"), ("independent", "combined_time"))
-    changed = lambda point, run: changes_function(flags.labels.get((point, run)))                     # noqa: E731
-    reachable = lambda point, run: reachable_minimum(flags.labels.get((point, run)))                   # noqa: E731
-    plans[3].d, plans[3].left_out = between_groups(flags, flags.runs(("A4", "A5")), flags.runs(("A2", "A7", "C2")),
-                                                   "independent", "final", changed, reachable)
+    plans[3].d, plans[3].left_out = _h7_values(flags)
     for plan in plans:
         if not plan.d:
             plan.missing = "no point with an eligible instance and both verdicts"
     return plans
+
+
+def _h7_values(flags: Flags):
+    """H7: function-changing instances of A4 and A5 against those of A2, A7
+    and C2 whose minimum is reachable; independent design, final signal."""
+    changed = lambda point, run: changes_function(flags.labels.get((point, run)))                     # noqa: E731
+    reachable = lambda point, run: reachable_minimum(flags.labels.get((point, run)))                   # noqa: E731
+    return between_groups(flags, flags.runs(("A4", "A5")), flags.runs(("A2", "A7", "C2")), "independent", "final", changed, reachable)
 
 
 def _h1(subject: str, flags: Flags | None, fixed_rows) -> Planned:
@@ -317,13 +323,13 @@ def _h8(flags: Flags | None, kind: str, condition: str) -> Planned:
 
 def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, s3=None, s3_noisy=None,
                  seed: int = 20261130, resamples: int = RESAMPLES, level: float = LEVEL, strict: bool = True) -> dict:
-    """The 16 confirmatory tests, from the rows of `analysis.regression_runs`
+    """The 15 confirmatory tests, from the rows of `analysis.regression_runs`
     (s1, s1_noisy, s2, s3, s3_noisy) and of `analysis.regression_fixed`
     (s1_fixed, s2_fixed).
 
     No hypothesis is tested on part of a campaign. With `strict` (the
     default, and the only mode whose verdicts are confirmatory) the analysis
-    is refused unless all 16 tests can be computed and nothing is missing:
+    is refused unless all 15 tests can be computed and nothing is missing:
     every follow-up present at every point under every design, labels of the
     exact characterization for every circuit instance, a verdict for every
     rule. A missing record is never taken for an instance that is not
@@ -335,21 +341,7 @@ def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, 
     marked as not confirmatory, with everything that is missing listed
     under `problems`. A hypothesis with several tests is supported only if
     all its tests are rejected; H1 also needs its cost condition."""
-    as_flags = lambda rows, name: Flags(rows, name) if rows else None        # noqa: E731
-    f1, f1n, f2, f3, f3n = (as_flags(rows, name) for rows, name in (
-        (s1, "S1"), (s1_noisy, "S1 under noise"), (s2, "S2"), (s3, "S3"), (s3_noisy, "S3 under noise")))
-    h2_1, h3_1, h5_1, h7_1 = _runs_tests("S1", f1)
-    h2_2, h3_2, h5_2, h7_2 = _runs_tests("S2", f2)
-    h2_3, h3_3, _, _ = _runs_tests("S3", f3)
-    for plan in (h2_3, h3_3):
-        plan.name, plan.hypothesis = plan.name.replace("H2", "H10 (H2)").replace("H3", "H10 (H3)"), "H10"
-    plans = [_h1("S1", f1, s1_fixed), _h1("S2", f2, s2_fixed), h2_1, h2_2, h3_1, h3_2,
-             _symmetry_against_energy("H4a S1", "H4a", "S1", f1n, 1.0), h5_1, h5_2, h7_1, h7_2,
-             _h8(f1n, "superiority", "under noise"), _h8(f1, "equivalence", "without noise"), h2_3, h3_3,
-             _symmetry_against_energy("H10 (H4a) S3", "H10", "S3", f3n, -1.0)]
-    assert len(plans) == PLANNED
-    problems = [problem for flags in (f1, f1n, f2, f3, f3n) if flags is not None for problem in flags.problems]
-    problems += [f"{plan.name}: {plan.missing}" for plan in plans if plan.missing]
+    plans, problems = _family(s1, s1_noisy, s1_fixed, s2, s2_fixed, s3, s3_noisy)
     if strict and problems:
         raise ValueError(f"the confirmatory analysis is refused, {len(problems)} things are missing; the first: {problems[0]}")
     tests = {}
@@ -376,6 +368,89 @@ def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, 
                                       supported=(all(holds) if len(available) == len(own) else None))
     return dict(tests=tests, hypotheses=hypotheses, family=len(adjusted), planned=PLANNED, complete=len(adjusted) == PLANNED,
                 confirmatory=bool(strict), problems=problems, level=level, resamples=resamples, seed=seed)
+
+
+def _family(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, s3=None, s3_noisy=None) -> tuple[list, list]:
+    """The planned tests of the family, each with its statistic per point,
+    and what is missing."""
+    as_flags = lambda rows, name: Flags(rows, name) if rows else None        # noqa: E731
+    f1, f1n, f2, f3, f3n = (as_flags(rows, name) for rows, name in (
+        (s1, "S1"), (s1_noisy, "S1 under noise"), (s2, "S2"), (s3, "S3"), (s3_noisy, "S3 under noise")))
+    h2_1, h3_1, h5_1, h7_1 = _runs_tests("S1", f1)
+    h2_2, h3_2, h5_2, _ = _runs_tests("S2", f2)            # H7 on S2: `descriptive`
+    h2_3, h3_3, _, _ = _runs_tests("S3", f3)
+    for plan in (h2_3, h3_3):
+        plan.name, plan.hypothesis = plan.name.replace("H2", "H10 (H2)").replace("H3", "H10 (H3)"), "H10"
+    plans = [_h1("S1", f1, s1_fixed), _h1("S2", f2, s2_fixed), h2_1, h2_2, h3_1, h3_2,
+             _symmetry_against_energy("H4a S1", "H4a", "S1", f1n, 1.0), h5_1, h5_2, h7_1,
+             _h8(f1n, "superiority", "under noise"), _h8(f1, "equivalence", "without noise"), h2_3, h3_3,
+             _symmetry_against_energy("H10 (H4a) S3", "H10", "S3", f3n, -1.0)]
+    assert len(plans) == PLANNED
+    problems = [problem for flags in (f1, f1n, f2, f3, f3n) if flags is not None for problem in flags.problems]
+    problems += [f"{plan.name}: {plan.missing}" for plan in plans if plan.missing]
+    return plans, problems
+
+
+# ---------------------------------------------------------------- precision of the planned tests, from the pilot
+Z_ONE_SIDED = {level: float(norm.ppf(1.0 - level)) for level in (0.05, 0.05 / PLANNED)}     # one-sided normal quantiles
+MARGIN_TESTS = ("H1 S1", "H1 S2", "H7 S1", "H8 S1 without noise")
+TRANSFERS = (("H10 (H2) S3", "H2", ("H2 S1", "H2 S2"), "S3"), ("H10 (H3) S3", "H3", ("H3 S1", "H3 S2"), "S3"),
+             ("H10 (H4a) S3", "H4a", ("H4a S1",), "S3_H4a"))
+
+
+def _projected(d, planned: int, kind: str, margin: float = MARGIN) -> dict:
+    """Mean and standard deviation of the pilot statistics d_i, the
+    standard error at `planned` eligible points, and the expected ends of the
+    one-sided intervals at the level of one test (0.05) and at the smallest
+    level Holm can leave for a test of the family (0.05 / 15); whether the
+    expected interval is informative by the rule of the kind."""
+    d = np.asarray(d, dtype=float)
+    mean, sd = float(d.mean()), float(d.std(ddof=1)) if len(d) > 1 else float("nan")
+    # all pilot statistics equal: the projected spread is zero, a property of the pilot sample and not an
+    # estimate of the precision at the planned points
+    out = dict(pilot_points=len(d), pilot_estimate=mean, pilot_sd=sd, degenerate=bool(np.ptp(d) == 0.0), planned_points=planned,
+               projected_se=sd / np.sqrt(planned) if planned > 0 else float("nan"))
+    for level, z in Z_ONE_SIDED.items():
+        tag = "single" if level == 0.05 else "holm_smallest"
+        low, high = mean - z * out["projected_se"], mean + z * out["projected_se"]
+        out[f"expected_low_{tag}"], out[f"expected_high_{tag}"] = low, high
+        out[f"informative_{tag}"] = bool(low > -margin and high < margin) if kind == "equivalence" else \
+            bool(low > -margin) if kind == "non-inferiority" else bool(low > 0.0)
+    return out
+
+
+def precision(planned: dict, s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None) -> list[dict]:
+    """The precision assessment of Section 12 from pilot rows: for each test
+    with a margin, the pilot statistics projected to the planned number of
+    eligible points on its subject; for the three directions of H10, the
+    statistics of the corresponding test on S1 and on S2 projected to the
+    eligible points of S3. `planned` gives the planned evaluation points of
+    S1 and S2 (the eligible ones are scaled by the share of eligible points
+    in the pilot), of S3, and the eligible points of S3 for the direction of
+    H4a ("S1", "S2", "S3", "S3_H4a"). No detection result of S3 is used.
+    Not a test: no p-value, no verdict."""
+    plans, _ = _family(s1, s1_noisy, s1_fixed, s2, s2_fixed)
+    by_name = {plan.name: plan for plan in plans}
+    pilot_points = {"S1": len(Flags(s1).points) if s1 else 0, "S2": len(Flags(s2).points) if s2 else 0}
+    rows = []
+    for name in MARGIN_TESTS:
+        plan = by_name[name]
+        row = dict(test=name, kind=plan.kind, from_test=name, subject=plan.subject)
+        if plan.missing:
+            rows.append(dict(row, available=False, reason=plan.missing))
+            continue
+        points = pilot_points[plan.subject] or len(plan.d) + plan.left_out
+        eligible = round(planned[plan.subject] * len(plan.d) / points)
+        rows.append(dict(row, available=True, **_projected(plan.d, eligible, plan.kind)))
+    for name, _, sources, target in TRANSFERS:
+        for source in sources:
+            plan = by_name[source]
+            row = dict(test=name, kind="superiority", from_test=source, subject="S3")
+            if plan.missing:
+                rows.append(dict(row, available=False, reason=plan.missing))
+                continue
+            rows.append(dict(row, available=True, **_projected(plan.d, planned[target], "superiority")))
+    return rows
 
 
 # ---------------------------------------------------------------- sensitivity and descriptive summaries
@@ -579,8 +654,8 @@ def _h1_shares(flags: Flags, fixed_rows, competitors):
 def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s2_fixed=None, s3=None, s3_noisy=None,
                 known=None, budgets=None, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
     """The descriptive analyses, each as an estimate with a 95% interval over
-    starting points and without a p-value or a verdict: H4b, H6, H9, H11 and
-    H12; the confirmatory comparisons under the other design, in the noisy
+    starting points and without a p-value or a verdict: H7 on S2, H4b, H6,
+    H9, H11 and H12; the confirmatory comparisons under the other design, in the noisy
     mode and per operator; H1 against the best two-run rule; and the first
     summary of the ablation. Arguments as for `confirmatory`; `known` gives
     the rows of `analysis.known_symmetry` by role (s1_noisy, s3_noisy) and
@@ -637,6 +712,10 @@ def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s
     everything = lambda flags: sorted(flags.operator)                        # noqa: E731
     shared, apart = "optimizer-shared", "independent"
 
+    # H7 on S2, computed as the test of the family on S1, without a verdict
+    add("H7 S2", "H7", "S2", "independent, final signal: A4, A5 minus A2, A7, C2 (reachable); margin 0.10 not tested", "s2",
+        lambda flags: _h7_values(flags) if flags.runs(("A4", "A5")) and flags.runs(("A2", "A7", "C2"))
+        else "the cell has no instance of one of the two groups")
     # H4b: S2, the symmetry trajectory against the energy trajectory
     for design in (shared, apart):
         add(f"H4b S2 ({design})", "H4b", "S2", f"{design}: symmetry trajectory minus energy trajectory, faults pooled", "s2",
@@ -820,7 +899,8 @@ def _why_not(test: str, operator: str, labels, intended=None) -> str | None:
 
 
 def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
-    """For each test of the family whose population depends on labels, from
+    """For each test of the family whose population depends on labels, and
+    for H7 on S2, which is computed the same way and reported descriptively, from
     the rows of the labels table (`report.labels_table`) alone: the points
     with an eligible instance, the eligible instances by operator, and, for
     the instances that are not eligible, the reasons. For H7 the points where
@@ -864,7 +944,8 @@ def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
                 by_point[row["point"]].add(row["operator"])
             else:
                 reasons[(row["operator"], why)] += 1
-        entry = dict(test=name, available=True, subject=role, cell=f"{subject} {n_qubits}q {layers}l", points=len(points),
+        entry = dict(test=name, available=True, confirmatory=name not in DESCRIPTIVE_TESTS, subject=role,
+                     cell=f"{subject} {n_qubits}q {layers}l", points=len(points),
                      eligible_by_operator=dict(sorted(eligible.items())),
                      not_eligible=[dict(operator=operator, reason=why, instances=count) for (operator, why), count in sorted(reasons.items())])
         if test == "H7":
@@ -880,6 +961,6 @@ def eligibility(rows, cells: dict, set_name: str = "pilot") -> list[dict]:
                                           "not shown: some instance was not shown eligible by the search; not a proof")
         out.append(entry)
     for name in LABEL_FREE:
-        out.append(dict(test=name, available=True, label_free=True,
+        out.append(dict(test=name, available=True, confirmatory=True, label_free=True,
                         note="uses every instance it names at every point where it is run; no label decides it"))
     return out

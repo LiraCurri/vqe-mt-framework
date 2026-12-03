@@ -1,0 +1,565 @@
+{
+ "campaign": "precision",
+ "roots": {
+  "pilot": 20261204,
+  "calibration": 20261205,
+  "evaluation": 20261206
+ },
+ "cells": [
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    }
+   ],
+   "designs": [
+    "independent",
+    "optimizer-shared"
+   ],
+   "valid_pairs": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 40,
+    "count": 79
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "designs": [
+    "independent",
+    "optimizer-shared"
+   ],
+   "valid_pairs": [
+    "R0"
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    }
+   ],
+   "designs": [
+    "independent",
+    "optimizer-shared"
+   ],
+   "valid_pairs": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 40,
+    "count": 79
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "designs": [
+    "independent",
+    "optimizer-shared"
+   ],
+   "valid_pairs": [
+    "R0"
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "designs": [
+    "optimizer-shared"
+   ],
+   "valid_pairs": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "pilot",
+   "points": {
+    "first": 40,
+    "count": 79
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "designs": [
+    "optimizer-shared"
+   ],
+   "valid_pairs": [
+    "R0"
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "pilot",
+   "points": {
+    "first": 40,
+    "count": 79
+   },
+   "programs": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "pilot",
+   "points": {
+    "first": 0,
+    "count": 30
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "pilot",
+   "points": {
+    "first": 40,
+    "count": 79
+   },
+   "programs": [],
+   "settings": "candidate-1"
+  }
+ ]
+}

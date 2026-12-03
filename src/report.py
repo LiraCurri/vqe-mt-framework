@@ -4,6 +4,8 @@
     python -m src.report ... --roles <roles.json> --configuration <configuration.json> --confirmatory
     python -m src.report ... --eligibility <cells.json>
     python -m src.report ... --selection <selection.json>
+    python -m src.report ... --timing
+    python -m src.report ... --roles <roles.json> --pilot-split <split.json>
 
 Every table is written as a CSV file into the output directory, which must
 lie outside the repository. Nothing is executed: the tables are functions of
@@ -29,15 +31,22 @@ the stored files. The kinds of check are kept in separate tables:
   confirmatory.csv        the confirmatory tests, with adjusted p-values
   hypotheses.csv          the verdict per hypothesis
   descriptive.csv         descriptive comparisons: intervals, no verdicts
-  budgets_pilot.csv       fault-free pilot runs: share inside the correctness
-                          region at each budget, and the smallest budget at
-                          which it reaches 80% (rule of the primary budget)
+  budgets_pilot.csv       fault-free shot-based pilot runs of S1 and S2: share
+                          inside the correctness region at each budget, and
+                          the smallest budget at which it reaches 80% (rule
+                          of the primary budget)
+  precision.csv           with --pilot-split and planned points: the pilot
+                          statistics of the tests with a margin and of the
+                          directions of H10, projected to the planned points
+  timing.csv              with --timing, and then with budgets_pilot.csv
+                          only: wall time of the complete runs per cell
   selection.csv           with --selection: the rule of the SPSA configuration
                           applied to the fault-free pilot runs of each
                           candidate, and the configuration it selects
-  eligibility.csv         with --eligibility: for each of the 16 tests, the
-                          points with an eligible instance by the labels of
-                          Block 0 alone, and why the others are not eligible
+  eligibility.csv         with --eligibility: for each of the 15 tests and for
+                          H7 on S2 (descriptive), the points with an eligible
+                          instance by the labels of Block 0 alone, and why
+                          the others are not eligible
 
 A rate over starting points carries an exact interval; a rate or a
 difference that pools several verdicts per point carries a percentile
@@ -50,7 +59,7 @@ shots and settings. Without it the last three tables are not written.
 
 The tests are confirmatory only with --confirmatory: the stored files must
 then be exactly those of the given configuration, all of them usable, and
-all 16 tests computable; otherwise nothing is written. Without it the two
+all 15 tests computable; otherwise nothing is written. Without it the two
 tables are those of a rehearsal and say so in every row."""
 from __future__ import annotations
 
@@ -61,12 +70,15 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
+
 from . import analysis, block0, campaign, driver, fixed, inference, records
 from .analysis import Cell, Store, rate
 from .start import plan_tasks, read_configuration, results_directory
 
 ROLES = ("s1", "s1_noisy", "s1_fixed", "s2", "s2_fixed", "s3", "s3_noisy")
 DESCRIPTIVE_ROLES = ("s2_noisy",)      # used by descriptive comparisons only
+HELD_OUT = ("xxz",)                    # S3: no budget rule of its own
 CELL = ("block", "subject", "n_qubits", "layers", "mode", "noise", "budget", "shots", "settings")
 
 
@@ -110,7 +122,7 @@ def labels_table(store: Store) -> list[dict]:
 
 
 def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: int = inference.RESAMPLES,
-           confirmatory: bool = False) -> dict:
+           confirmatory: bool = False, planned=None) -> dict:
     """Every table as a list of rows, by file name. With `confirmatory` the
     tests are computed in the strict mode of `inference.confirmatory`."""
     out = collections.OrderedDict((name, []) for name in (
@@ -118,11 +130,7 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
         "budgets_pilot"))
     out["labels"] = labels_table(store)
-    for cell in store.cells():
-        shares = analysis.budget_shares(store, cell) if block0.DESIGN not in _kinds(store, cell) else []
-        chosen = analysis.smallest_budget(shares) if shares else None
-        for row in shares:
-            out["budgets_pilot"].append(dict(_cell(cell), **row, smallest_qualifying=chosen, rule_share=analysis.BUDGET_SHARE))
+    out["budgets_pilot"] = budget_table(store)
     for cell in store.cells():
         kinds, head = _kinds(store, cell), _cell(cell)
         if block0.DESIGN in kinds:
@@ -253,7 +261,13 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
             if role in ("s1", "s2"):
                 budgets[role] = analysis.budget_runs(store, cell, alpha)
         family = inference.confirmatory(resamples=resamples, strict=confirmatory, **{role: rows[role] for role in rows if role in ROLES})
-        status = "confirmatory" if family["confirmatory"] else "rehearsal: not a confirmatory analysis"
+        pilot = getattr(store, "split", None) is not None
+        status = "confirmatory" if family["confirmatory"] else \
+            "pilot: not a confirmatory analysis" if pilot else "rehearsal: not a confirmatory analysis"
+        if planned is not None:
+            out["precision"] = [dict(status="pilot: precision projection, no verdict", **row)
+                                for row in inference.precision(planned, **{role: rows[role] for role in rows
+                                                                          if role in ("s1", "s1_noisy", "s1_fixed", "s2", "s2_fixed")})]
         out["confirmatory"] = [dict(status=status, test=name, hypothesis=test["hypothesis"], subject=test["subject"], kind=test["kind"],
                                     available=test["available"], reason=test.get("reason", ""), points=test.get("points"),
                                     points_left_out=test.get("points_left_out"), estimate=test.get("estimate"),
@@ -305,12 +319,72 @@ def eligibility_table(labels_rows, given: dict) -> list[dict]:
     cells = {role: tuple(given[role]) for role in ("S1", "S2", "S3") if role in given}
     rows = []
     for entry in inference.eligibility(labels_rows, cells, given.get("set", "pilot")):
-        rows.append(dict(test=entry["test"], label_free=entry.get("label_free", False), cell=entry.get("cell"), points=entry.get("points"),
+        rows.append(dict(test=entry["test"], confirmatory=entry["test"] not in inference.DESCRIPTIVE_TESTS,
+                         label_free=entry.get("label_free", False), cell=entry.get("cell"), points=entry.get("points"),
                          points_eligible=entry.get("points_eligible"), points_first_group=entry.get("points_first_group"),
                          points_second_group=entry.get("points_second_group"),
                          eligible_by_operator=json.dumps(entry["eligible_by_operator"]) if "eligible_by_operator" in entry else None,
                          not_eligible=json.dumps(entry["not_eligible"]) if "not_eligible" in entry else None,
                          no_eligible_point=entry.get("no_eligible_point"), note=entry.get("note") or entry.get("reason")))
+    return rows
+
+
+SPLIT_KEYS = ("set", "evaluation", "calibration", "labels", "planned")
+
+
+def pilot_store(store: Store, given: dict):
+    """The pilot view of a stored campaign (`analysis.pilot_view`) and the
+    planned points of the precision projection, from the split file:
+    {"set": "pilot", "evaluation": [0, 29], "calibration": [40, 118],
+     "labels": {"results": ..., "campaign": ...},
+     "planned": {"S1": 200, "S2": 200, "S3": 100, "S3_H4a": ...}}."""
+    unknown = sorted(set(given) - set(SPLIT_KEYS))
+    if unknown or "evaluation" not in given or "calibration" not in given:
+        raise ValueError(f"a pilot split gives evaluation and calibration, and may give {', '.join(SPLIT_KEYS)}; unknown: {unknown}")
+    split = analysis.PilotSplit(tuple(given["evaluation"]), tuple(given["calibration"]), given.get("set", "pilot"))
+    labels_from = None
+    if "labels" in given:
+        labels_from = Store(given["labels"]["results"], given["labels"]["campaign"])
+        if not labels_from.paths:
+            raise ValueError(f"no stored labels in the campaign {given['labels']['campaign']!r} under {given['labels']['results']}")
+    planned = given.get("planned")
+    if planned is not None and sorted(planned) != ["S1", "S2", "S3", "S3_H4a"]:
+        raise ValueError("planned gives the points of S1, S2, S3 and S3_H4a")
+    return analysis.pilot_view(store, split, labels_from), planned
+
+
+def budget_rule_applies(cell: Cell) -> bool:
+    """The rule of the primary budget is applied to shot-based runs of S1
+    and S2 only; S3 takes the budget of S1 at 6 qubits."""
+    return cell.mode == "shots" and cell.subject not in HELD_OUT
+
+
+def budget_table(store: Store) -> list[dict]:
+    rows = []
+    for cell in store.cells():
+        if not budget_rule_applies(cell) or {block0.DESIGN, fixed.DESIGN} & _kinds(store, cell):
+            continue
+        shares = analysis.budget_shares(store, cell)
+        chosen = analysis.smallest_budget(shares) if shares else None
+        rows += [dict(_cell(cell), **row, smallest_qualifying=chosen, rule_share=analysis.BUDGET_SHARE) for row in shares]
+    return rows
+
+
+def timing_table(store: Store) -> list[dict]:
+    """Wall time of the stored complete runs, per cell and set. Each time is
+    that of one run in one worker process; nothing else is read."""
+    rows = []
+    for cell in store.cells():
+        identities = [i for i in store.identities(cell) if store.kinds[i] == records.KIND]
+        for set_name in sorted({i.set for i in identities}):
+            stored = [store.get(i) for i in identities if i.set == set_name]
+            seconds = np.array([record.wall_seconds for record in stored])
+            evaluations = np.array([len(record.values) + record.extra_evaluations for record in stored])
+            rows.append(dict(_cell(cell), set=set_name, runs=len(stored), mean_seconds=float(seconds.mean()),
+                             median_seconds=float(np.median(seconds)), max_seconds=float(seconds.max()),
+                             evaluations_per_run=float(evaluations.mean()),
+                             seconds_per_evaluation=float(seconds.sum() / evaluations.sum()),
+                             processor=stored[0].environment.get("processor", "")))
     return rows
 
 
@@ -382,6 +456,10 @@ def main(arguments=None) -> int:
     parser.add_argument("--configuration", help="configuration of the campaign, to check the stored files against")
     parser.add_argument("--selection", help="file naming the candidate configurations and the cells the SPSA rule uses (JSON)")
     parser.add_argument("--eligibility", help="file naming the cells of S1, S2 and S3 whose labels decide eligibility (JSON)")
+    parser.add_argument("--pilot-split", help="file naming the pilot points that play the evaluation and calibration sets, "
+                                              "the campaign whose labels are used, and the planned points (JSON)")
+    parser.add_argument("--timing", action="store_true",
+                        help="write only the wall times of the runs and the rule of the primary budget")
     parser.add_argument("--confirmatory", action="store_true",
                         help="the confirmatory analysis: refused unless the campaign is complete (needs --configuration and --roles)")
     given = parser.parse_args(arguments)
@@ -395,10 +473,20 @@ def main(arguments=None) -> int:
         store = Store(given.results, given.campaign)
         if not store.paths:
             raise ValueError(f"no stored files of the campaign {given.campaign!r} under {given.results}")
+        planned = None
+        if given.pilot_split:
+            if given.confirmatory or given.configuration or given.timing:
+                raise ValueError("a pilot split is never confirmatory and takes no --configuration or --timing")
+            store, planned = pilot_store(store, json.loads(Path(given.pilot_split).read_text(encoding="utf-8")))
         if given.configuration:
             complete_campaign(store, given.configuration, given.results, required=given.confirmatory)
+        if given.timing and (given.confirmatory or given.roles or given.selection or given.eligibility):
+            raise ValueError("--timing writes the wall times and the budget rule only and takes no other table")
         roles = json.loads(Path(given.roles).read_text(encoding="utf-8")) if given.roles else None
-        found = tables(store, given.alpha, roles, confirmatory=given.confirmatory)
+        if given.timing:
+            found = collections.OrderedDict(timing=timing_table(store), budgets_pilot=budget_table(store))
+        else:
+            found = tables(store, given.alpha, roles, confirmatory=given.confirmatory, planned=planned)
         if given.selection:
             found["selection"] = selection_table(store, json.loads(Path(given.selection).read_text(encoding="utf-8")))
         if given.eligibility:
