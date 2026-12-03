@@ -15,7 +15,7 @@ ROLES = dict(s1=RUNS, s1_noisy=dataclasses.replace(RUNS, mode="noisy", noise="N1
              s1_fixed=an.Cell(ac.NAME, "4b", "ising", 4, 1, "shots", "", 0, ac.SHOTS))
 NAMES = {"labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
          "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
-         "budgets_pilot"}
+         "budgets_pilot", "controlled", "initialization"}
 
 
 @pytest.fixture(scope="module")
@@ -119,10 +119,10 @@ def test_stored_files_are_compared_with_the_configuration(tmp_path, monkeypatch)
 
 
 def test_rates_carry_exact_intervals_and_agree_with_the_wide_table(tables):
-    wide = {(row["mode"], row["subject"], row["design"], row["run"]): row for row in tables["regression_runs"]}
+    wide = {(row["block"], row["settings"], row["mode"], row["subject"], row["design"], row["run"]): row for row in tables["regression_runs"]}
     assert len(tables["rates"]) == len(wide) * len(an.RULES + an.FURTHER)
     for row in tables["rates"]:
-        assert row["rate"] == wide[(row["mode"], row["subject"], row["design"], row["run"])][row["rule"]]
+        assert row["rate"] == wide[(row["block"], row["settings"], row["mode"], row["subject"], row["design"], row["run"])][row["rule"]]
         if row["decided"]:
             assert (row["rate_low"], row["rate_high"]) == inference.rate_interval(row["flagged"], row["decided"])
             assert row["rate_low"] <= row["rate"] <= row["rate_high"] and row["rate"] == row["flagged"] / row["decided"]
@@ -177,7 +177,7 @@ def test_descriptive_comparisons_are_marked_and_have_no_verdict(analysed, tables
 def test_runs_shared_between_the_designs_are_reported_once(tables):
     keys = [tuple(row[name] for name in report.CELL) + (row["design"], row["run"]) for row in tables["baselines"]]
     assert len(keys) == len(set(keys)), "one row per cell, design and run"
-    sources = pick(tables["baselines"], mode="shots", subject="ising", design="source")
+    sources = pick(tables["baselines"], block="1b", mode="shots", subject="ising", design="source")
     assert len(sources) == 1 and sources[0]["run"] == "source" and sources[0]["points"] == ac.EVALUATION
     for name in ("regression_runs", "conformance", "rates", "budgets", "many_runs", "symmetry_signals"):
         extra = tuple(column for column in ("rule", "at_budget", "pairs_per_group", "signal") if column in tables[name][0])
@@ -262,3 +262,33 @@ def test_the_timing_configuration_is_the_decided_one():
     assert timing == {("xxz", 6, 2, "shots"), ("ising", 4, 2, "noisy"), ("h2", 4, 3, "noisy"), ("ising", 6, 3, "noisy"),
                       ("ising", 8, 4, "noisy"), ("xxz", 6, 2, "noisy")}
     assert all(c.get("noise") == "N1" for c in cells if c["mode"] == "noisy")
+
+
+def test_the_controlled_comparison_reads_the_records_of_the_same_seeds(tables):
+    rows = {row["run"]: row for row in tables["controlled"]}
+    assert rows["R0"]["grade"] == rows["R1"]["grade"] == rows["C1 against A6"]["grade"] == "must be identical"
+    assert rows["R0"]["share_differing"] == 0.0 and rows["R0"]["identity_violated_at"] == "none", "a replay gives the same record"
+    assert rows["R1"]["share_differing"] == 0.0, "a barrier changes nothing in this simulation"
+    assert rows["O4"]["grade"] == rows["O8"]["grade"] == "listed apart" and rows["A1"]["share_differing"] == 1.0
+    assert rows["A1"]["earliest_first_difference"] == 0, "the fault changes the energy at the starting point"
+    assert rows["A1"]["final_valid_band_independent"] is not None and rows["A1"]["points"] == 3
+
+
+def test_the_full_range_initialization_is_compared_at_the_same_points(tables):
+    rows = tables["initialization"]
+    a1 = [row for row in rows if row["run"] == "A1" and row["rule"] == "final"]
+    assert len(a1) == 1 and a1[0]["points"] == ac.EVALUATION and a1[0]["primary_rate"] is not None
+    assert a1[0]["difference"] == pytest.approx(a1[0]["full_range_rate"] - a1[0]["primary_rate"])
+    shares = [row for row in rows if row["run"].startswith("fault-free")]
+    assert len(shares) == 2 and {row["points"] for row in shares} == {ac.CALIBRATION}
+    assert {row["run"] for row in rows} >= {"A1", "O3", "R0", "fault-free (calibration set)"}
+
+
+def test_block_1a_has_threshold_sensitivity_and_roc_areas(tables):
+    fixed_rows = [row for row in tables["sensitivity"] if row["design"] == "fixed"]
+    assert {(row["alpha"], row["rule"]) for row in fixed_rows} == {(a, c) for a in (0.01, 0.05, 0.10) for c in ("energy", "distribution")}
+    at5 = next(row for row in fixed_rows if row["alpha"] == 0.05 and row["rule"] == "energy")
+    assert at5["fault_rate"] is not None and at5["valid_rate"] is not None and at5["fault_rate_low"] <= at5["fault_rate"] <= at5["fault_rate_high"]
+    assert next(row for row in fixed_rows if row["alpha"] == 0.01)["fault_rate"] is None, "40 calibration points cannot give the 1% level"
+    areas = {row["signal"]: row for row in tables["areas"] if row["design"] == "fixed"}
+    assert "energy" in areas and areas["energy"]["area_low"] <= areas["energy"]["area"] <= areas["energy"]["area_high"]

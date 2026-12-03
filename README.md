@@ -18,7 +18,7 @@ conserved symmetry, and baselines from the literature.
   - faults and controls: `faults.py`, `measurement_faults.py`, `optimizer_faults.py`, `instances.py`
   - relations and checks: `relations.py`, `hamiltonian_relations.py`, `optimizer_relations.py`, `optimizer_checks.py`, `signals.py`, `tolerance.py`, `baselines.py`
   - exact characterization of every fault instance: `labels.py`, `block0.py`, and the `*_properties.py` files
-  - campaigns, records and analysis: `campaign.py`, `start.py`, `records.py`, `seeds.py`, `fixed.py`, `analysis.py`, `inference.py`, `report.py`
+  - campaigns, records and analysis: `campaign.py`, `start.py`, `records.py`, `seeds.py`, `fixed.py`, `analysis.py`, `inference.py`, `report.py`, `freeze.py`
 - `tests/` checks of the code, including the exact propositions the study relies on
 - `configurations/` the campaigns, one JSON file each
 

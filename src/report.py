@@ -1,7 +1,7 @@
 """Tables of a campaign, recomputed from its stored records.
 
     python -m src.report --results <directory> --campaign <name> --out <directory> [--roles <roles.json>]
-    python -m src.report ... --roles <roles.json> --configuration <configuration.json> --confirmatory
+    python -m src.report ... --manifest <manifest.json> --confirmatory
     python -m src.report ... --eligibility <cells.json>
     python -m src.report ... --selection <selection.json>
     python -m src.report ... --timing
@@ -38,6 +38,11 @@ the stored files. The kinds of check are kept in separate tables:
   precision.csv           with --pilot-split and planned points: the pilot
                           statistics of the tests with a margin and of the
                           directions of H10, projected to the planned points
+  controlled.csv          Block 3c: runs with the seeds of their source; share of
+                          records that differ, first difference, size of each
+                          signal, beside the valid-pair thresholds
+  initialization.csv      Block 3: full-range against primary initial points
+                          at the same points, paired; converged fault-free runs
   timing.csv              with --timing, and then with budgets_pilot.csv
                           only: wall time of the complete runs per cell
   selection.csv           with --selection: the rule of the SPSA configuration
@@ -57,27 +62,38 @@ for instance {"s1": {...cell...}, "s1_noisy": {...}, "s1_fixed": {...}}; a
 cell is given by block, subject, n_qubits, layers, mode, noise, budget,
 shots and settings. Without it the last three tables are not written.
 
-The tests are confirmatory only with --confirmatory: the stored files must
-then be exactly those of the given configuration, all of them usable, and
-all 15 tests computable; otherwise nothing is written. Without it the two
-tables are those of a rehearsal and say so in every row."""
+The tests are confirmatory only with --confirmatory and the frozen manifest
+(`src/freeze.py`): the configuration must be the one it hashes, its roles
+must name the cells they stand for, the stored files must be exactly those
+of the configuration, all of them usable, every test of the frozen family
+computable, and the level the frozen one; otherwise nothing is written.
+Tests left out of the family before the freeze are reported in
+descriptive.csv. A confirmatory analysis runs on committed code with
+nothing modified, takes --frozen-commit (the commit recorded at the freeze;
+another commit needs --departure, a file describing why) and writes
+analysis_metadata.json beside the tables: the commit, the frozen commit,
+any departure, and the SHA-256 of the manifest and of the configuration. Without --confirmatory the two tables are those of a
+rehearsal and say so in every row."""
 from __future__ import annotations
 
 import argparse
 import collections
 import csv
+import dataclasses
+import datetime
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from . import analysis, block0, campaign, driver, fixed, inference, records
+from . import analysis, block0, campaign, driver, fixed, freeze, inference, records
 from .analysis import Cell, Store, rate
 from .start import plan_tasks, read_configuration, results_directory
 
 ROLES = ("s1", "s1_noisy", "s1_fixed", "s2", "s2_fixed", "s3", "s3_noisy")
-DESCRIPTIVE_ROLES = ("s2_noisy",)      # used by descriptive comparisons only
+DESCRIPTIVE_ROLES = ("s2_noisy", "s1_fixed_noisy", "s2_fixed_noisy")      # used by descriptive comparisons only
 HELD_OUT = ("xxz",)                    # S3: no budget rule of its own
 CELL = ("block", "subject", "n_qubits", "layers", "mode", "noise", "budget", "shots", "settings")
 
@@ -122,13 +138,13 @@ def labels_table(store: Store) -> list[dict]:
 
 
 def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: int = inference.RESAMPLES,
-           confirmatory: bool = False, planned=None) -> dict:
+           confirmatory: bool = False, planned=None, family=None, seed: int = 20261130) -> dict:
     """Every table as a list of rows, by file name. With `confirmatory` the
     tests are computed in the strict mode of `inference.confirmatory`."""
     out = collections.OrderedDict((name, []) for name in (
         "labels", "regression_runs", "regression_fixed", "exact_runs", "metamorphic_fixed", "run_relations", "known_values",
         "conformance", "baselines", "many_runs", "rates", "symmetry_signals", "budgets", "sensitivity", "areas", "ablation",
-        "budgets_pilot"))
+        "budgets_pilot", "controlled", "initialization"))
     out["labels"] = labels_table(store)
     out["budgets_pilot"] = budget_table(store)
     for cell in store.cells():
@@ -155,6 +171,12 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                                      diagnostic_rate=rate(rows, "diagnostic")["rate"],
                                                      largest_limit_violation=max(row["limit_violation"] for row in rows),
                                                      shots_per_verdict=max(row["shots"] for row in rows)))
+            if store.points(cell, "calibration"):        # Block 1a: calibrated checks, as in Block 1b
+                for entry in inference.fixed_sensitivity(store, cell, resamples=resamples):
+                    out["sensitivity"].append(_sensitivity_row(head, entry))
+                for entry in inference.fixed_areas(analysis.regression_fixed(store, cell, alpha), resamples=resamples):
+                    low, high = entry.pop("interval")
+                    out["areas"].append(dict(head, **entry, area_low=low, area_high=high))
             for (run,), rows in _groups(analysis.known_zero_point(store, cell, alpha), "run").items():
                 found = rate(rows)
                 out["known_values"].append(dict(head, check="zero-point energy", design="fixed", run=run, operator=rows[0]["operator"],
@@ -167,6 +189,9 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                                  **{name: _share(rows, ("flags", name))["rate"] for name in ("R7", "R8", "R9")},
                                                  conformance=rate([dict(flagged=row["conformance"]["flagged"]) for row in rows])["rate"],
                                                  parts=" ".join(sorted({part for row in rows for part, hit in row["conformance"]["parts"].items() if hit}))))
+        if analysis.CONTROLLED in kinds and records.SOURCE in kinds and cell.mode != "exact":      # Block 3c; Block 4c has no source run
+            out["controlled"] += controlled_table(store, cell, alpha)
+            continue
         designs = tuple(design for design in analysis.DESIGNS if design in kinds)
         if not designs:
             continue
@@ -236,16 +261,11 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                                  runs_per_verdict=shares["runs_per_verdict"], wilcoxon_share=shares["wilcoxon"],
                                                  t_with_effect_share=shares["t_with_effect"]))
         for entry in inference.sensitivity(store, cell, designs=designs, resamples=resamples):
-            out["sensitivity"].append(dict(head, alpha=entry["alpha"], design=entry["design"], rule=entry["rule"],
-                                           fault_rate=entry["faults"]["rate"], fault_rate_low=entry["faults"]["interval"][0],
-                                           fault_rate_high=entry["faults"]["interval"][1], fault_degenerate=entry["faults"]["degenerate"],
-                                           fault_verdicts=entry["faults"]["decided"],
-                                           valid_rate=entry["valid"]["rate"], valid_rate_low=entry["valid"]["interval"][0],
-                                           valid_rate_high=entry["valid"]["interval"][1], valid_degenerate=entry["valid"]["degenerate"],
-                                           valid_verdicts=entry["valid"]["decided"]))
+            out["sensitivity"].append(_sensitivity_row(head, entry))
         for entry in inference.areas(regression, designs, resamples=resamples):
             low, high = entry.pop("interval")
             out["areas"].append(dict(head, **entry, area_low=low, area_high=high))
+    out["initialization"] = initialization_table(store, alpha, resamples)
     if roles is not None:
         unknown = sorted(set(roles) - set(ROLES + DESCRIPTIVE_ROLES))
         if unknown:
@@ -255,12 +275,14 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
             cell = cell if isinstance(cell, Cell) else Cell(campaign=store.campaign, **cell)
             if cell not in store.cells():
                 raise ValueError(f"the cell given for {role} has no stored files")
-            rows[role] = analysis.regression_fixed(store, cell, alpha) if role.endswith("_fixed") else analysis.regression_runs(store, cell, alpha)
+            rows[role] = analysis.regression_fixed(store, cell, alpha) if "_fixed" in role else analysis.regression_runs(store, cell, alpha)
             if role in ("s1_noisy", "s3_noisy"):
                 known[role] = analysis.known_symmetry(store, cell, alpha)
             if role in ("s1", "s2"):
                 budgets[role] = analysis.budget_runs(store, cell, alpha)
-        family = inference.confirmatory(resamples=resamples, strict=confirmatory, **{role: rows[role] for role in rows if role in ROLES})
+        frozen = family
+        family = inference.confirmatory(resamples=resamples, strict=confirmatory, family=frozen, seed=seed,
+                                        **{role: rows[role] for role in rows if role in ROLES})
         pilot = getattr(store, "split", None) is not None
         status = "confirmatory" if family["confirmatory"] else \
             "pilot: not a confirmatory analysis" if pilot else "rehearsal: not a confirmatory analysis"
@@ -285,8 +307,14 @@ def tables(store: Store, alpha: float = analysis.ALPHA, roles=None, resamples: i
                                    points_left_out=entry.get("points_left_out"), estimate=entry.get("estimate"),
                                    interval_low=entry.get("interval", (None, None))[0], interval_high=entry.get("interval", (None, None))[1],
                                    degenerate=entry.get("degenerate"), best_competitor=entry.get("best"),
-                                   share_at_or_below_minus_margin=entry.get("share_at_or_below_margin"), statement=entry["statement"])
+                                   share_at_or_below_minus_margin=entry.get("share_at_or_below_margin"), cost_share=entry.get("cost_share"),
+                                   statement=entry["statement"])
                               for entry in inference.descriptive(known=known, budgets=budgets, resamples=resamples, **rows)]
+        out["descriptive"] += [dict(status="descriptive: left out of the family before the freeze", comparison=entry["name"],
+                                    of=entry["hypothesis"], subject=entry["subject"], available=entry["available"], reason=entry["reason"],
+                                    points=entry.get("points"), points_left_out=entry.get("points_left_out"), estimate=entry.get("estimate"),
+                                    interval_low=entry.get("interval", (None, None))[0], interval_high=entry.get("interval", (None, None))[1],
+                                    degenerate=entry.get("degenerate"), statement=entry["statement"]) for entry in family["outside"]]
     return out
 
 
@@ -351,6 +379,117 @@ def pilot_store(store: Store, given: dict):
     if planned is not None and sorted(planned) != ["S1", "S2", "S3", "S3_H4a"]:
         raise ValueError("planned gives the points of S1, S2, S3 and S3_H4a")
     return analysis.pilot_view(store, split, labels_from), planned
+
+
+def _sensitivity_row(head: dict, entry: dict) -> dict:
+    return dict(head, alpha=entry["alpha"], design=entry["design"], rule=entry["rule"],
+                fault_rate=entry["faults"]["rate"], fault_rate_low=entry["faults"]["interval"][0],
+                fault_rate_high=entry["faults"]["interval"][1], fault_degenerate=entry["faults"]["degenerate"],
+                fault_verdicts=entry["faults"]["decided"],
+                valid_rate=entry["valid"]["rate"], valid_rate_low=entry["valid"]["interval"][0],
+                valid_rate_high=entry["valid"]["interval"][1], valid_degenerate=entry["valid"]["degenerate"],
+                valid_verdicts=entry["valid"]["decided"])
+
+
+SIGNALS_3C = ("setup76", "setup", "trajectory", "symmetry", "final")
+
+
+def controlled_table(store: Store, cell: Cell, alpha: float = analysis.ALPHA) -> list[dict]:
+    """Block 3c, one row per follow-up: the share of pairs whose records
+    differ, the first difference, and the median and range of each signal;
+    beside them the valid-pair band of the same signal from the calibration
+    of the matching cell of Block 1b, under both stochastic designs."""
+    head = _cell(cell)
+    primary = dataclasses.replace(cell, block="1b")
+    bands = {design: analysis.valid_band(store, primary, design, alpha) for design in analysis.DESIGNS} \
+        if primary in store.cells() else {}
+    rows = []
+    for (run,), found in _groups(analysis.controlled_runs(store, cell), "run").items():
+        firsts = [row["first_difference"] for row in found if row["first_difference"] is not None]
+        entry = dict(head, run=run, operator=found[0]["operator"], grade=found[0]["grade"], points=len(found),
+                     share_differing=rate(found, "differs")["rate"],
+                     earliest_first_difference=min(firsts) if firsts else None,
+                     median_first_difference=float(np.median(firsts)) if firsts else None)
+        if found[0]["grade"] == "must be identical":
+            entry["identity_violated_at"] = " ".join(str(row["point"]) for row in found if row["differs"]) or "none"
+        for signal in SIGNALS_3C:
+            values = [row["scores"][signal] for row in found if row["scores"].get(signal) is not None]
+            entry[f"{signal}_median"] = float(np.median(values)) if values else None
+            entry[f"{signal}_min"], entry[f"{signal}_max"] = (float(min(values)), float(max(values))) if values else (None, None)
+            for design, band in bands.items():
+                if signal in band:
+                    entry[f"{signal}_valid_band_{design}"] = band[signal]["threshold"]
+        rows.append(entry)
+    return rows
+
+
+FULL_RANGE = "full-range"
+
+
+def _primary_settings(settings: str) -> str:
+    return settings[len(FULL_RANGE) + 1:] if settings.startswith(FULL_RANGE + "-") else "primary"
+
+
+def initialization_table(store: Store, alpha: float = analysis.ALPHA, resamples: int = inference.RESAMPLES) -> list[dict]:
+    """Block 3: for each cell of complete runs with full-range initial
+    points and its matching primary cell (same subject, size, mode and
+    budget, Block 1b): per follow-up and rule, the rate under each
+    initialization at the same points with its exact interval, and the
+    paired difference (full-range minus primary) with an interval over the
+    points; then the share of fault-free calibration runs inside the
+    correctness region under each initialization. Descriptive."""
+    rows, cells = [], store.cells()
+    for full in cells:
+        if not full.settings.startswith(FULL_RANGE) or full.mode == "exact" or "optimizer-shared" not in _kinds(store, full):
+            continue
+        primary = dataclasses.replace(full, block="1b", settings=_primary_settings(full.settings))
+        head = _cell(full)
+        if primary not in cells:
+            rows.append(dict(head, run="", rule="", reason=f"no primary cell {primary.settings} in Block 1b"))
+            continue
+        matched = analysis.matched_initialization(store, full, primary, alpha)
+        for (run,), found in _groups(matched, "run").items():
+            for rule in analysis.RULES:
+                both = [row for row in found if row["full"][rule] is not None and row["primary"][rule] is not None]
+                a = rate([dict(flagged=row["full"][rule]) for row in both])
+                b = rate([dict(flagged=row["primary"][rule]) for row in both])
+                entry = dict(head, run=run, operator=found[0]["operator"], valid=found[0]["valid"], rule=rule, points=len(both),
+                             full_range_rate=a["rate"], **_interval(a, "full_range_rate"),
+                             primary_rate=b["rate"], **_interval(b, "primary_rate"))
+                if both:
+                    d = [float(row["full"][rule]) - float(row["primary"][rule]) for row in both]
+                    found_d = inference.bootstrap_interval(d, [20261130, 5000 + len(rows)], resamples)
+                    entry.update(difference=found_d["estimate"], difference_low=found_d["interval"][0],
+                                 difference_high=found_d["interval"][1], difference_degenerate=found_d["degenerate"])
+                rows.append(entry)
+        for name, which in (("full-range", full), ("primary", primary)):
+            share = analysis.converged_share(store, which)
+            rows.append(dict(head, run="fault-free (calibration set)", rule=f"inside the correctness region, {name}",
+                             points=share["runs"], **{f"{name.replace('-', '_')}_rate": share["share"]}))
+    return rows
+
+
+def analysis_provenance(frozen_commit, departure, manifest_path) -> dict:
+    """What a confirmatory analysis records beside its tables: the commit of
+    the code that computed them, which must be committed with nothing
+    modified; the commit frozen at the freeze, which it must equal unless a
+    written departure is given; and the SHA-256 of the manifest."""
+    commit = records._commit()
+    if commit in ("unknown",) or commit.endswith(("+modified", "+unverified")):
+        raise ValueError(f"the confirmatory analysis runs on committed code with nothing modified; the state is {commit}")
+    if not frozen_commit:
+        raise ValueError("the confirmatory analysis needs --frozen-commit, the commit recorded at the freeze")
+    text = None
+    if commit != frozen_commit:
+        if not departure:
+            raise ValueError(f"the code is {commit}, not the frozen {frozen_commit}; a departure is given with --departure")
+        text = Path(departure).read_text(encoding="utf-8").strip()
+        if not text:
+            raise ValueError("the departure file is empty")
+    return dict(analysis_commit=commit, frozen_commit=frozen_commit, same_as_frozen=commit == frozen_commit,
+                departure=text, departure_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
+                manifest=str(Path(manifest_path).resolve()), manifest_sha256=freeze.sha256(manifest_path),
+                written_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
 
 
 def budget_rule_applies(cell: Cell) -> bool:
@@ -460,12 +599,27 @@ def main(arguments=None) -> int:
                                               "the campaign whose labels are used, and the planned points (JSON)")
     parser.add_argument("--timing", action="store_true",
                         help="write only the wall times of the runs and the rule of the primary budget")
+    parser.add_argument("--manifest", help="the frozen manifest: configuration, roles, family, level, resamples, seed")
+    parser.add_argument("--frozen-commit", help="with --confirmatory: the commit recorded at the freeze")
+    parser.add_argument("--departure", help="with --confirmatory, when the code is not the frozen commit: "
+                                            "a text file describing the departure, written into analysis_metadata.json")
     parser.add_argument("--confirmatory", action="store_true",
-                        help="the confirmatory analysis: refused unless the campaign is complete (needs --configuration and --roles)")
+                        help="the confirmatory analysis: refused unless the campaign is complete (needs --manifest)")
     given = parser.parse_args(arguments)
     try:
-        if given.confirmatory and not (given.configuration and given.roles):
-            raise ValueError("the confirmatory analysis needs --configuration and --roles")
+        manifest, provenance = None, None
+        if given.confirmatory:
+            if not given.manifest or given.configuration or given.roles:
+                raise ValueError("the confirmatory analysis takes --manifest, which names the configuration and the roles, and nothing in their place")
+            provenance = analysis_provenance(given.frozen_commit, given.departure, given.manifest)
+        elif given.frozen_commit or given.departure:
+            raise ValueError("--frozen-commit and --departure belong to the confirmatory analysis")
+        if given.manifest:
+            manifest = freeze.load(given.manifest)
+            if given.alpha != manifest["level"]:
+                raise ValueError(f"the frozen level is {manifest['level']}; another level is not a confirmatory analysis")
+            if given.campaign != manifest["campaign"]:
+                raise ValueError(f"the manifest is that of the campaign {manifest['campaign']!r}")
         out = results_directory(given.out)
         unreadable = records.unreadable(Path(given.results) / given.campaign)
         if unreadable:
@@ -475,23 +629,36 @@ def main(arguments=None) -> int:
             raise ValueError(f"no stored files of the campaign {given.campaign!r} under {given.results}")
         planned = None
         if given.pilot_split:
-            if given.confirmatory or given.configuration or given.timing:
-                raise ValueError("a pilot split is never confirmatory and takes no --configuration or --timing")
+            if given.confirmatory or given.configuration or given.timing or given.manifest:
+                raise ValueError("a pilot split is never confirmatory and takes no --configuration, --manifest or --timing")
             store, planned = pilot_store(store, json.loads(Path(given.pilot_split).read_text(encoding="utf-8")))
         if given.configuration:
             complete_campaign(store, given.configuration, given.results, required=given.confirmatory)
+        if manifest is not None:
+            complete_campaign(store, freeze.configuration_of(manifest), given.results, required=given.confirmatory)
         if given.timing and (given.confirmatory or given.roles or given.selection or given.eligibility):
             raise ValueError("--timing writes the wall times and the budget rule only and takes no other table")
         roles = json.loads(Path(given.roles).read_text(encoding="utf-8")) if given.roles else None
+        if manifest is not None:
+            roles = manifest["roles"]
         if given.timing:
             found = collections.OrderedDict(timing=timing_table(store), budgets_pilot=budget_table(store))
         else:
-            found = tables(store, given.alpha, roles, confirmatory=given.confirmatory, planned=planned)
+            found = tables(store, given.alpha, roles, confirmatory=given.confirmatory, planned=planned,
+                           family=manifest["confirmatory_tests"] if manifest else None,
+                           resamples=manifest["resamples"] if manifest else inference.RESAMPLES,
+                           seed=manifest["seed"] if manifest else 20261130)
         if given.selection:
             found["selection"] = selection_table(store, json.loads(Path(given.selection).read_text(encoding="utf-8")))
         if given.eligibility:
             found["eligibility"] = eligibility_table(found["labels"], json.loads(Path(given.eligibility).read_text(encoding="utf-8")))
         written = write(found, out)
+        if provenance is not None:
+            provenance.update(results=str(Path(given.results).resolve()), campaign=given.campaign,
+                              configuration_sha256=manifest["configuration_sha256"], tables=[Path(path).name for path in written])
+            metadata = Path(out) / "analysis_metadata.json"
+            metadata.write_text(json.dumps(provenance, indent=1) + "\n", encoding="utf-8")
+            written.append(metadata)
     except (ValueError, KeyError, OSError) as error:
         print(f"no tables written: {error}", file=sys.stderr)
         return 2

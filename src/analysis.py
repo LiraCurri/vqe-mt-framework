@@ -469,6 +469,96 @@ def exact_runs(store: Store, cell: Cell, set_name: str = "evaluation", design: s
     return rows
 
 
+# ================================================================ controlled comparison (Block 3c)
+CONTROLLED = "controlled"
+MUST_BE_IDENTICAL = ("R0", "R1")         # replayed fault-free program; the same unitary measured the same way
+APART_CONTROLLED = ("O4", "O8")          # shorter run (compared over the common prefix); another random stream
+
+
+def first_difference(first, second):
+    """Index of the first evaluation at which two records differ in any
+    reported value or parameter point (beyond `EXACT`), or None; a shorter
+    record that agrees over the common prefix differs at the end of it."""
+    common = min(len(first.values), len(second.values))
+    apart = (np.abs(first.values[:common] - second.values[:common]) > EXACT).any(axis=1)
+    apart |= (np.abs(first.theta[:common] - second.theta[:common]) > EXACT).any(axis=1)
+    found = np.nonzero(apart)[0]
+    if len(found):
+        return int(found[0])
+    if len(first.values) != len(second.values):
+        return common
+    decisions = min(len(first.accepted), len(second.accepted))
+    if not np.array_equal(first.accepted[:decisions], second.accepted[:decisions]):
+        return common
+    return None
+
+
+def controlled_runs(store: Store, cell: Cell, set_name: str = "evaluation") -> list[dict]:
+    """Block 3c: per starting point and follow-up of the controlled design
+    (same starting point, optimizer seed and measurement seeds as the
+    source), whether the records differ, the first evaluation at which they
+    do, and the size of the difference in each signal (setup segment and
+    whole run). One more row per point compares A6 with its control C1
+    directly. No threshold and no detection rate."""
+    rows = []
+    identities = sorted((i for i in store.identities(cell, set_name, CONTROLLED) if "+" not in i.run), key=lambda i: (i.point, i.run))
+    by_point = collections.defaultdict(dict)
+    for identity in identities:
+        by_point[identity.point][identity.run] = identity
+    for point, runs in sorted(by_point.items()):
+        source = store.get(cell.identity(set_name, point, records.SOURCE, records.SOURCE))
+        pairs = [(run, source, store.get(identity)) for run, identity in sorted(runs.items())]
+        if "A6" in runs and "C1" in runs:
+            pairs.append(("C1 against A6", store.get(runs["A6"]), store.get(runs["C1"])))
+        for run, first, second in pairs:
+            grade = ("must be identical" if run in MUST_BE_IDENTICAL or run == "C1 against A6" else
+                     "listed apart" if run in APART_CONTROLLED else "expected to differ in most pairs")
+            scores = pair_scores(first, second)
+            rows.append(dict(point=point, run=run, operator=second.program["operator"] if run != "C1 against A6" else "C1",
+                             grade=grade, first_difference=first_difference(first, second), scores=scores))
+            rows[-1]["differs"] = rows[-1]["first_difference"] is not None
+    return rows
+
+
+def valid_band(store: Store, cell: Cell, design: str, alpha: float = ALPHA) -> dict:
+    """The scores of the valid pairs of the calibration set of a cell and
+    design: per signal the median, the largest score and the threshold at
+    `alpha`, beside which a controlled difference is read."""
+    cal = _calibration(store, cell, design)
+    out = {}
+    for signal in ("final", "trajectory", "symmetry", "setup76"):
+        scores = [s for s in cal.scores(signal) if s is not None]
+        out[signal] = dict(pairs=len(scores), median=float(np.median(scores)) if scores else None,
+                           largest=float(max(scores)) if scores else None, threshold=cal.cut(signal, alpha) if scores else None)
+    return out
+
+
+# ================================================================ initialization (Block 3)
+def converged_share(store: Store, cell: Cell, set_name: str = "calibration") -> dict:
+    """Share of the fault-free (source) runs of a cell and set whose true
+    energy at the returned point lies inside the correctness region."""
+    width = correctness_tolerance(cell)
+    gaps = [store.get(i).true_gap for i in store.identities(cell, set_name, records.SOURCE)]
+    return dict(runs=len(gaps), inside=sum(g <= width for g in gaps), share=(sum(g <= width for g in gaps) / len(gaps)) if gaps else None)
+
+
+def matched_initialization(store: Store, full: Cell, primary: Cell, alpha: float = ALPHA, design: str = "optimizer-shared") -> list[dict]:
+    """Block 3: per instance or valid pair and rule, the verdicts under
+    full-range initialization (`full`, with its own calibration) and under
+    the primary initialization (`primary`) at the starting points both
+    have, paired by point. Ground truth and thresholds are those of each
+    cell; nothing is pooled across the two."""
+    a = {(r["point"], r["run"]): r for r in regression_runs(store, full, alpha, designs=(design,))}
+    b = {(r["point"], r["run"]): r for r in regression_runs(store, primary, alpha, designs=(design,))}
+    rows = []
+    for key in sorted(set(a) & set(b)):
+        x, y = a[key], b[key]
+        rows.append(dict(point=key[0], run=key[1], operator=x["operator"], valid=x["valid"],
+                         full={rule: x["flags"][rule] for rule in RULES}, primary={rule: y["flags"][rule] for rule in RULES},
+                         full_true_gap=x["true_gap"], primary_true_gap=y["true_gap"]))
+    return rows
+
+
 # ================================================================ regression: fixed parameters
 def _drawn(evaluation) -> slice:
     """The drawn parameter points of an evaluation, without the zero point."""

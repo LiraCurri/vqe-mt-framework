@@ -322,7 +322,8 @@ def _h8(flags: Flags | None, kind: str, condition: str) -> Planned:
 
 
 def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, s3=None, s3_noisy=None,
-                 seed: int = 20261130, resamples: int = RESAMPLES, level: float = LEVEL, strict: bool = True) -> dict:
+                 seed: int = 20261130, resamples: int = RESAMPLES, level: float = LEVEL, strict: bool = True,
+                 family=None) -> dict:
     """The 15 confirmatory tests, from the rows of `analysis.regression_runs`
     (s1, s1_noisy, s2, s3, s3_noisy) and of `analysis.regression_fixed`
     (s1_fixed, s2_fixed).
@@ -342,10 +343,26 @@ def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, 
     under `problems`. A hypothesis with several tests is supported only if
     all its tests are rejected; H1 also needs its cost condition."""
     plans, problems = _family(s1, s1_noisy, s1_fixed, s2, s2_fixed, s3, s3_noisy)
+    indexed = list(enumerate(plans))             # the seed of a test is its place in the planned list, whatever is left out
+    planned, outside = PLANNED, []
+    if family is not None:
+        unknown = sorted(set(family) - {plan.name for plan in plans})
+        if unknown:
+            raise ValueError(f"the family names tests the code does not know: {unknown}")
+        for index, plan in indexed:
+            if plan.name not in family:
+                entry = dict(name=plan.name, hypothesis=plan.hypothesis, subject=plan.subject, statement=plan.statement,
+                             available=not plan.missing, reason=plan.missing)
+                if not plan.missing:
+                    entry.update(points_left_out=plan.left_out, **bootstrap_interval(plan.d, [seed, 3000 + index], resamples))
+                outside.append(entry)
+        problems = [problem for problem in problems if not any(problem.startswith(f"{e['name']}:") for e in outside)]
+        indexed = [(index, plan) for index, plan in indexed if plan.name in family]
+        planned = len(family)
     if strict and problems:
         raise ValueError(f"the confirmatory analysis is refused, {len(problems)} things are missing; the first: {problems[0]}")
     tests = {}
-    for index, plan in enumerate(plans):
+    for index, plan in indexed:
         if plan.missing:
             tests[plan.name] = dict(hypothesis=plan.hypothesis, subject=plan.subject, kind=plan.kind, statement=plan.statement,
                                     available=False, reason=plan.missing)
@@ -365,9 +382,9 @@ def confirmatory(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, 
         available = [test for test in own if test["available"]]
         holds = [test["rejected"] and test.get("cost_condition", True) is True for test in available]
         hypotheses[hypothesis] = dict(tests=len(own), available=len(available),
-                                      supported=(all(holds) if len(available) == len(own) else None))
-    return dict(tests=tests, hypotheses=hypotheses, family=len(adjusted), planned=PLANNED, complete=len(adjusted) == PLANNED,
-                confirmatory=bool(strict), problems=problems, level=level, resamples=resamples, seed=seed)
+                                      supported=(all(holds) if own and len(available) == len(own) else None))
+    return dict(tests=tests, hypotheses=hypotheses, family=len(adjusted), planned=planned, complete=len(adjusted) == planned,
+                confirmatory=bool(strict), problems=problems, level=level, resamples=resamples, seed=seed, outside=outside)
 
 
 def _family(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_fixed=None, s3=None, s3_noisy=None) -> tuple[list, list]:
@@ -500,6 +517,62 @@ def areas(rows, designs=analysis.DESIGNS, seed: int = 20261130, resamples: int =
                 out.append(dict(design=design, signal=signal, area=found["area"], interval=found["interval"], degenerate=found["degenerate"],
                                 points=found["points"], faults=sum(len(v) for p, v in faults.items() if valid.get(p)),
                                 valid=sum(len(v) for p, v in valid.items() if faults.get(p))))
+    return out
+
+
+FIXED_CHECKS = ("energy", "distribution")
+
+
+def _pooled(kept, points, seed, resamples):
+    at = {point: [0, 0] for point in points}
+    for verdict in kept:
+        if verdict["flagged"] is not None:
+            at[verdict["point"]][0] += bool(verdict["flagged"])
+            at[verdict["point"]][1] += 1
+    return pooled_rate_interval([tuple(at[point]) for point in points], seed, resamples)
+
+
+def fixed_sensitivity(store, cell, alphas=(0.01, 0.05, 0.10), seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
+    """Block 1a: detection and valid-pair rates of the energy comparison and
+    of the distribution distance at each level, from the stored calibration
+    and evaluation evaluations; the distribution distance only where it is
+    a check (`analysis.SAME_OUTCOMES` apart). Controls apart. A level the
+    calibration set is too small for gives no rate."""
+    out = []
+    for alpha in alphas:
+        rows = analysis.regression_fixed(store, cell, alpha)
+        points = sorted({row["point"] for row in rows})
+        for check in FIXED_CHECKS:
+            faults = [dict(point=row["point"], flagged=row["flags"][check]) for row in rows
+                      if not row["valid"] and row["operator"] not in CONTROLS]
+            valid = [dict(point=row["point"], flagged=row["flags"][check]) for row in rows if row["valid"]]
+            entry = dict(alpha=alpha, design="fixed", rule=check, faults=analysis.rate(faults), valid=analysis.rate(valid))
+            for name, kept in (("faults", faults), ("valid", valid)):
+                found = _pooled(kept, points, [seed, 6000 + len(out), name == "valid"], resamples)
+                entry[name].update(interval=found["interval"], degenerate=found["degenerate"])
+            out.append(entry)
+    return out
+
+
+def fixed_areas(rows, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
+    """Block 1a: area under the ROC curve of the energy comparison and of the
+    distribution distance, faults (controls apart) against the second
+    sampling of the fault-free program, with an interval from resampling the
+    starting points; the distribution distance only where it is a check."""
+    out = []
+    for check in FIXED_CHECKS:
+        faults, valid = {}, {}
+        for row in rows:
+            if row["operator"] in CONTROLS or row["scores"][check] is None:
+                continue
+            if check == "distribution" and not row["distribution_applies"]:
+                continue
+            (valid if row["valid"] else faults).setdefault(row["point"], []).append(row["scores"][check])
+        if any(faults.get(point) and valid.get(point) for point in faults):
+            found = area_interval(faults, valid, [seed, 7000 + len(out)], resamples)
+            out.append(dict(design="fixed", signal=check, area=found["area"], interval=found["interval"], degenerate=found["degenerate"],
+                            points=found["points"], faults=sum(len(v) for p, v in faults.items() if valid.get(p)),
+                            valid=sum(len(v) for p, v in valid.items() if faults.get(p))))
     return out
 
 
@@ -652,10 +725,13 @@ def _h1_shares(flags: Flags, fixed_rows, competitors):
 
 
 def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s2_fixed=None, s3=None, s3_noisy=None,
-                known=None, budgets=None, seed: int = 20261130, resamples: int = RESAMPLES) -> list[dict]:
+                known=None, budgets=None, seed: int = 20261130, resamples: int = RESAMPLES,
+                s1_fixed_noisy=None, s2_fixed_noisy=None) -> list[dict]:
     """The descriptive analyses, each as an estimate with a 95% interval over
     starting points and without a p-value or a verdict: H7 on S2, H4b, H6,
-    H9, H11 and H12; the confirmatory comparisons under the other design, in the noisy
+    H9, H11 and H12; H1 under noise (from `s1_fixed_noisy` and
+    `s2_fixed_noisy`, the evaluations at fixed parameters under noise, with
+    the noisy complete runs); the confirmatory comparisons under the other design, in the noisy
     mode and per operator; H1 against the best two-run rule; and the first
     summary of the ablation. Arguments as for `confirmatory`; `known` gives
     the rows of `analysis.known_symmetry` by role (s1_noisy, s3_noisy) and
@@ -716,6 +792,18 @@ def descriptive(s1=None, s1_noisy=None, s1_fixed=None, s2=None, s2_noisy=None, s
     add("H7 S2", "H7", "S2", "independent, final signal: A4, A5 minus A2, A7, C2 (reachable); margin 0.10 not tested", "s2",
         lambda flags: _h7_values(flags) if flags.runs(("A4", "A5")) and flags.runs(("A2", "A7", "C2"))
         else "the cell has no instance of one of the two groups")
+    # H1 under noise: the statistic of the test of the family, from the noisy cells, with its cost share
+    for subject, runs_rows, fixed_rows in (("S1", s1_noisy, s1_fixed_noisy), ("S2", s2_noisy, s2_fixed_noisy)):
+        entry = dict(name=f"H1 {subject} under noise", hypothesis="H1 (noisy)", subject=subject, available=False, reason="",
+                     statement="noisy, function-changing instances of A1 to A8: energy comparison at fixed parameters minus "
+                               "Combined (time), optimizer-shared")
+        plan = _h1(subject, Flags(runs_rows, f"{subject} under noise") if runs_rows else None, fixed_rows)
+        if plan.missing:
+            entry["reason"] = plan.missing
+        else:
+            entry.update(available=True, points_left_out=plan.left_out, cost_share=plan.cost_share,
+                         **bootstrap_interval(plan.d, [seed, 1000 + len(out)], resamples))
+        out.append(entry)
     # H4b: S2, the symmetry trajectory against the energy trajectory
     for design in (shared, apart):
         add(f"H4b S2 ({design})", "H4b", "S2", f"{design}: symmetry trajectory minus energy trajectory, faults pooled", "s2",

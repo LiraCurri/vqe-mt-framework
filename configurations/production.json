@@ -1,0 +1,8418 @@
+{
+ "campaign": "study",
+ "roots": {
+  "pilot": 20261204,
+  "calibration": 20261205,
+  "evaluation": 20261206
+ },
+ "cells": [
+  {
+   "plan": "characterizations",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "characterizations",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "characterizations",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "characterizations",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "characterizations",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "checkpoints": [
+    60,
+    120,
+    200,
+    400,
+    800
+   ],
+   "instances": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "1a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       0,
+       3,
+       2
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       0,
+       3,
+       2
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       0,
+       3,
+       2
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       0,
+       3,
+       2
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "programs": [
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "M2(term=5)",
+     "operator": "M2",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       0,
+       3,
+       2
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 6,
+   "layers": 3,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "ising",
+   "n_qubits": 8,
+   "layers": 4,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=7)",
+     "operator": "M1",
+     "arguments": {
+      "term": 7
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=0)",
+     "operator": "M2",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "exact",
+   "shots": 0,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "R6c",
+     "relation": "R6c"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4a",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    }
+   ],
+   "relations": [
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "fixed_evaluations",
+   "block": "4b",
+   "subject": "xxz",
+   "n_qubits": 6,
+   "layers": 2,
+   "mode": "noisy",
+   "shots": 2048,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 100
+   },
+   "programs": [
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=8)",
+     "operator": "M1",
+     "arguments": {
+      "term": 8
+     }
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M2(term=2)",
+     "operator": "M2",
+     "arguments": {
+      "term": 2
+     }
+    },
+    {
+     "label": "M5",
+     "operator": "M5",
+     "arguments": {}
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    }
+   ],
+   "relations": [
+    {
+     "label": "R4",
+     "arguments": {
+      "perm": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       0
+      ]
+     },
+     "relation": "R4"
+    },
+    {
+     "label": "R5(a=2)(b=-1)",
+     "arguments": {
+      "a": 2.0,
+      "b": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R5(a=-1)",
+     "arguments": {
+      "a": -1.0
+     },
+     "relation": "R5"
+    },
+    {
+     "label": "R9",
+     "arguments": {
+      "b": 1.0
+     },
+     "relation": "R9"
+    },
+    {
+     "label": "R6a(reversed)",
+     "arguments": {
+      "order": [
+       14,
+       13,
+       12,
+       11,
+       10,
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     },
+     "relation": "R6a"
+    },
+    {
+     "label": "R6b(term=0)",
+     "arguments": {
+      "term": 0
+     },
+     "relation": "R6b"
+    },
+    {
+     "label": "NEG",
+     "relation": "NEG"
+    }
+   ],
+   "settings": "candidate-1",
+   "noise": "N1x2"
+  },
+  {
+   "plan": "run_relations",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "run_relations",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "settings": "candidate-1"
+  },
+  {
+   "plan": "complete_runs",
+   "block": "3c",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "checkpoints": [],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "designs": [
+    "controlled"
+   ],
+   "valid_pairs": [
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "3c",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "checkpoints": [],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A3",
+     "operator": "A3"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A5",
+     "operator": "A5"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "C2",
+     "operator": "C2"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O2",
+     "operator": "O2",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    },
+    {
+     "label": "O6",
+     "operator": "O6",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "designs": [
+    "controlled"
+   ],
+   "valid_pairs": [
+    "R0",
+    "R1"
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "exact",
+   "shots": 0,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "checkpoints": [],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=0)",
+     "operator": "M1",
+     "arguments": {
+      "term": 0
+     }
+    },
+    {
+     "label": "M1(term=3)",
+     "operator": "M1",
+     "arguments": {
+      "term": 3
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "designs": [
+    "optimizer-shared"
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "1b",
+   "subject": "h2",
+   "n_qubits": 4,
+   "layers": 3,
+   "mode": "exact",
+   "shots": 0,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "checkpoints": [],
+   "instances": [
+    {
+     "label": "A1",
+     "operator": "A1"
+    },
+    {
+     "label": "A2",
+     "operator": "A2"
+    },
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A8",
+     "operator": "A8"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M1(term=5)",
+     "operator": "M1",
+     "arguments": {
+      "term": 5
+     }
+    },
+    {
+     "label": "M1(term=1)",
+     "operator": "M1",
+     "arguments": {
+      "term": 1
+     }
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "M4",
+     "operator": "M4",
+     "arguments": {}
+    },
+    {
+     "label": "M6",
+     "operator": "M6",
+     "arguments": {}
+    },
+    {
+     "label": "M7(group=0)",
+     "operator": "M7",
+     "arguments": {
+      "group": 0
+     }
+    },
+    {
+     "label": "O1",
+     "operator": "O1",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O4",
+     "operator": "O4",
+     "arguments": {}
+    },
+    {
+     "label": "O7",
+     "operator": "O7",
+     "arguments": {}
+    },
+    {
+     "label": "O8",
+     "operator": "O8",
+     "arguments": {}
+    }
+   ],
+   "settings": "candidate-1",
+   "designs": [
+    "optimizer-shared"
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "3",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "calibration",
+   "points": {
+    "first": 0,
+    "count": 200
+   },
+   "checkpoints": [],
+   "instances": [],
+   "settings": "full-range-candidate-1",
+   "designs": [
+    "optimizer-shared"
+   ]
+  },
+  {
+   "plan": "complete_runs",
+   "block": "3",
+   "subject": "ising",
+   "n_qubits": 4,
+   "layers": 2,
+   "mode": "shots",
+   "shots": 2048,
+   "budget": 1600,
+   "set": "evaluation",
+   "points": {
+    "first": 0,
+    "count": 50
+   },
+   "checkpoints": [],
+   "instances": [
+    {
+     "label": "A4",
+     "operator": "A4"
+    },
+    {
+     "label": "A7",
+     "operator": "A7"
+    },
+    {
+     "label": "A6",
+     "operator": "A6"
+    },
+    {
+     "label": "C1",
+     "operator": "C1"
+    },
+    {
+     "label": "I1",
+     "operator": "I1"
+    },
+    {
+     "label": "M3",
+     "operator": "M3",
+     "arguments": {}
+    },
+    {
+     "label": "O3",
+     "operator": "O3",
+     "arguments": {}
+    },
+    {
+     "label": "O5",
+     "operator": "O5",
+     "arguments": {}
+    }
+   ],
+   "settings": "full-range-candidate-1",
+   "designs": [
+    "optimizer-shared"
+   ],
+   "valid_pairs": [
+    "R0",
+    "R2",
+    "R4"
+   ]
+  }
+ ]
+}

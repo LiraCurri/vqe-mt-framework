@@ -531,3 +531,13 @@ def test_h7_on_s2_is_descriptive_and_computed_as_the_test_on_s1():
     assert entry["available"] and entry["hypothesis"] == "H7" and entry["points_left_out"] == left_out
     assert entry["estimate"] == pytest.approx(np.mean(d)) and entry["points"] == len(d)
     assert not {"p", "adjusted_p", "rejected"} & set(entry)
+
+
+def test_h1_under_noise_is_descriptive_and_computed_as_the_test():
+    rows = everything()
+    found = by_name(inf.descriptive(resamples=300, s1_noisy=rows["s1"], s1_fixed_noisy=rows["s1_fixed"]))
+    entry = found["H1 S1 under noise"]
+    plan = inf._h1("S1", inf.Flags(rows["s1"]), rows["s1_fixed"])
+    assert entry["available"] and entry["hypothesis"] == "H1 (noisy)" and entry["estimate"] == pytest.approx(np.mean(plan.d))
+    assert entry["cost_share"] == plan.cost_share and not {"p", "adjusted_p", "rejected"} & set(entry)
+    assert found["H1 S2 under noise"]["reason"].startswith("needs the complete runs")
