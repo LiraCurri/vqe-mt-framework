@@ -43,14 +43,14 @@ the study was run.
 - `tables/` the tables written by `src.report` (see below)
 - `posthoc/` descriptive analyses made after the results were known, each script with its output
 - `figures/` the scripts and data of the figures
-- `supplement/` the supplementary material of the paper
+- `supplement/supplement.pdf` the supplementary material of the paper
 
 ## Stored records
 
 Every complete run, every evaluation at fixed parameters and every exact characterization is one
 file. The records of the study (about 72 GB) and of the pilot campaigns are archived at
 
-> DOI: TO BE ADDED
+> https://doi.org/10.5281/zenodo.25214430
 
 as ZIP files that store the record files unchanged; unpacked into one place, they give the results
 folder of a campaign as it was. A manifest lists the SHA-256, the number of files and the size of
@@ -120,7 +120,8 @@ scripts read the stored records; like the post hoc scripts, they are run from ou
 
 ## Requirements
 
-Python 3.11 or later and the packages in `requirements.txt`:
+The study was run with Python 3.12.10 and the packages in `requirements.txt` (Qiskit 2.5.2,
+qiskit-algorithms 0.4.0, Qiskit Aer 0.17.2, at the versions pinned there):
 
     python -m pip install -r requirements.txt
 
@@ -168,3 +169,7 @@ seed root of its set and the identity of the run, so a run can be repeated on it
 shot-based and noisy mode are reproduced exactly on the same software versions. Long exact
 optimizations may differ in the last digits between machines; the exact characterization of the
 study is therefore computed on a single machine.
+
+## Licence
+
+The archived records are released under the Creative Commons Attribution 4.0 International licence.
