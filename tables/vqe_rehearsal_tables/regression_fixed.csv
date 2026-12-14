@@ -1,0 +1,64 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,run,operator,valid,points,calibration_pairs,energy_rate,energy_rate_low,energy_rate_high,distribution_rate,distribution_decided,shots_per_verdict
+1a,h2,4,1,shots,,0,2048,primary,A2,A2,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,A4,A4,False,6,40,0.6666666666666666,0.22277809550351216,0.9567281317072583,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,A5,A5,False,6,40,0.8333333333333334,0.3587654210023252,0.9957892554855106,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,A6,A6,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,A7,A7,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,A8,A8,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,FF+R0,,True,6,40,0.0,0.0,0.45925812643990044,0.0,6,102400
+1a,h2,4,1,shots,,0,2048,primary,I1,I1,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,102400
+1a,ising,4,2,noisy,N1,0,2048,primary,A2,A2,False,2,0,,,,,0,40960
+1a,ising,4,2,noisy,N1,0,2048,primary,A4,A4,False,2,0,,,,,0,40960
+1a,ising,4,2,noisy,N1,0,2048,primary,FF+R0,,True,2,0,,,,,0,40960
+1a,ising,4,2,shots,,0,2048,primary,A1,A1,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A2,A2,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A4,A4,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A5,A5,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A6,A6,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A7,A7,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,A8,A8,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,C1,C1,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,C2,C2,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+1a,ising,4,2,shots,,0,2048,primary,FF+R0,,True,6,40,0.0,0.0,0.45925812643990044,0.16666666666666666,6,40960
+1a,ising,4,2,shots,,0,2048,primary,I1,I1,False,6,40,1.0,0.5407418735600996,1.0,1.0,6,40960
+4b,h2,4,1,noisy,N1,0,2048,primary,FF+R0,,True,2,0,,,,,0,102400
+4b,h2,4,1,noisy,N1,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,102400
+4b,h2,4,1,noisy,N1,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,102400
+4b,h2,4,1,shots,,0,2048,primary,A2,A2,False,2,0,,,,,0,102400
+4b,h2,4,1,shots,,0,2048,primary,FF+R0,,True,2,0,,,,,0,102400
+4b,h2,4,1,shots,,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,102400
+4b,h2,4,1,shots,,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,102400
+4b,h2,4,1,shots,,0,2048,primary,M6,M6,False,2,0,,,,not applicable,0,102400
+4b,h2,4,1,shots,,0,2048,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,102400
+4b,ising,4,2,exact,,0,0,primary,A4,A4,False,2,0,,,,,0,0
+4b,ising,4,2,exact,,0,0,primary,FF+R0,,True,2,0,,,,,0,0
+4b,ising,4,2,exact,,0,0,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,primary,M3,M3,False,2,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,primary,M6,M6,False,2,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,0
+4b,ising,4,2,noisy,N1,0,2048,primary,A4,A4,False,2,0,,,,,0,40960
+4b,ising,4,2,noisy,N1,0,2048,primary,FF+R0,,True,2,0,,,,,0,40960
+4b,ising,4,2,noisy,N1,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,primary,M6,M6,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,A4,A4,False,2,0,,,,,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,FF+R0,,True,2,0,,,,,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,M6,M6,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,primary,A4,A4,False,2,0,,,,,0,40960
+4b,ising,4,2,shots,,0,2048,primary,FF+R0,,True,2,0,,,,,0,40960
+4b,ising,4,2,shots,,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,primary,M6,M6,False,2,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,40960
+4b,xxz,6,2,exact,,0,0,primary,FF+R0,,True,2,0,,,,,0,0
+4b,xxz,6,2,exact,,0,0,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,0
+4b,xxz,6,2,shots,,0,2048,primary,A2,A2,False,2,0,,,,,0,61440
+4b,xxz,6,2,shots,,0,2048,primary,FF+R0,,True,2,0,,,,,0,61440
+4b,xxz,6,2,shots,,0,2048,primary,M1(term=0),M1,False,2,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,primary,M3,M3,False,2,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,primary,M6,M6,False,2,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,primary,M7(group=0),M7,False,2,0,,,,not applicable,0,61440

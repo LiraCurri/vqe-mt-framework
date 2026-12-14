@@ -1,0 +1,19 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,run,operator,points,R7,R8,R9,conformance,parts
+4c,h2,4,3,shots,,1600,2048,candidate-1,FF,,50,0.0,0.0,0.0,0.0,
+4c,h2,4,3,shots,,1600,2048,candidate-1,O1,O1,50,0.0,0.0,0.0,1.0,perturbation step
+4c,h2,4,3,shots,,1600,2048,candidate-1,O2,O2,50,0.0,0.0,0.0,1.0,step
+4c,h2,4,3,shots,,1600,2048,candidate-1,O3,O3,50,0.0,0.0,0.0,1.0,step
+4c,h2,4,3,shots,,1600,2048,candidate-1,O4,O4,50,0.0,0.0,0.0,1.0,budget
+4c,h2,4,3,shots,,1600,2048,candidate-1,O5,O5,50,0.0,0.0,0.0,1.0,step
+4c,h2,4,3,shots,,1600,2048,candidate-1,O6,O6,50,0.0,0.0,0.0,1.0,step
+4c,h2,4,3,shots,,1600,2048,candidate-1,O7,O7,50,0.0,0.0,0.0,1.0,returned
+4c,h2,4,3,shots,,1600,2048,candidate-1,O8,O8,50,1.0,1.0,1.0,0.0,
+4c,ising,4,2,shots,,1600,2048,candidate-1,FF,,50,0.0,0.0,0.0,0.0,
+4c,ising,4,2,shots,,1600,2048,candidate-1,O1,O1,50,0.0,0.0,0.0,1.0,perturbation step
+4c,ising,4,2,shots,,1600,2048,candidate-1,O2,O2,50,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,1600,2048,candidate-1,O3,O3,50,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,1600,2048,candidate-1,O4,O4,50,0.0,0.0,0.0,1.0,budget
+4c,ising,4,2,shots,,1600,2048,candidate-1,O5,O5,50,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,1600,2048,candidate-1,O6,O6,50,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,1600,2048,candidate-1,O7,O7,50,0.0,0.0,0.0,1.0,returned
+4c,ising,4,2,shots,,1600,2048,candidate-1,O8,O8,50,1.0,1.0,1.0,0.0,

@@ -1,0 +1,9 @@
+status,hypothesis,tests,available,supported,things_missing,family,planned,level,resamples,seed
+rehearsal: not a confirmatory analysis,H1,2,2,True,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H2,2,2,False,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H3,2,2,False,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H4a,1,1,False,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H5,2,2,False,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H7,2,1,,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H8,2,2,False,1,15,16,0.05,20000,20261130
+rehearsal: not a confirmatory analysis,H10,3,3,False,1,15,16,0.05,20000,20261130

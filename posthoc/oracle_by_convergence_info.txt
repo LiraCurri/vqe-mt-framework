@@ -1,0 +1,2 @@
+source runs of block 1b, evaluation set: 1400
+cells compared with C:\vqe_tables\baselines.csv: 9, different: 0

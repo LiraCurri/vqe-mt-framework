@@ -1,0 +1,196 @@
+group,block,subject,n_qubits,mode,noise,design,run,rule,flagged,decided,probability_of_this_many_or_more,beyond_95_percent_point
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R0,final,7,200,0.777445,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R0,trajectory,2,200,0.994667,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R0,symmetry,3,200,0.982110,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R4,final,11,200,0.409616,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R4,trajectory,4,200,0.956479,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,independent,R4,symmetry,5,200,0.914074,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R0,final,8,200,0.689290,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R0,trajectory,8,200,0.689290,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R0,symmetry,3,200,0.982110,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R4,final,8,200,0.689290,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R4,trajectory,5,200,0.914074,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,noisy,N1,optimizer-shared,R4,symmetry,4,200,0.956479,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R0,final,6,200,0.853785,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R0,trajectory,13,200,0.255742,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R0,symmetry,15,200,0.146206,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R2,final,12,200,0.327448,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R2,trajectory,18,200,0.054694,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R2,symmetry,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R4,final,10,200,0.500000,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R4,trajectory,16,200,0.107279,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,independent,R4,symmetry,16,200,0.107279,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R0,final,15,200,0.146206,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R0,trajectory,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R0,symmetry,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R2,final,16,200,0.107279,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R2,trajectory,18,200,0.054694,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R2,symmetry,22,200,0.011735,True
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R4,final,14,200,0.195388,False
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R4,trajectory,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,h2,4,shots,,optimizer-shared,R4,symmetry,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R0,final,15,200,0.146206,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R0,trajectory,10,200,0.500000,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R0,symmetry,11,200,0.409616,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R4,final,13,200,0.255742,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R4,trajectory,10,200,0.500000,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,independent,R4,symmetry,19,200,0.038079,True
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R0,final,3,200,0.982110,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R0,trajectory,6,200,0.853785,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R0,symmetry,8,200,0.689290,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R4,final,4,200,0.956479,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R4,trajectory,3,200,0.982110,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,noisy,N1,optimizer-shared,R4,symmetry,2,200,0.994667,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R0,final,18,200,0.054694,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R0,trajectory,4,200,0.956479,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R2,final,11,200,0.409616,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R2,trajectory,0,200,1.000000,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R4,final,10,200,0.500000,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,independent,R4,trajectory,5,200,0.914074,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R0,final,12,200,0.327448,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R0,trajectory,14,200,0.195388,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R2,final,9,200,0.594892,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R2,trajectory,5,200,0.914074,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R4,final,8,200,0.689290,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,4,shots,,optimizer-shared,R4,trajectory,7,200,0.777445,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R0,final,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R0,trajectory,7,100,0.257613,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R0,symmetry,9,100,0.100674,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R4,final,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R4,trajectory,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,independent,R4,symmetry,9,100,0.100674,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R0,final,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R0,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R0,symmetry,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R4,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R4,trajectory,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,noisy,N1,optimizer-shared,R4,symmetry,7,100,0.257613,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R0,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R0,trajectory,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R2,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R2,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R4,final,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,independent,R4,trajectory,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R0,final,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R0,trajectory,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R2,final,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R2,trajectory,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R4,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,6,shots,,optimizer-shared,R4,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R0,final,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R0,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R2,final,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R2,trajectory,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R4,final,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,independent,R4,trajectory,7,100,0.257613,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R0,final,0,100,1.000000,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R0,trajectory,1,100,0.983944,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R2,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R2,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R4,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,ising,8,shots,,optimizer-shared,R4,trajectory,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R0,final,6,100,0.379759,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R0,trajectory,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R0,symmetry,8,100,0.165205,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R4,final,14,100,0.004541,True
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R4,trajectory,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,independent,R4,symmetry,9,100,0.100674,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R0,final,6,100,0.379759,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R0,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R0,symmetry,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R4,final,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R4,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,noisy,N1,optimizer-shared,R4,symmetry,4,100,0.682289,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R0,final,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R0,trajectory,6,100,0.379759,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R2,final,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R2,trajectory,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R4,final,1,100,0.983944,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,independent,R4,trajectory,3,100,0.824269,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R0,final,6,100,0.379759,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R0,trajectory,6,100,0.379759,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R2,final,5,100,0.526335,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R2,trajectory,1,100,0.983944,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R4,final,2,100,0.928580,False
+"final value, energy trajectory, symmetry trajectory",1b,xxz,6,shots,,optimizer-shared,R4,trajectory,7,100,0.257613,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R0,final,3,50,0.443092,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R0,trajectory,4,50,0.248813,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R2,final,4,50,0.248813,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R2,trajectory,5,50,0.123598,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R4,final,4,50,0.248813,False
+"final value, energy trajectory, symmetry trajectory",3,ising,4,shots,,optimizer-shared,R4,trajectory,5,50,0.123598,False
+"setup, 26 evaluations at the initial point",1b,h2,4,noisy,N1,independent,R0,setup,16,200,0.107279,False
+"setup, 26 evaluations at the initial point",1b,h2,4,noisy,N1,independent,R4,setup,17,200,0.077272,False
+"setup, 26 evaluations at the initial point",1b,h2,4,noisy,N1,optimizer-shared,R0,setup,7,200,0.777445,False
+"setup, 26 evaluations at the initial point",1b,h2,4,noisy,N1,optimizer-shared,R4,setup,7,200,0.777445,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,independent,R0,setup,14,200,0.195388,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,independent,R2,setup,15,200,0.146206,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,independent,R4,setup,17,200,0.077272,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,optimizer-shared,R0,setup,18,200,0.054694,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,optimizer-shared,R2,setup,13,200,0.255742,False
+"setup, 26 evaluations at the initial point",1b,h2,4,shots,,optimizer-shared,R4,setup,17,200,0.077272,False
+"setup, 26 evaluations at the initial point",1b,ising,4,noisy,N1,independent,R0,setup,5,200,0.914074,False
+"setup, 26 evaluations at the initial point",1b,ising,4,noisy,N1,independent,R4,setup,16,200,0.107279,False
+"setup, 26 evaluations at the initial point",1b,ising,4,noisy,N1,optimizer-shared,R0,setup,4,200,0.956479,False
+"setup, 26 evaluations at the initial point",1b,ising,4,noisy,N1,optimizer-shared,R4,setup,5,200,0.914074,False
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,independent,R0,setup,11,200,0.409616,False
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,independent,R2,setup,21,200,0.017624,True
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,independent,R4,setup,20,200,0.026099,True
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,optimizer-shared,R0,setup,12,200,0.327448,False
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,optimizer-shared,R2,setup,15,200,0.146206,False
+"setup, 26 evaluations at the initial point",1b,ising,4,shots,,optimizer-shared,R4,setup,10,200,0.500000,False
+"setup, 26 evaluations at the initial point",1b,ising,6,noisy,N1,independent,R0,setup,9,100,0.100674,False
+"setup, 26 evaluations at the initial point",1b,ising,6,noisy,N1,independent,R4,setup,12,100,0.017521,True
+"setup, 26 evaluations at the initial point",1b,ising,6,noisy,N1,optimizer-shared,R0,setup,6,100,0.379759,False
+"setup, 26 evaluations at the initial point",1b,ising,6,noisy,N1,optimizer-shared,R4,setup,6,100,0.379759,False
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,independent,R0,setup,14,100,0.004541,True
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,independent,R2,setup,10,100,0.058569,False
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,independent,R4,setup,6,100,0.379759,False
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,optimizer-shared,R0,setup,5,100,0.526335,False
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,optimizer-shared,R2,setup,4,100,0.682289,False
+"setup, 26 evaluations at the initial point",1b,ising,6,shots,,optimizer-shared,R4,setup,4,100,0.682289,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,independent,R0,setup,6,100,0.379759,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,independent,R2,setup,5,100,0.526335,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,independent,R4,setup,8,100,0.165205,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,optimizer-shared,R0,setup,5,100,0.526335,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,optimizer-shared,R2,setup,3,100,0.824269,False
+"setup, 26 evaluations at the initial point",1b,ising,8,shots,,optimizer-shared,R4,setup,5,100,0.526335,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,noisy,N1,independent,R0,setup,7,100,0.257613,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,noisy,N1,independent,R4,setup,11,100,0.032661,True
+"setup, 26 evaluations at the initial point",1b,xxz,6,noisy,N1,optimizer-shared,R0,setup,3,100,0.824269,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,noisy,N1,optimizer-shared,R4,setup,4,100,0.682289,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,independent,R0,setup,3,100,0.824269,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,independent,R2,setup,2,100,0.928580,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,independent,R4,setup,3,100,0.824269,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,optimizer-shared,R0,setup,8,100,0.165205,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,optimizer-shared,R2,setup,6,100,0.379759,False
+"setup, 26 evaluations at the initial point",1b,xxz,6,shots,,optimizer-shared,R4,setup,10,100,0.058569,False
+"setup, 26 evaluations at the initial point",3,ising,4,shots,,optimizer-shared,R0,setup,7,50,0.022545,True
+"setup, 26 evaluations at the initial point",3,ising,4,shots,,optimizer-shared,R2,setup,5,50,0.123598,False
+"setup, 26 evaluations at the initial point",3,ising,4,shots,,optimizer-shared,R4,setup,6,50,0.055260,False
+"setup, all 76 evaluations",1b,h2,4,noisy,N1,optimizer-shared,R0,setup76,11,200,0.409616,False
+"setup, all 76 evaluations",1b,h2,4,noisy,N1,optimizer-shared,R4,setup76,7,200,0.777445,False
+"setup, all 76 evaluations",1b,h2,4,shots,,optimizer-shared,R0,setup76,4,200,0.956479,False
+"setup, all 76 evaluations",1b,h2,4,shots,,optimizer-shared,R2,setup76,10,200,0.500000,False
+"setup, all 76 evaluations",1b,h2,4,shots,,optimizer-shared,R4,setup76,8,200,0.689290,False
+"setup, all 76 evaluations",1b,ising,4,noisy,N1,optimizer-shared,R0,setup76,7,200,0.777445,False
+"setup, all 76 evaluations",1b,ising,4,noisy,N1,optimizer-shared,R4,setup76,8,200,0.689290,False
+"setup, all 76 evaluations",1b,ising,4,shots,,optimizer-shared,R0,setup76,20,200,0.026099,True
+"setup, all 76 evaluations",1b,ising,4,shots,,optimizer-shared,R2,setup76,7,200,0.777445,False
+"setup, all 76 evaluations",1b,ising,4,shots,,optimizer-shared,R4,setup76,12,200,0.327448,False
+"setup, all 76 evaluations",1b,ising,6,noisy,N1,optimizer-shared,R0,setup76,0,100,1.000000,False
+"setup, all 76 evaluations",1b,ising,6,noisy,N1,optimizer-shared,R4,setup76,1,100,0.983944,False
+"setup, all 76 evaluations",1b,ising,6,shots,,optimizer-shared,R0,setup76,1,100,0.983944,False
+"setup, all 76 evaluations",1b,ising,6,shots,,optimizer-shared,R2,setup76,1,100,0.983944,False
+"setup, all 76 evaluations",1b,ising,6,shots,,optimizer-shared,R4,setup76,6,100,0.379759,False
+"setup, all 76 evaluations",1b,ising,8,shots,,optimizer-shared,R0,setup76,3,100,0.824269,False
+"setup, all 76 evaluations",1b,ising,8,shots,,optimizer-shared,R2,setup76,4,100,0.682289,False
+"setup, all 76 evaluations",1b,ising,8,shots,,optimizer-shared,R4,setup76,5,100,0.526335,False
+"setup, all 76 evaluations",1b,xxz,6,noisy,N1,optimizer-shared,R0,setup76,2,100,0.928580,False
+"setup, all 76 evaluations",1b,xxz,6,noisy,N1,optimizer-shared,R4,setup76,1,100,0.983944,False
+"setup, all 76 evaluations",1b,xxz,6,shots,,optimizer-shared,R0,setup76,8,100,0.165205,False
+"setup, all 76 evaluations",1b,xxz,6,shots,,optimizer-shared,R2,setup76,5,100,0.526335,False
+"setup, all 76 evaluations",1b,xxz,6,shots,,optimizer-shared,R4,setup76,10,100,0.058569,False
+"setup, all 76 evaluations",3,ising,4,shots,,optimizer-shared,R0,setup76,2,50,0.683917,False
+"setup, all 76 evaluations",3,ising,4,shots,,optimizer-shared,R2,setup76,1,50,0.897486,False
+"setup, all 76 evaluations",3,ising,4,shots,,optimizer-shared,R4,setup76,2,50,0.683917,False

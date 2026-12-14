@@ -1,0 +1,13 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,run,operator,points,R7,R8,R9,conformance,parts
+4c,ising,4,2,noisy,N1,20,2048,primary,FF,,2,0.0,0.0,0.0,0.0,
+4c,ising,4,2,noisy,N1,20,2048,primary,O4,O4,2,0.0,0.0,0.0,1.0,budget
+4c,ising,4,2,noisy,N1,20,2048,primary,O8,O8,2,1.0,1.0,1.0,0.0,
+4c,ising,4,2,shots,,20,2048,primary,FF,,2,0.0,0.0,0.0,0.0,
+4c,ising,4,2,shots,,20,2048,primary,O1,O1,2,0.0,0.0,0.0,1.0,perturbation step
+4c,ising,4,2,shots,,20,2048,primary,O2,O2,2,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,20,2048,primary,O3,O3,2,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,20,2048,primary,O4,O4,2,0.0,0.0,0.0,1.0,budget
+4c,ising,4,2,shots,,20,2048,primary,O5,O5,2,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,20,2048,primary,O6,O6,2,0.0,0.0,0.0,1.0,step
+4c,ising,4,2,shots,,20,2048,primary,O7,O7,2,0.0,0.0,0.0,1.0,returned
+4c,ising,4,2,shots,,20,2048,primary,O8,O8,2,1.0,1.0,1.0,0.0,

@@ -1,0 +1,5 @@
+subject,n_qubits,layers,set,point,run,of,operator,arguments,share,passes,best_gap
+h2,4,1,pilot,0,source,source,,{},0.0,False,0.020583490889860556
+h2,4,2,pilot,0,source,source,,{},0.4,False,-2.4424906541753444e-15
+h2,4,3,pilot,0,source,source,,{},0.9,True,-2.220446049250313e-15
+h2,4,4,pilot,0,source,source,,{},0.95,True,1.1102230246251565e-15

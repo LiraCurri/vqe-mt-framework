@@ -1,0 +1,12 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,run,valid,points,share_differing,earliest_first_difference,largest_final
+1b,ising,4,2,exact,,20,0,primary,A2,False,2,1.0,0,0.17702996052187903
+1b,ising,4,2,exact,,20,0,primary,A4,False,2,1.0,0,0.19431917771771
+1b,ising,4,2,exact,,20,0,primary,A8,False,2,1.0,0,0.10667561749545218
+1b,ising,4,2,exact,,20,0,primary,I1,False,2,1.0,0,0.8947751610088099
+1b,ising,4,2,exact,,20,0,primary,O1,False,2,1.0,76,0.17269962832442154
+1b,ising,4,2,exact,,20,0,primary,O4,False,2,1.0,106,0.2817916547893158
+1b,ising,4,2,exact,,20,0,primary,O7,False,2,1.0,136,0.05976686837464129
+1b,ising,4,2,exact,,20,0,primary,O8,False,2,1.0,76,0.1835713010976674
+1b,ising,4,2,exact,,20,0,primary,R0,True,2,0.0,,0.0
+1b,ising,4,2,exact,,20,0,primary,R2,True,2,0.0,,0.0
+1b,ising,4,2,exact,,20,0,primary,R4,True,2,0.0,,8.881784197001252e-16

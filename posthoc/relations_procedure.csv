@@ -1,0 +1,181 @@
+subject,n_qubits,mode,noise,program,relations,which,points,any_flagged,any_rate,bonferroni_flagged,bonferroni_rate,best_single_flagged,best_single_rate,p_cut_bonferroni
+h2,4,noisy,N1,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,53,0.2650,11,0.0550,17,0.0850,0.001429
+h2,4,noisy,N1,M1(term=1),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,199,0.9950,199,0.9950,199,0.9950,0.001429
+h2,4,noisy,N1,M2(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,195,0.9750,182,0.9100,193,0.9650,0.001429
+h2,4,noisy,N1,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,45,0.2250,5,0.0250,11,0.0550,0.001429
+h2,4,noisy,N1,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,51,0.2550,7,0.0350,15,0.0750,0.001429
+h2,4,noisy,N1,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1x2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,49,0.2450,10,0.0500,13,0.0650,0.001429
+h2,4,noisy,N1x2,M1(term=1),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,199,0.9950,198,0.9900,199,0.9950,0.001429
+h2,4,noisy,N1x2,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,197,0.9850,199,0.9950,0.001429
+h2,4,noisy,N1x2,M2(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,190,0.9500,164,0.8200,187,0.9350,0.001429
+h2,4,noisy,N1x2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1x2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,48,0.2400,11,0.0550,14,0.0700,0.001429
+h2,4,noisy,N1x2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,51,0.2550,7,0.0350,15,0.0750,0.001429
+h2,4,noisy,N1x2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N1x2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,52,0.2600,11,0.0550,15,0.0750,0.001429
+h2,4,noisy,N2,M1(term=1),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N2,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,199,0.9950,200,1.0000,0.001429
+h2,4,noisy,N2,M2(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,195,0.9750,183,0.9150,194,0.9700,0.001429
+h2,4,noisy,N2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,38,0.1900,9,0.0450,11,0.0550,0.001429
+h2,4,noisy,N2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,49,0.2450,8,0.0400,13,0.0650,0.001429
+h2,4,noisy,N2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,noisy,N2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+h2,4,shots,,FF,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,54,0.2700,11,0.0550,13,0.0650,0.001250
+h2,4,shots,,M1(term=1),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+h2,4,shots,,M1(term=5),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+h2,4,shots,,M2(term=5),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,195,0.9750,187,0.9350,195,0.9750,0.001250
+h2,4,shots,,M3,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+h2,4,shots,,M4,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+h2,4,shots,,M5,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,59,0.2950,8,0.0400,11,0.0550,0.001250
+h2,4,shots,,M6,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+h2,4,shots,,M7(group=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,noisy,N1,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,45,0.2250,12,0.0600,14,0.0700,0.001429
+ising,4,noisy,N1,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1,M1(term=3),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,47,0.2350,7,0.0350,16,0.0800,0.001429
+ising,4,noisy,N1,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,50,0.2500,4,0.0200,15,0.0750,0.001429
+ising,4,noisy,N1,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,196,0.9800,190,0.9500,196,0.9800,0.001429
+ising,4,noisy,N1,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1x2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,50,0.2500,7,0.0350,14,0.0700,0.001429
+ising,4,noisy,N1x2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1x2,M1(term=3),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,54,0.2700,8,0.0400,13,0.0650,0.001429
+ising,4,noisy,N1x2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,199,0.9950,0.001429
+ising,4,noisy,N1x2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1x2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,45,0.2250,8,0.0400,14,0.0700,0.001429
+ising,4,noisy,N1x2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,194,0.9700,185,0.9250,194,0.9700,0.001429
+ising,4,noisy,N1x2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N1x2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,35,0.1750,5,0.0250,10,0.0500,0.001429
+ising,4,noisy,N2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N2,M1(term=3),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,54,0.2700,10,0.0500,13,0.0650,0.001429
+ising,4,noisy,N2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,54,0.2700,9,0.0450,18,0.0900,0.001429
+ising,4,noisy,N2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,197,0.9850,190,0.9500,197,0.9850,0.001429
+ising,4,noisy,N2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,noisy,N2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,200,200,1.0000,200,1.0000,200,1.0000,0.001429
+ising,4,shots,,FF,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,49,0.2450,7,0.0350,13,0.0650,0.001250
+ising,4,shots,,M1(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,shots,,M1(term=3),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,59,0.2950,4,0.0200,17,0.0850,0.001250
+ising,4,shots,,M2(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,shots,,M3,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,shots,,M4,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,shots,,M5,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,192,0.9600,200,1.0000,0.001250
+ising,4,shots,,M6,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,4,shots,,M7(group=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,200,200,1.0000,200,1.0000,200,1.0000,0.001250
+ising,6,noisy,N1,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,18,0.1800,5,0.0500,5,0.0500,0.001429
+ising,6,noisy,N1,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,34,0.3400,6,0.0600,10,0.1000,0.001429
+ising,6,noisy,N1,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,22,0.2200,4,0.0400,5,0.0500,0.001429
+ising,6,noisy,N1,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,94,0.9400,87,0.8700,93,0.9300,0.001429
+ising,6,noisy,N1,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1x2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,27,0.2700,4,0.0400,9,0.0900,0.001429
+ising,6,noisy,N1x2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1x2,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,22,0.2200,5,0.0500,7,0.0700,0.001429
+ising,6,noisy,N1x2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1x2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1x2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,21,0.2100,2,0.0200,6,0.0600,0.001429
+ising,6,noisy,N1x2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,88,0.8800,74,0.7400,87,0.8700,0.001429
+ising,6,noisy,N1x2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N1x2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,22,0.2200,4,0.0400,7,0.0700,0.001429
+ising,6,noisy,N2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N2,M1(term=5),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,32,0.3200,5,0.0500,11,0.1100,0.001429
+ising,6,noisy,N2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,99,0.9900,100,1.0000,0.001429
+ising,6,noisy,N2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,30,0.3000,7,0.0700,12,0.1200,0.001429
+ising,6,noisy,N2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,96,0.9600,87,0.8700,94,0.9400,0.001429
+ising,6,noisy,N2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,noisy,N2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,6,shots,,FF,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,24,0.2400,2,0.0200,9,0.0900,0.001250
+ising,6,shots,,M1(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,6,shots,,M1(term=5),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,30,0.3000,6,0.0600,11,0.1100,0.001250
+ising,6,shots,,M2(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,99,0.9900,100,1.0000,0.001250
+ising,6,shots,,M3,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,6,shots,,M4,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,6,shots,,M5,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,96,0.9600,89,0.8900,96,0.9600,0.001250
+ising,6,shots,,M6,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,6,shots,,M7(group=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,8,noisy,N1,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,21,0.2100,3,0.0300,9,0.0900,0.001429
+ising,8,noisy,N1,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1,M1(term=7),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,30,0.3000,1,0.0100,8,0.0800,0.001429
+ising,8,noisy,N1,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,97,0.9700,100,1.0000,0.001429
+ising,8,noisy,N1,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,32,0.3200,6,0.0600,10,0.1000,0.001429
+ising,8,noisy,N1,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,83,0.8300,63,0.6300,78,0.7800,0.001429
+ising,8,noisy,N1,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1x2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,24,0.2400,6,0.0600,7,0.0700,0.001429
+ising,8,noisy,N1x2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1x2,M1(term=7),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,29,0.2900,5,0.0500,9,0.0900,0.001429
+ising,8,noisy,N1x2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,98,0.9800,96,0.9600,97,0.9700,0.001429
+ising,8,noisy,N1x2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1x2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,35,0.3500,5,0.0500,9,0.0900,0.001429
+ising,8,noisy,N1x2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,81,0.8100,46,0.4600,77,0.7700,0.001429
+ising,8,noisy,N1x2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N1x2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,31,0.3100,3,0.0300,10,0.1000,0.001429
+ising,8,noisy,N2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N2,M1(term=7),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,26,0.2600,8,0.0800,8,0.0800,0.001429
+ising,8,noisy,N2,M2(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,97,0.9700,100,1.0000,0.001429
+ising,8,noisy,N2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,19,0.1900,4,0.0400,8,0.0800,0.001429
+ising,8,noisy,N2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,85,0.8500,60,0.6000,83,0.8300,0.001429
+ising,8,noisy,N2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,noisy,N2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+ising,8,shots,,FF,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,36,0.3600,8,0.0800,8,0.0800,0.001250
+ising,8,shots,,M1(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,8,shots,,M1(term=7),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,26,0.2600,3,0.0300,7,0.0700,0.001250
+ising,8,shots,,M2(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,99,0.9900,99,0.9900,0.001250
+ising,8,shots,,M3,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,8,shots,,M4,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,8,shots,,M5,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,94,0.9400,83,0.8300,94,0.9400,0.001250
+ising,8,shots,,M6,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+ising,8,shots,,M7(group=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+xxz,6,noisy,N1,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,27,0.2700,3,0.0300,7,0.0700,0.001429
+xxz,6,noisy,N1,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1,M1(term=8),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,96,0.9600,87,0.8700,94,0.9400,0.001429
+xxz,6,noisy,N1,M2(term=2),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,98,0.9800,88,0.8800,96,0.9600,0.001429
+xxz,6,noisy,N1,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,30,0.3000,5,0.0500,7,0.0700,0.001429
+xxz,6,noisy,N1,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,96,0.9600,95,0.9500,96,0.9600,0.001429
+xxz,6,noisy,N1,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1x2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,25,0.2500,3,0.0300,8,0.0800,0.001429
+xxz,6,noisy,N1x2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,99,0.9900,98,0.9800,98,0.9800,0.001429
+xxz,6,noisy,N1x2,M1(term=8),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,89,0.8900,70,0.7000,84,0.8400,0.001429
+xxz,6,noisy,N1x2,M2(term=2),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,89,0.8900,82,0.8200,86,0.8600,0.001429
+xxz,6,noisy,N1x2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1x2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,19,0.1900,2,0.0200,6,0.0600,0.001429
+xxz,6,noisy,N1x2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,92,0.9200,88,0.8800,91,0.9100,0.001429
+xxz,6,noisy,N1x2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N1x2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N2,FF,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,28,0.2800,3,0.0300,6,0.0600,0.001429
+xxz,6,noisy,N2,M1(term=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,98,0.9800,100,1.0000,0.001429
+xxz,6,noisy,N2,M1(term=8),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,95,0.9500,85,0.8500,95,0.9500,0.001429
+xxz,6,noisy,N2,M2(term=2),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,96,0.9600,90,0.9000,94,0.9400,0.001429
+xxz,6,noisy,N2,M3,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N2,M4,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,22,0.2200,3,0.0300,6,0.0600,0.001429
+xxz,6,noisy,N2,M5,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,99,0.9900,95,0.9500,99,0.9900,0.001429
+xxz,6,noisy,N2,M6,7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,noisy,N2,M7(group=0),7,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R9,100,100,1.0000,100,1.0000,100,1.0000,0.001429
+xxz,6,shots,,FF,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,25,0.2500,3,0.0300,7,0.0700,0.001250
+xxz,6,shots,,M1(term=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,99,0.9900,99,0.9900,99,0.9900,0.001250
+xxz,6,shots,,M1(term=8),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,99,0.9900,98,0.9800,99,0.9900,0.001250
+xxz,6,shots,,M2(term=2),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,99,0.9900,99,0.9900,99,0.9900,0.001250
+xxz,6,shots,,M3,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+xxz,6,shots,,M4,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+xxz,6,shots,,M5,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,98,0.9800,100,1.0000,0.001250
+xxz,6,shots,,M6,8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250
+xxz,6,shots,,M7(group=0),8,NEG R4 R5(a=-1) R5(a=2)(b=-1) R6a(reversed) R6b(term=0) R6c R9,100,100,1.0000,100,1.0000,100,1.0000,0.001250

@@ -1,0 +1,9 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,set,runs,mean_seconds,median_seconds,max_seconds,evaluations_per_run,seconds_per_evaluation,processor
+1b,h2,4,3,noisy,N1,1600,2048,candidate-1,pilot,5,33.495418459991924,33.4801072999835,35.15655379998498,4883.0,0.006859598292031932,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,4,2,noisy,N1,1600,2048,candidate-1,pilot,5,14.571261140005664,14.709059200016782,15.175861400086433,4883.0,0.0029840796928129556,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,6,3,noisy,N1,1600,2048,candidate-1,pilot,5,46.45745685996953,46.4705364999827,48.02037379995454,4883.0,0.009514121822643771,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,6,3,shots,,1600,2048,candidate-1,pilot,30,23.257500153337606,23.055288999981713,25.541613499983214,4883.0,0.004762953134003196,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,8,4,noisy,N1,1600,2048,candidate-1,pilot,5,973.997246560012,981.291380599956,982.223144199932,4883.0,0.19946697656359041,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,8,4,shots,,1600,2048,candidate-1,pilot,30,37.7314484499977,37.760233400040306,39.59373619989492,4883.0,0.007727103921768933,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,xxz,6,2,noisy,N1,1600,2048,candidate-1,pilot,5,68.83643179999198,68.82578129996546,70.63931150001008,4883.0,0.014097159901698134,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,xxz,6,2,shots,,1600,2048,candidate-1,pilot,5,41.61341569998767,41.552998700062744,43.15546609996818,4883.0,0.008522100286706465,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"

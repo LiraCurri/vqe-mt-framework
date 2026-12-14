@@ -1,0 +1,12 @@
+source runs of block 1b, evaluation set: 1400
+not used: h2 4q noisy N1 candidate-1: inside 0, outside 200
+not used: h2 4q shots candidate-1: inside 0, outside 200
+used: ising 4q noisy N1 candidate-1: inside 153, outside 47
+used: ising 4q shots candidate-1: inside 158, outside 42
+not used: ising 6q noisy N1 candidate-1: inside 0, outside 100
+not used: ising 6q shots candidate-1: inside 0, outside 100
+not used: ising 8q shots candidate-1: inside 0, outside 100
+not used: xxz 6q noisy N1 candidate-1: inside 96, outside 4
+used: xxz 6q shots candidate-1: inside 83, outside 17
+pooled rates: mean over starting points of the share of pooled follow-ups flagged at the point; 95% intervals from 20000 resamples of the starting points within each group, seed 20261211; faults pooled: every follow-up that is not a valid pair, except O8, C1, C2
+counts compared with C:\vqe_tables\rates.csv: 720, different: 0, not found in the table: 0

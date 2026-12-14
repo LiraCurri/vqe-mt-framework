@@ -1,0 +1,17 @@
+final value, energy trajectory, symmetry trajectory: 120 counts, 8 beyond the 95% point (6.00 expected), smallest probability 0.0045
+    largest: 14 of 100 (xxz 6 noisy independent R4 final), probability 0.0045
+    largest: 22 of 200 (h2 4 shots optimizer-shared R2 symmetry), probability 0.0117
+setup, 26 evaluations at the initial point: 49 counts, 6 beyond the 95% point (2.45 expected), smallest probability 0.0045
+    largest: 14 of 100 (ising 6 shots independent R0 setup), probability 0.0045
+    largest: 7 of 50 (ising 4 shots optimizer-shared R0 setup), probability 0.0225
+setup, all 76 evaluations: 26 counts, 1 beyond the 95% point (1.30 expected), smallest probability 0.0261
+    largest: 20 of 200 (ising 4 shots optimizer-shared R0 setup76), probability 0.0261
+Bonferroni: smallest probability times the number of counts: 0.545 over 120 counts; 0.885 over all 195 counts
+all calibrated signals and rules of the main experiments, R0: 921 of 22100 (4.2%)
+all calibrated signals and rules of the main experiments, R2: 466 of 11900 (3.9%)
+all calibrated signals and rules of the main experiments, R4: 896 of 22100 (4.1%)
+comparisons at fixed parameters (energy and distribution distance), valid pairs: 147 of 2800 (5.25%)
+final value, valid pairs, S1 at 4 qubits, shot-based: optimizer-shared 4.83%, independent 6.50%, difference -1.67 points
+final value, valid pairs, S2, shot-based: optimizer-shared 7.50%, independent 4.67%, difference +2.83 points
+H2 S1: estimate -1.80 points
+H2 S2: estimate +2.09 points

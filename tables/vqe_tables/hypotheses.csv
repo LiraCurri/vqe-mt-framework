@@ -1,0 +1,9 @@
+status,hypothesis,tests,available,supported,things_missing,family,planned,level,resamples,seed
+confirmatory,H1,2,2,True,0,12,12,0.05,20000,20261130
+confirmatory,H2,2,2,False,0,12,12,0.05,20000,20261130
+confirmatory,H3,2,2,True,0,12,12,0.05,20000,20261130
+confirmatory,H4a,1,1,False,0,12,12,0.05,20000,20261130
+confirmatory,H5,2,2,True,0,12,12,0.05,20000,20261130
+confirmatory,H7,0,0,,0,12,12,0.05,20000,20261130
+confirmatory,H8,2,2,True,0,12,12,0.05,20000,20261130
+confirmatory,H10,1,1,True,0,12,12,0.05,20000,20261130

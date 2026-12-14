@@ -1,0 +1,635 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,run,operator,valid,points,calibration_pairs,energy_rate,energy_rate_low,energy_rate_high,distribution_rate,distribution_decided,shots_per_verdict
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A1,A1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A2,A2,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A3,A3,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A4,A4,False,200,200,0.885,0.8324530555177461,0.9256866263077029,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A5,A5,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A6,A6,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A7,A7,False,200,200,0.915,0.8673948341704476,0.9497040813697427,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,A8,A8,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,C1,C1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,C2,C2,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,200,0.11,0.07023316352921176,0.16179621556950016,0.03,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,I1,I1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M1(term=1),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M1(term=5),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M2(term=5),M2,False,200,200,0.985,0.9567917180822874,0.9968958923784464,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M3,M3,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M4,M4,False,200,200,0.6,0.528535672797046,0.6684537362643603,1.0,200,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M5,M5,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M6,M6,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A1,A1,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A2,A2,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A3,A3,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A4,A4,False,200,200,0.865,0.8096908273166017,0.9091128982451023,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A5,A5,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A6,A6,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A7,A7,False,200,200,0.905,0.8556233600231475,0.9418303902748797,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,A8,A8,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,C1,C1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,C2,C2,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,FF+R0,,True,200,200,0.085,0.050295918630257286,0.13260516582955234,0.055,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,I1,I1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M1(term=1),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M1(term=5),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M2(term=5),M2,False,200,200,0.98,0.9495863909101037,0.9945244341204436,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M3,M3,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M4,M4,False,200,200,0.61,0.5386787674550015,0.6780089378847594,1.0,200,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M5,M5,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M6,M6,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,h2,4,3,shots,,0,2048,candidate-1,M7(group=0),M7,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,102400
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A1,A1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A2,A2,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A3,A3,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A4,A4,False,200,200,0.99,0.9643453316027603,0.998786650986264,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A5,A5,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A6,A6,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A7,A7,False,200,200,0.99,0.9643453316027603,0.998786650986264,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,A8,A8,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,C1,C1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,C2,C2,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,200,0.07,0.038795570429562824,0.11465973353711054,0.05,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,I1,I1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M1(term=3),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M3,M3,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M4,M4,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M5,M5,False,200,200,0.08,0.04641760839982255,0.12666485602208166,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M6,M6,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,200,200,0.995,0.9724581015427943,0.999873418972133,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A1,A1,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A2,A2,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A3,A3,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A4,A4,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A5,A5,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A6,A6,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A7,A7,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,A8,A8,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,C1,C1,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,C2,C2,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,FF+R0,,True,200,200,0.04,0.0174248089944806,0.07729196822601608,0.015,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,I1,I1,False,200,200,0.995,0.9724581015427943,0.999873418972133,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M1(term=0),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M1(term=3),M1,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M2(term=0),M2,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M3,M3,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M4,M4,False,200,200,1.0,0.9817246596448638,1.0,1.0,200,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M5,M5,False,200,200,0.05,0.024234165472108556,0.09002753770135137,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M6,M6,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,4,2,shots,,0,2048,candidate-1,M7(group=0),M7,False,200,200,1.0,0.9817246596448638,1.0,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,A1,A1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,A2,A2,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,A4,A4,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,A8,A8,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,200,0.05,0.016431879182052158,0.11283491110546275,0.04,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,I1,I1,False,100,200,0.98,0.9296160675289299,0.9975686631760574,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M1(term=5),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,100,200,0.99,0.9455406146079194,0.9997468539670226,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M3,M3,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M5,M5,False,100,200,0.02,0.0024313368239425436,0.07038393247107011,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,200,0.99,0.9455406146079194,0.9997468539670226,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,A1,A1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,A2,A2,False,100,200,0.98,0.9296160675289299,0.9975686631760574,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,A4,A4,False,100,200,0.98,0.9296160675289299,0.9975686631760574,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,A8,A8,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,FF+R0,,True,100,200,0.05,0.016431879182052158,0.11283491110546275,0.11,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,I1,I1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M1(term=5),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M2(term=0),M2,False,100,200,0.99,0.9455406146079194,0.9997468539670226,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M3,M3,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M5,M5,False,100,200,0.05,0.016431879182052158,0.11283491110546275,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,6,3,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,200,0.99,0.9455406146079194,0.9997468539670226,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,A1,A1,False,100,200,0.99,0.9455406146079194,0.9997468539670226,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,A2,A2,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,A4,A4,False,100,200,0.86,0.7762720186294323,0.9212945950730342,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,A8,A8,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,200,0.04,0.011004493986188201,0.09925715671265992,0.06,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,I1,I1,False,100,200,0.95,0.8871650888945373,0.9835681208179479,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,200,0.99,0.9455406146079194,0.9997468539670226,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M1(term=7),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,100,200,0.95,0.8871650888945373,0.9835681208179479,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M3,M3,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M5,M5,False,100,200,0.05,0.016431879182052158,0.11283491110546275,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,A1,A1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,A2,A2,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,A4,A4,False,100,200,0.93,0.8610802715441427,0.9713947110925613,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,A8,A8,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,FF+R0,,True,100,200,0.05,0.016431879182052158,0.11283491110546275,0.03,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,I1,I1,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M1(term=7),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M2(term=0),M2,False,100,200,0.97,0.91482394702572,0.9937700284616936,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M3,M3,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M5,M5,False,100,200,0.05,0.016431879182052158,0.11283491110546275,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,ising,8,4,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,40960
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,A2,A2,False,100,200,0.95,0.8871650888945373,0.9835681208179479,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,A4,A4,False,100,200,0.91,0.8360177449703647,0.9580164043716077,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,A8,A8,False,100,200,0.99,0.9455406146079194,0.9997468539670226,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,200,0.04,0.011004493986188201,0.09925715671265992,0.04,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,I1,I1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M1(term=8),M1,False,100,200,0.86,0.7762720186294323,0.9212945950730342,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M2(term=2),M2,False,100,200,0.76,0.6642645107290014,0.8397753868285528,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M3,M3,False,100,200,0.05,0.016431879182052158,0.11283491110546275,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M5,M5,False,100,200,0.08,0.03517156251816281,0.15155763586442095,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,61440
+1a,xxz,6,2,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,200,0.98,0.9296160675289299,0.9975686631760574,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,A2,A2,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,A4,A4,False,100,200,0.97,0.91482394702572,0.9937700284616936,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,A6,A6,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,A8,A8,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,C1,C1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,FF+R0,,True,100,200,0.03,0.006229971538306397,0.08517605297428002,0.02,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,I1,I1,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M1(term=8),M1,False,100,200,0.95,0.8871650888945373,0.9835681208179479,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M2(term=2),M2,False,100,200,0.89,0.8116988678035575,0.9437929797145125,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M3,M3,False,100,200,0.01,0.0002531460329774208,0.054459385392080645,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M4,M4,False,100,200,1.0,0.9637833073548235,1.0,1.0,100,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M5,M5,False,100,200,0.03,0.006229971538306397,0.08517605297428002,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M6,M6,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,61440
+1a,xxz,6,2,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,200,1.0,0.9637833073548235,1.0,not applicable,0,61440
+4a,h2,4,3,exact,,0,0,candidate-1,A1,A1,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A2,A2,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A3,A3,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A4,A4,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A5,A5,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A6,A6,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A7,A7,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,A8,A8,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,C1,C1,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,C2,C2,False,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,FF+R0,,True,200,0,,,,,0,0
+4a,h2,4,3,exact,,0,0,candidate-1,I1,I1,False,200,0,,,,,0,0
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N1x2,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4a,h2,4,3,noisy,N2,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4a,h2,4,3,shots,,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,102400
+4a,ising,4,2,exact,,0,0,candidate-1,A1,A1,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A2,A2,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A3,A3,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A4,A4,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A5,A5,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A6,A6,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A7,A7,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,A8,A8,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,C1,C1,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,C2,C2,False,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,FF+R0,,True,200,0,,,,,0,0
+4a,ising,4,2,exact,,0,0,candidate-1,I1,I1,False,200,0,,,,,0,0
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N1x2,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4a,ising,4,2,noisy,N2,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A1,A1,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A2,A2,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A3,A3,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A4,A4,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A5,A5,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A6,A6,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A7,A7,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,A8,A8,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,C1,C1,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,C2,C2,False,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4a,ising,4,2,shots,,0,2048,candidate-1,I1,I1,False,200,0,,,,,0,40960
+4a,ising,6,3,exact,,0,0,candidate-1,A1,A1,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,A2,A2,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,A4,A4,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,A6,A6,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,A8,A8,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,C1,C1,False,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4a,ising,6,3,exact,,0,0,candidate-1,I1,I1,False,100,0,,,,,0,0
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N1x2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,6,3,noisy,N2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,6,3,shots,,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,8,4,exact,,0,0,candidate-1,A1,A1,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,A2,A2,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,A4,A4,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,A6,A6,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,A8,A8,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,C1,C1,False,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4a,ising,8,4,exact,,0,0,candidate-1,I1,I1,False,100,0,,,,,0,0
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N1x2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,8,4,noisy,N2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,A1,A1,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4a,ising,8,4,shots,,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,40960
+4a,xxz,6,2,exact,,0,0,candidate-1,A2,A2,False,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,A4,A4,False,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,A6,A6,False,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,A8,A8,False,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,C1,C1,False,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4a,xxz,6,2,exact,,0,0,candidate-1,I1,I1,False,100,0,,,,,0,0
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N1x2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4a,xxz,6,2,noisy,N2,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,A2,A2,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,A4,A4,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,A6,A6,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,A8,A8,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,C1,C1,False,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4a,xxz,6,2,shots,,0,2048,candidate-1,I1,I1,False,100,0,,,,,0,61440
+4b,h2,4,3,exact,,0,0,candidate-1,FF+R0,,True,200,0,,,,,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M1(term=1),M1,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M1(term=5),M1,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M2(term=5),M2,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M3,M3,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M4,M4,False,200,0,,,,,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M5,M5,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M6,M6,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,exact,,0,0,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,0
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M1(term=1),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M1(term=5),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M2(term=5),M2,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M1(term=1),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M1(term=5),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M2(term=5),M2,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N1x2,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M1(term=1),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M1(term=5),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M2(term=5),M2,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,noisy,N2,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M1(term=1),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M1(term=5),M1,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M2(term=5),M2,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,102400
+4b,h2,4,3,shots,,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,102400
+4b,ising,4,2,exact,,0,0,candidate-1,FF+R0,,True,200,0,,,,,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M1(term=0),M1,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M1(term=3),M1,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M2(term=0),M2,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M3,M3,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M4,M4,False,200,0,,,,,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M5,M5,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M6,M6,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,exact,,0,0,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,0
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M1(term=3),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M1(term=0),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M1(term=3),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M2(term=0),M2,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N1x2,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M1(term=0),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M1(term=3),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M2(term=0),M2,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,noisy,N2,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,FF+R0,,True,200,0,,,,,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M1(term=0),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M1(term=3),M1,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M2(term=0),M2,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M3,M3,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M4,M4,False,200,0,,,,,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M5,M5,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M6,M6,False,200,0,,,,not applicable,0,40960
+4b,ising,4,2,shots,,0,2048,candidate-1,M7(group=0),M7,False,200,0,,,,not applicable,0,40960
+4b,ising,6,3,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M1(term=5),M1,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M3,M3,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M4,M4,False,100,0,,,,,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M5,M5,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M6,M6,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,exact,,0,0,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,0
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M1(term=5),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M1(term=5),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N1x2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M1(term=5),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,noisy,N2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M1(term=5),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,6,3,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M1(term=7),M1,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M3,M3,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M4,M4,False,100,0,,,,,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M5,M5,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M6,M6,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,exact,,0,0,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,0
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M1(term=7),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M1(term=7),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N1x2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M1(term=7),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,noisy,N2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M1(term=7),M1,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M2(term=0),M2,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,40960
+4b,ising,8,4,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,40960
+4b,xxz,6,2,exact,,0,0,candidate-1,FF+R0,,True,100,0,,,,,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M1(term=8),M1,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M2(term=2),M2,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M3,M3,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M4,M4,False,100,0,,,,,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M5,M5,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M6,M6,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,exact,,0,0,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,0
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M1(term=8),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M2(term=2),M2,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M1(term=8),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M2(term=2),M2,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N1x2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M1(term=8),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M2(term=2),M2,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,noisy,N2,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,FF+R0,,True,100,0,,,,,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M1(term=0),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M1(term=8),M1,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M2(term=2),M2,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M3,M3,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M4,M4,False,100,0,,,,,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M5,M5,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M6,M6,False,100,0,,,,not applicable,0,61440
+4b,xxz,6,2,shots,,0,2048,candidate-1,M7(group=0),M7,False,100,0,,,,not applicable,0,61440

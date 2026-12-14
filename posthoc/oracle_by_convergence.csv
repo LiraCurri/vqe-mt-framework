@@ -1,0 +1,10 @@
+subject,n_qubits,mode,noise,source_runs,inside_region,inside_flagged,inside_flag_rate,outside_region,outside_flagged,outside_flag_rate,flag_rate_all,share_outside
+h2,4,noisy,N1,200,0,0,,200,200,1.0000,1.0000,1.0000
+h2,4,shots,,200,0,0,,200,200,1.0000,1.0000,1.0000
+ising,4,noisy,N1,200,153,153,1.0000,47,47,1.0000,1.0000,0.2350
+ising,4,shots,,200,158,30,0.1899,42,30,0.7143,0.3000,0.2100
+ising,6,noisy,N1,100,0,0,,100,100,1.0000,1.0000,1.0000
+ising,6,shots,,100,0,0,,100,80,0.8000,0.8000,1.0000
+ising,8,shots,,100,0,0,,100,99,0.9900,0.9900,1.0000
+xxz,6,noisy,N1,100,96,96,1.0000,4,4,1.0000,1.0000,0.0400
+xxz,6,shots,,100,83,16,0.1928,17,8,0.4706,0.2400,0.1700

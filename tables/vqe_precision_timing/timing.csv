@@ -1,0 +1,4 @@
+block,subject,n_qubits,layers,mode,noise,budget,shots,settings,set,runs,mean_seconds,median_seconds,max_seconds,evaluations_per_run,seconds_per_evaluation,processor
+1b,h2,4,3,shots,,1600,2048,candidate-1,pilot,1707,55.496516990390994,55.79673130006995,72.21012489998247,4798.641476274165,0.011565047579566301,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,4,2,noisy,N1,1600,2048,candidate-1,pilot,278,14.225411422659974,14.220762050070334,15.817958900006488,4883.0,0.0029132523904689686,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+1b,ising,4,2,shots,,1600,2048,candidate-1,pilot,1707,13.485779415229969,13.577755199978128,18.193420599913225,4798.641476274165,0.0028103327747879183,"Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
